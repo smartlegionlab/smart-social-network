@@ -8,6 +8,7 @@ if os.getenv('DJANGO_ENV') != 'production':
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(BASE_DIR / 'apps'))
+TESTING = 'test' in sys.argv
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-development-key')
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
 DJANGO_ENV = os.getenv('DJANGO_ENV', 'development')
@@ -50,6 +51,9 @@ INSTALLED_APPS = [
     'debug_toolbar',
 ]
 
+if TESTING:
+    INSTALLED_APPS.remove('debug_toolbar')
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -60,11 +64,12 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django.middleware.locale.LocaleMiddleware',
 
-    'debug_toolbar.middleware.DebugToolbarMiddleware',
-
     'apps.admin_panel.middleware.AdminAccessMiddleware',
     'apps.users.middleware.user_activity.UpdateLastActivityMiddleware',
 ]
+
+if not TESTING:
+    MIDDLEWARE.insert(8, 'debug_toolbar.middleware.DebugToolbarMiddleware')
 
 ROOT_URLCONF = 'smart_social_network.urls'
 
@@ -80,6 +85,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'apps.core.context_processors.site_config',
+                'apps.core.context_processors.app_info',
                 'apps.users.context_processors.user_context.user_context_processor',
             ],
         },
@@ -122,6 +128,22 @@ if 'test' in sys.argv:
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': ':memory:',
     }
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        },
+        'sessions': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        },
+    }
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels.layers.InMemoryChannelLayer',
+        },
+    }
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
+    EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
+    DEBUG_TOOLBAR_ENABLED = False
 
 AUTH_PASSWORD_VALIDATORS = [] if DEBUG else [
     {
