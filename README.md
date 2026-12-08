@@ -1,4 +1,4 @@
-# Smart Social Network <sup>v1.3.0</sup>
+# Smart Social Network <sup>v1.3.1</sup>
 
 Self-hosted social platform built with Django: profiles, friends, real-time chats, posts, media libraries, a news section and a built-in smart password manager.
 
