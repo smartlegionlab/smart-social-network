@@ -4,199 +4,203 @@
 {% block title %}Report profile{% endblock %}
 
 {% block content %}
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">
-            <i class="bi bi-flag-fill text-danger me-2"></i>
-            Report Profile
-        </h1>
-
-        <div class="btn-group btn-group-sm">
-            <a href="{% url 'users:user_detail' profile.username %}" class="btn btn-outline-secondary d-lg-none">
-                <i class="bi bi-arrow-left"></i> {{ profile.full_name }}
-            </a>
+<div class="app-list-head">
+    <div class="app-list-head-left">
+        <span class="app-stat-icon" uk-icon="icon: warning"></span>
+        <div>
+            <h1 class="app-list-title">Report Profile</h1>
+            <div class="app-list-sub">Report a community guideline violation</div>
         </div>
     </div>
-    <hr>
+    <a href="{% url 'users:user_detail' profile.username %}"
+       class="uk-button uk-button-default uk-button-small uk-hidden@l">
+        <span class="uk-margin-small-right" uk-icon="icon: arrow-left"></span>{{ profile.full_name }}
+    </a>
+</div>
 
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-12">
-                <div class="card shadow-lg">
-                    <div class="card-body p-5">
+<form id="report-form" class="uk-card uk-card-default app-form-card" method="post" enctype="multipart/form-data" novalidate>
+    <div class="uk-card-body">
+        <div class="uk-text-center uk-margin-large-bottom">
+            <span class="app-feature-icon" uk-icon="icon: warning; ratio: 1.5"></span>
+            <h2 class="uk-h3 uk-margin-small-top uk-margin-remove-bottom">
+                Report profile: <span class="uk-text-danger">{{ profile.full_name }}</span>
+            </h2>
+            <p class="uk-text-muted uk-margin-small-top uk-margin-remove-bottom">
+                Help us keep the community safe by reporting violations
+            </p>
+        </div>
 
-                        <div class="text-center mb-5">
-                            <i class="bi bi-flag-fill text-danger" style="font-size: 2.5rem;"></i>
-                            <h1 class="display-5 fw-bold mt-3">
-                                Report Profile: <span class="text-danger">{{ profile.full_name }}</span>
-                            </h1>
-                            <p class="lead text-muted">Help us keep the community safe by reporting violations</p>
-                        </div>
+        {% csrf_token %}
 
-                        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
-                            {% csrf_token %}
+        <div class="uk-margin-large">
+            <h3 class="uk-h4 uk-margin-remove-top uk-margin-small-bottom">Violation type</h3>
+            <hr class="app-divider">
+            <div class="uk-margin-left">
+                <label class="uk-form-label" for="{{ form.reason.id_for_label }}">
+                    {{ form.reason.label }} <span class="uk-text-danger">*</span>
+                </label>
+                {{ form.reason }}
+                {% if form.reason.errors %}
+                    <div class="uk-text-danger uk-margin-small-top">{{ form.reason.errors|join:", " }}</div>
+                {% endif %}
+                <div class="uk-form-help">Select the most appropriate violation category</div>
+            </div>
+        </div>
 
-                            <div class="mb-4">
-                                <h4 class="mb-3 fw-semibold border-bottom pb-2">Violation Type</h4>
-                                <div class="ps-3">
-                                    <label for="{{ form.reason.id_for_label }}" class="form-label fs-5">
-                                        {{ form.reason.label }} <span class="text-danger">*</span>
-                                    </label>
-                                    {{ form.reason }}
-                                    {% if form.reason.errors %}
-                                        <div class="invalid-feedback d-block">
-                                            {{ form.reason.errors|join:", " }}
-                                        </div>
-                                    {% else %}
-                                        <div class="invalid-feedback">
-                                            Please select a violation type
-                                        </div>
-                                    {% endif %}
-                                    <small class="text-muted">Select the most appropriate violation category</small>
-                                </div>
-                            </div>
+        <div class="uk-margin-large">
+            <h3 class="uk-h4 uk-margin-remove-top uk-margin-small-bottom">Details</h3>
+            <hr class="app-divider">
+            <div class="uk-margin-left">
+                <label class="uk-form-label" for="{{ form.description.id_for_label }}">
+                    {{ form.description.label }} <span class="uk-text-danger">*</span>
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <div class="uk-text-danger uk-margin-small-top">{{ form.description.errors|join:", " }}</div>
+                {% endif %}
+                <div class="uk-form-help">
+                    Be as specific as possible. Include dates, times, and any relevant context. Message length 3000 characters.
+                </div>
+            </div>
+        </div>
 
-                            <div class="mb-4">
-                                <h4 class="mb-3 fw-semibold border-bottom pb-2">Details</h4>
-                                <div class="ps-3">
-                                    <label for="{{ form.description.id_for_label }}" class="form-label fs-5">
-                                        {{ form.description.label }} <span class="text-danger">*</span>
-                                    </label>
-                                    {{ form.description }}
-                                    {% if form.description.errors %}
-                                        <div class="invalid-feedback d-block">
-                                            {{ form.description.errors|join:", " }}
-                                        </div>
-                                    {% else %}
-                                        <div class="invalid-feedback">
-                                            Please provide description of the violation
-                                        </div>
-                                    {% endif %}
-                                    <small class="text-muted">Be as specific as possible. Include dates, times, and any
-                                        relevant context. (Message length 3000 characters).</small>
-                                </div>
-                            </div>
+        <div class="uk-margin-large">
+            <h3 class="uk-h4 uk-margin-remove-top uk-margin-small-bottom">Evidence</h3>
+            <hr class="app-divider">
+            <div class="uk-margin-left">
+                <label class="uk-form-label" for="{{ form.image.id_for_label }}">
+                    {{ form.image.label }} <span class="uk-text-danger">*</span>
+                </label>
+                <div class="uk-form-custom" uk-form-custom="target: true">
+                    <input type="file"
+                           id="{{ form.image.id_for_label }}"
+                           name="{{ form.image.name }}"
+                           accept="image/*"
+                           required>
+                    <input class="uk-input" type="text" placeholder="Select image" disabled>
+                </div>
+                {% if form.image.errors %}
+                    <div class="uk-text-danger uk-margin-small-top">{{ form.image.errors|join:", " }}</div>
+                {% endif %}
 
-                            <div class="mb-5">
-                                <h4 class="mb-3 fw-semibold border-bottom pb-2">Evidence</h4>
-                                <div class="ps-3">
-                                    <label for="{{ form.image.id_for_label }}" class="form-label fs-5">
-                                        {{ form.image.label }} <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="file"
-                                           class="form-control form-control-lg {% if form.image.errors %}is-invalid{% endif %}"
-                                           id="{{ form.image.id_for_label }}" name="{{ form.image.name }}"
-                                           accept="image/*" required>
-                                    {% if form.image.errors %}
-                                        <div class="invalid-feedback d-block">
-                                            {{ form.image.errors|join:", " }}
-                                        </div>
-                                    {% else %}
-                                        <div class="invalid-feedback">
-                                            Please select an image file as evidence
-                                        </div>
-                                    {% endif %}
-                                    <div class="mt-3 p-3 bg-light rounded-2">
-                                        <h5 class="fs-6 fw-bold">Upload guidelines:</h5>
-                                        <ul class="mb-0">
-                                            <li>Clear screenshots of the violation</li>
-                                            <li>Images must be in JPEG, WEBP or PNG format</li>
-                                            <li>Maximum file size: 5MB</li>
-                                            <li>Ensure usernames and relevant content are visible</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="d-grid gap-3 d-md-flex justify-content-md-end mt-4">
-                                <a href="{% url 'users:user_detail' profile.username %}"
-                                   class="btn btn-outline-secondary btn-lg px-4 me-md-2">
-                                    <i class="bi bi-x-circle me-2"></i>Cancel
-                                </a>
-                                <button type="submit" class="btn btn-danger btn-lg px-4">
-                                    <i class="bi bi-send-fill me-2"></i>Submit Report
-                                </button>
-                            </div>
-
-                            <div class="alert alert-warning mt-5">
-                                <h5 class="alert-heading"><i class="bi bi-exclamation-triangle-fill me-2"></i>Important
-                                </h5>
-                                <p class="mb-0">
-                                    False reports may result in account restrictions. Please ensure your report is
-                                    accurate
-                                    and submitted in good faith. All reports are reviewed by our moderation team.
-                                </p>
-                            </div>
-                        </form>
+                <div class="uk-card uk-card-default uk-margin-top">
+                    <div class="uk-card-body">
+                        <h4 class="uk-h5 uk-margin-remove-top">Upload guidelines</h4>
+                        <ul class="uk-list uk-list-disc uk-margin-remove-bottom">
+                            <li>Clear screenshots of the violation</li>
+                            <li>Images must be in JPEG, WEBP or PNG format</li>
+                            <li>Maximum file size: 5MB</li>
+                            <li>Ensure usernames and relevant content are visible</li>
+                        </ul>
                     </div>
                 </div>
             </div>
         </div>
+
+        <div class="app-form-actions uk-flex uk-flex-right uk-flex-wrap uk-grid-small" uk-grid>
+            <div>
+                <a href="{% url 'users:user_detail' profile.username %}" class="uk-button uk-button-default">
+                    <span class="uk-margin-small-right" uk-icon="icon: close"></span>Cancel
+                </a>
+            </div>
+            <div>
+                <button type="submit" class="uk-button uk-button-danger">
+                    <span class="uk-margin-small-right" uk-icon="icon: push"></span>Submit Report
+                </button>
+            </div>
+        </div>
+
+        <div class="uk-alert uk-alert-warning uk-margin-large-top" uk-alert>
+            <h5 class="uk-margin-remove-top">
+                <span class="uk-margin-small-right" uk-icon="icon: warning"></span>Important
+            </h5>
+            <p class="uk-margin-remove-bottom">
+                False reports may result in account restrictions. Please ensure your report is accurate and submitted in good faith.
+                All reports are reviewed by our moderation team.
+            </p>
+        </div>
     </div>
+</form>
+{% endblock %}
 
-    <style>
+{% block js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var form = document.getElementById('report-form');
+        if (!form) {
+            return;
+        }
 
-
-    </style>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const form = document.querySelector('form.needs-validation');
-            const fileInput = document.getElementById('{{ form.image.id_for_label }}');
-            const reasonSelect = document.getElementById('{{ form.reason.id_for_label }}');
-            const descriptionTextarea = document.getElementById('{{ form.description.id_for_label }}');
-
-            fileInput.addEventListener('change', validateFileInput);
-            reasonSelect.addEventListener('change', validateReason);
-            descriptionTextarea.addEventListener('input', validateDescription);
-
-            function validateFileInput() {
-                if (fileInput.files.length === 0) {
-                    fileInput.classList.add('is-invalid');
-                } else {
-                    fileInput.classList.remove('is-invalid');
+        form.querySelectorAll('select, textarea').forEach(function (element) {
+            Array.prototype.slice.call(element.classList).forEach(function (name) {
+                if (name.indexOf('uk-') !== 0) {
+                    element.classList.remove(name);
                 }
-            }
-
-            function validateReason() {
-                if (reasonSelect.value) {
-                    reasonSelect.classList.remove('is-invalid');
-                }
-            }
-
-            function validateDescription() {
-                if (descriptionTextarea.value.trim()) {
-                    descriptionTextarea.classList.remove('is-invalid');
-                }
-            }
-
-            form.addEventListener('submit', function (event) {
-                let isValid = true;
-
-                if (!reasonSelect.value) {
-                    reasonSelect.classList.add('is-invalid');
-                    isValid = false;
-                }
-
-                if (!descriptionTextarea.value.trim()) {
-                    descriptionTextarea.classList.add('is-invalid');
-                    isValid = false;
-                }
-
-                validateFileInput();
-                if (fileInput.files.length === 0) {
-                    isValid = false;
-                }
-
-                if (!isValid) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                }
-
-                form.classList.add('was-validated');
             });
+            element.classList.add(element.tagName === 'TEXTAREA' ? 'uk-textarea' : 'uk-select');
         });
-    </script>
 
+        var fileInput = document.getElementById('{{ form.image.id_for_label }}');
+        var reasonSelect = document.getElementById('{{ form.reason.id_for_label }}');
+        var descriptionTextarea = document.getElementById('{{ form.description.id_for_label }}');
+        var fileDisplay = form.querySelector('.uk-form-custom .uk-input');
 
+        function setInvalid(element, invalid) {
+            if (!element) {
+                return;
+            }
+            element.classList.toggle('uk-form-danger', invalid);
+        }
+
+        function validateFileInput() {
+            var invalid = !fileInput || fileInput.files.length === 0;
+            setInvalid(fileDisplay, invalid);
+            return !invalid;
+        }
+
+        function validateReason() {
+            var invalid = !reasonSelect || !reasonSelect.value;
+            setInvalid(reasonSelect, invalid);
+            return !invalid;
+        }
+
+        function validateDescription() {
+            var invalid = !descriptionTextarea || descriptionTextarea.value.trim() === '';
+            setInvalid(descriptionTextarea, invalid);
+            return !invalid;
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener('change', validateFileInput);
+        }
+
+        if (reasonSelect) {
+            reasonSelect.addEventListener('change', function () {
+                if (reasonSelect.value) {
+                    setInvalid(reasonSelect, false);
+                }
+            });
+        }
+
+        if (descriptionTextarea) {
+            descriptionTextarea.addEventListener('input', function () {
+                if (descriptionTextarea.value.trim()) {
+                    setInvalid(descriptionTextarea, false);
+                }
+            });
+        }
+
+        form.addEventListener('submit', function (event) {
+            var validReason = validateReason();
+            var validDescription = validateDescription();
+            var validFile = validateFileInput();
+
+            if (!validReason || !validDescription || !validFile) {
+                event.preventDefault();
+                event.stopPropagation();
+                appNotify('Please fill in all required fields', 'warning', 4000);
+            }
+        });
+    });
+</script>
 {% endblock %}
