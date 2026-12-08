@@ -25,9 +25,11 @@ class SiteConfigForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-        super(SiteConfigForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
+        for name in ('email', 'phone', 'telegram_bot_token', 'telegram_bot_url'):
+            self.fields[name].required = False
         apply_uikit_classes(self)
-        for field_name, field in self.fields.items():
+        for field in self.fields.values():
             if field.required:
                 field.label += ' *'
 

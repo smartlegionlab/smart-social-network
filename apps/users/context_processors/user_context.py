@@ -14,7 +14,8 @@ def user_context_processor(request):
     if not context['current_user']:
         return context
 
-    kwargs = request.resolver_match.kwargs
+    match = request.resolver_match
+    kwargs = match.kwargs if match else {}
 
     user_queryset = User.objects.only(
             'id', 'username', 'first_name', 'last_name', 'avatar',

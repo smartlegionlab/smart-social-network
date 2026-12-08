@@ -1,5 +1,7 @@
 import time
 
+from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.shortcuts import render, redirect
@@ -12,7 +14,9 @@ def password_change_view(request):
     if request.method == 'POST':
         form = UserPasswordChangeForm(user=request.user, data=request.POST)
         if form.is_valid():
-            form.save()
+            user = form.save()
+            update_session_auth_hash(request, user)
+            messages.success(request, 'Password updated.')
             return redirect('users:current_user')
     else:
         form = UserPasswordChangeForm(user=request.user)
