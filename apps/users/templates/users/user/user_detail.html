@@ -10,136 +10,235 @@
     </div>
 {% endif %}
 
-{% if is_owner %}
-    <div class="uk-card uk-card-default app-composer">
-        <div class="uk-card-body">
-            <form id="post-form" method="post" action="{% url 'posts:post_create' profile.username %}">
-                {% csrf_token %}
-                <input type="hidden" name="user_id" value="{{ profile.id }}">
-                <div class="app-composer-row">
-                    <img src="{{ request.user.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ request.user.full_name }}">
-                    <div class="uk-width-expand">
-                        <textarea name="content"
-                                  id="postContent"
-                                  class="uk-textarea app-composer-input"
-                                  rows="3"
-                                  placeholder="What's new, {{ request.user.first_name|default:'there' }}?"
-                                  required></textarea>
-                    </div>
-                </div>
-                <div class="app-composer-toolbar">
-                    <div class="app-composer-tools">
-                        <button class="uk-button uk-button-default app-tool-btn" type="button"
-                                data-emoji-picker data-target="#postContent"
-                                uk-tooltip="Emoji" aria-label="Insert emoji">
-                            <span uk-icon="icon: happy"></span>
-                        </button>
-                        <button class="uk-button uk-button-default app-tool-btn" type="button"
-                                id="clear-post" uk-tooltip="Clear" aria-label="Clear">
-                            <span uk-icon="icon: trash"></span>
-                        </button>
-                    </div>
-                    <div class="app-composer-actions">
-                        <span class="app-composer-hint">Ctrl + Enter</span>
-                        <button type="submit" class="uk-button uk-button-primary" id="submit-post" disabled>
-                            <span class="uk-margin-small-right" uk-icon="icon: commenting"></span>Publish
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-{% endif %}
+<ul class="uk-tab app-tabs" uk-tab="connect: #profile-tabs">
+    <li class="uk-active">
+        <a href="#">Wall <span class="uk-badge uk-margin-small-left">{{ posts_count }}</span></a>
+    </li>
+    <li><a href="#">About</a></li>
+</ul>
 
-<div class="app-section-head">
+<div id="profile-tabs" class="uk-switcher uk-margin-top">
     <div>
-        <h2 class="app-section-title">Wall</h2>
-        <div class="app-section-sub">
+        {% if is_owner %}
+            <div class="uk-card uk-card-default app-composer">
+                <div class="uk-card-body">
+                    <form id="post-form" method="post" action="{% url 'posts:post_create' profile.username %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="user_id" value="{{ profile.id }}">
+                        <div class="app-composer-row">
+                            <img src="{{ request.user.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ request.user.full_name }}">
+                            <div class="uk-width-expand">
+                                <textarea name="content"
+                                          id="postContent"
+                                          class="uk-textarea app-composer-input"
+                                          rows="3"
+                                          placeholder="What's new, {{ request.user.first_name|default:'there' }}?"
+                                          required></textarea>
+                            </div>
+                        </div>
+                        <div class="app-composer-toolbar">
+                            <div class="app-composer-tools">
+                                <button class="uk-button uk-button-default app-tool-btn" type="button"
+                                        data-emoji-picker data-target="#postContent"
+                                        uk-tooltip="Emoji" aria-label="Insert emoji">
+                                    <span uk-icon="icon: happy"></span>
+                                </button>
+                                <button class="uk-button uk-button-default app-tool-btn" type="button"
+                                        id="clear-post" uk-tooltip="Clear" aria-label="Clear">
+                                    <span uk-icon="icon: trash"></span>
+                                </button>
+                            </div>
+                            <div class="app-composer-actions">
+                                <span class="app-composer-hint">Ctrl + Enter</span>
+                                <button type="submit" class="uk-button uk-button-primary" id="submit-post" disabled>
+                                    <span class="uk-margin-small-right" uk-icon="icon: commenting"></span>Publish
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="app-section-head">
+            <div>
+                <h2 class="app-section-title">Wall</h2>
+                <div class="app-section-sub">
+                    {% if posts_exists %}
+                        {{ posts_count }} post{{ posts_count|pluralize }}
+                    {% else %}
+                        No posts yet
+                    {% endif %}
+                </div>
+            </div>
+            {% if is_owner %}
+                <a id="btnClearAll"
+                   onclick="return confirm('Delete all posts on the wall?')"
+                   href="{% url 'posts:post_delete_all' %}"
+                   class="uk-button uk-button-danger uk-button-small {% if not posts_exists %}uk-disabled{% endif %}">
+                    <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Clear wall
+                    <span id="postCount" class="uk-badge uk-margin-small-left">{{ posts_count }}</span>
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="app-feed">
             {% if posts_exists %}
-                {{ posts_count }} post{{ posts_count|pluralize }}
+                {% for post in page_obj %}
+                    <article class="uk-card uk-card-default post" data-post-id="{{ post.id }}">
+                        <div class="uk-card-body">
+                            <div class="app-post-head">
+                                {% if post.author.id != request.user.id %}
+                                    <a href="{% url 'users:user_detail' post.author.username %}">
+                                        <img src="{{ post.author.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ post.author.full_name }}">
+                                    </a>
+                                {% else %}
+                                    <img src="{{ post.author.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ post.author.full_name }}">
+                                {% endif %}
+                                <div class="app-post-meta">
+                                    <span class="app-post-author">
+                                        {% if post.author.id != request.user.id %}
+                                            <a class="uk-link-text" href="{% url 'users:user_detail' post.author.username %}">{{ post.author.full_name }}</a>
+                                        {% else %}
+                                            You
+                                        {% endif %}
+                                    </span>
+                                    <span class="app-post-time">{{ post.created_at|timesince }} ago</span>
+                                </div>
+                            </div>
+
+                            <p class="post-text app-card-text uk-margin-top">{{ post.content }}</p>
+
+                            <div class="app-post-actions">
+                                <button id="like-btn-{{ post.id }}"
+                                        class="app-action btn-like {% if post.is_liked %}app-action-active{% endif %}"
+                                        data-post-id="{{ post.id }}">
+                                    <span class="like-icon" uk-icon="icon: heart"></span>
+                                    <span id="like-count-{{ post.id }}">{{ post.like_count }}</span>
+                                </button>
+
+                                <a class="app-action" href="{% url 'posts:post_comment_list' profile.username post.id %}">
+                                    <span uk-icon="icon: comment"></span>
+                                    <span>{{ post.comments.count }}</span>
+                                </a>
+
+                                {% if request.user.id == post.author.id %}
+                                    <button class="app-action edit-post-btn" data-post-id="{{ post.id }}">
+                                        <span uk-icon="icon: pencil"></span>
+                                        <span>Edit</span>
+                                    </button>
+                                {% endif %}
+
+                                {% if is_owner or request.user.id == post.author.id %}
+                                    <button data-post="{{ post.id }}" class="app-action app-action-danger post-delete">
+                                        <span uk-icon="icon: trash"></span>
+                                        <span>Delete</span>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+
+                {% include "paginator.html" %}
             {% else %}
-                No posts yet
+                <div class="uk-card uk-card-default">
+                    <div class="app-empty">
+                        <span uk-icon="icon: file-text; ratio: 1.6"></span>
+                        <p class="uk-margin-remove">No posts on the wall yet.</p>
+                    </div>
+                </div>
             {% endif %}
         </div>
     </div>
-    {% if is_owner %}
-        <a id="btnClearAll"
-           onclick="return confirm('Delete all posts on the wall?')"
-           href="{% url 'posts:post_delete_all' %}"
-           class="uk-button uk-button-danger uk-button-small {% if not posts_exists %}uk-disabled{% endif %}">
-            <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Clear wall
-            <span id="postCount" class="uk-badge uk-margin-small-left">{{ posts_count }}</span>
-        </a>
-    {% endif %}
-</div>
 
-<div class="app-feed">
-    {% if posts_exists %}
-        {% for post in page_obj %}
-            <article class="uk-card uk-card-default post" data-post-id="{{ post.id }}">
-                <div class="uk-card-body">
-                    <div class="app-post-head">
-                        {% if post.author.id != request.user.id %}
-                            <a href="{% url 'users:user_detail' post.author.username %}">
-                                <img src="{{ post.author.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ post.author.full_name }}">
-                            </a>
-                        {% else %}
-                            <img src="{{ post.author.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ post.author.full_name }}">
-                        {% endif %}
-                        <div class="app-post-meta">
-                            <span class="app-post-author">
-                                {% if post.author.id != request.user.id %}
-                                    <a class="uk-link-text" href="{% url 'users:user_detail' post.author.username %}">{{ post.author.full_name }}</a>
-                                {% else %}
-                                    You
-                                {% endif %}
-                            </span>
-                            <span class="app-post-time">{{ post.created_at|timesince }} ago</span>
-                        </div>
+    <div>
+        <div class="app-about-grid">
+            <div class="uk-card uk-card-default">
+                <div class="uk-card-header">
+                    <h2 class="uk-card-title uk-margin-remove-bottom">Personal</h2>
+                </div>
+                <div class="uk-card-body uk-padding-remove-top">
+                    <div class="app-info-row">
+                        <span class="app-info-label"><span uk-icon="icon: user"></span> Name</span>
+                        <span class="app-info-value">{{ profile.first_name }} {{ profile.last_name }}</span>
                     </div>
-
-                    <p class="post-text app-card-text uk-margin-top">{{ post.content }}</p>
-
-                    <div class="app-post-actions">
-                        <button id="like-btn-{{ post.id }}"
-                                class="app-action btn-like {% if post.is_liked %}app-action-active{% endif %}"
-                                data-post-id="{{ post.id }}">
-                            <span class="like-icon" uk-icon="icon: heart"></span>
-                            <span id="like-count-{{ post.id }}">{{ post.like_count }}</span>
-                        </button>
-
-                        <a class="app-action" href="{% url 'posts:post_comment_list' profile.username post.id %}">
-                            <span uk-icon="icon: comment"></span>
-                            <span>{{ post.comments.count }}</span>
-                        </a>
-
-                        {% if request.user.id == post.author.id %}
-                            <button class="app-action edit-post-btn" data-post-id="{{ post.id }}">
-                                <span uk-icon="icon: pencil"></span>
-                                <span>Edit</span>
-                            </button>
-                        {% endif %}
-
-                        {% if is_owner or request.user.id == post.author.id %}
-                            <button data-post="{{ post.id }}" class="app-action app-action-danger post-delete">
-                                <span uk-icon="icon: trash"></span>
-                                <span>Delete</span>
-                            </button>
-                        {% endif %}
+                    <div class="app-info-row">
+                        <span class="app-info-label"><span uk-icon="icon: tag"></span> Username</span>
+                        <span class="app-info-value">@{{ profile.username }}</span>
+                    </div>
+                    <div class="app-info-row">
+                        <span class="app-info-label"><span uk-icon="icon: location"></span> City</span>
+                        <span class="app-info-value">{{ profile.optimized_city|default:"-" }}</span>
+                    </div>
+                    <div class="app-info-row">
+                        <span class="app-info-label"><span uk-icon="icon: info"></span> Gender</span>
+                        <span class="app-info-value">{% if profile.gender == 'M' %}Male{% elif profile.gender == 'F' %}Female{% else %}Not specified{% endif %}</span>
+                    </div>
+                    <div class="app-info-row">
+                        <span class="app-info-label"><span uk-icon="icon: calendar"></span> Birthday</span>
+                        <span class="app-info-value">{{ profile.date_of_birth|date:"d.m.Y"|default:"-" }}</span>
+                    </div>
+                    <div class="app-info-row">
+                        <span class="app-info-label"><span uk-icon="icon: future"></span> Age</span>
+                        <span class="app-info-value">{{ profile.age|default:"-" }}</span>
                     </div>
                 </div>
-            </article>
-        {% endfor %}
-
-        {% include "paginator.html" %}
-    {% else %}
-        <div class="uk-card uk-card-default">
-            <div class="app-empty">
-                <span uk-icon="icon: file-text; ratio: 1.6"></span>
-                <p class="uk-margin-remove">No posts on the wall yet.</p>
             </div>
+
+            <div class="uk-card uk-card-default">
+                <div class="uk-card-header">
+                    <h2 class="uk-card-title uk-margin-remove-bottom">Account</h2>
+                </div>
+                <div class="uk-card-body uk-padding-remove-top">
+                    <div class="app-info-row">
+                        <span class="app-info-label"><span uk-icon="icon: clock"></span> Member since</span>
+                        <span class="app-info-value">
+                            {% if is_owner %}{{ profile.created_at|date:"d.m.Y" }}{% else %}{{ profile.created_at|timesince }} ago{% endif %}
+                        </span>
+                    </div>
+                    {% if is_owner %}
+                        <div class="app-info-row">
+                            <span class="app-info-label"><span uk-icon="icon: mail"></span> Email</span>
+                            <span class="app-info-value">
+                                {{ profile.email }}
+                                {% if profile.is_email_verified %}
+                                    <span class="uk-label uk-label-success">Confirmed</span>
+                                {% else %}
+                                    <span class="uk-label uk-label-warning">Not confirmed</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="app-info-row">
+                            <span class="app-info-label"><span uk-icon="icon: receiver"></span> Phone</span>
+                            <span class="app-info-value">{{ profile.phone|default:"-" }}</span>
+                        </div>
+                        <div class="app-info-row">
+                            <span class="app-info-label"><span uk-icon="icon: lock"></span> Two-factor</span>
+                            <span class="app-info-value">
+                                {% if profile.is_2fa_enabled %}
+                                    <span class="uk-label uk-label-success">Enabled</span>
+                                {% else %}
+                                    <a class="uk-link" href="{% url 'users:two_factor_setup' %}">Enable</a>
+                                {% endif %}
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if profile.about_me %}
+                <div class="uk-card uk-card-default">
+                    <div class="uk-card-header">
+                        <h2 class="uk-card-title uk-margin-remove-bottom">About me</h2>
+                    </div>
+                    <div class="uk-card-body">
+                        <p class="app-card-text uk-margin-remove">{{ profile.about_me|linebreaksbr }}</p>
+                    </div>
+                </div>
+            {% endif %}
         </div>
-    {% endif %}
+    </div>
 </div>
 
 <div id="editPostModal" uk-modal>

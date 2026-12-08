@@ -72,60 +72,7 @@
         </div>
     </div>
 
-    <details class="app-widget app-profile-about" {% if active_page == 'profile' %}open{% endif %}>
-        <summary>About</summary>
-        <div class="app-info-row">
-            <span class="app-info-label"><span uk-icon="icon: location"></span> City</span>
-            <span class="app-info-value">{{ profile.optimized_city|default:"-" }}</span>
-        </div>
-        <div class="app-info-row">
-            <span class="app-info-label"><span uk-icon="icon: info"></span> Gender</span>
-            <span class="app-info-value">{% if profile.gender == 'M' %}Male{% elif profile.gender == 'F' %}Female{% else %}Not specified{% endif %}</span>
-        </div>
-        <div class="app-info-row">
-            <span class="app-info-label"><span uk-icon="icon: calendar"></span> Birthday</span>
-            <span class="app-info-value">{{ profile.date_of_birth|date:"d.m.Y"|default:"-" }}</span>
-        </div>
-        <div class="app-info-row">
-            <span class="app-info-label"><span uk-icon="icon: future"></span> Age</span>
-            <span class="app-info-value">{{ profile.age|default:"-" }}</span>
-        </div>
-        <div class="app-info-row">
-            <span class="app-info-label"><span uk-icon="icon: clock"></span> Member since</span>
-            <span class="app-info-value">
-                {% if is_owner %}{{ profile.created_at|date:"d.m.Y" }}{% else %}{{ profile.created_at|timesince }} ago{% endif %}
-            </span>
-        </div>
-        {% if is_owner %}
-            <div class="app-info-row">
-                <span class="app-info-label"><span uk-icon="icon: mail"></span> Email</span>
-                <span class="app-info-value">
-                    {{ profile.email }}
-                    {% if profile.is_email_verified %}
-                        <span class="uk-label uk-label-success">Confirmed</span>
-                    {% else %}
-                        <span class="uk-label uk-label-warning">Not confirmed</span>
-                    {% endif %}
-                </span>
-            </div>
-            <div class="app-info-row">
-                <span class="app-info-label"><span uk-icon="icon: receiver"></span> Phone</span>
-                <span class="app-info-value">{{ profile.phone|default:"-" }}</span>
-            </div>
-            <div class="app-info-row">
-                <span class="app-info-label"><span uk-icon="icon: lock"></span> Two-factor</span>
-                <span class="app-info-value">
-                    {% if profile.is_2fa_enabled %}
-                        <span class="uk-label uk-label-success">Enabled</span>
-                    {% else %}
-                        <a class="uk-link" href="{% url 'users:two_factor_setup' %}">Enable</a>
-                    {% endif %}
-                </span>
-            </div>
-        {% endif %}
-    </details>
-
-    <div class="app-widget">
+    <div class="app-widget app-sidebar-nav">
         <ul class="uk-nav uk-nav-default app-side-nav">
             {% if is_owner %}
                 <li class="uk-nav-header app-nav-header">Main</li>

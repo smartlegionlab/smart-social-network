@@ -21,7 +21,7 @@
     <div class="uk-container uk-container-xlarge">
         <div class="app-shell">
             {% if request.user.is_authenticated %}
-                <aside class="app-sidebar">
+                <aside class="app-sidebar{% if active_page == 'profile' %} app-sidebar-profile{% endif %}">
                     {% block sidebar %}
                         {% include "users/user/user_sidebar.html" %}
                     {% endblock %}

@@ -805,11 +805,13 @@ code {
     margin: 0;
     font-size: 1.05rem;
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .app-profile-handle {
     color: var(--muted);
     font-size: 0.82rem;
+    overflow-wrap: anywhere;
 }
 
 .app-presence {
@@ -991,10 +993,15 @@ code {
     min-width: 0;
 }
 
+.app-list-head-left > div {
+    min-width: 0;
+}
+
 .app-list-title {
     margin: 0;
     font-size: 1.35rem;
     font-weight: 800;
+    overflow-wrap: anywhere;
 }
 
 .app-list-sub {
@@ -1125,6 +1132,7 @@ code {
 .app-post-author {
     font-weight: 700;
     color: var(--text);
+    overflow-wrap: anywhere;
 }
 
 .app-post-time {
@@ -1653,18 +1661,88 @@ table.dataTable.no-footer {
     background: rgba(0, 0, 0, 0.92);
 }
 
+.app-tabs.uk-tab {
+    margin: 0 0 4px;
+    padding: 0;
+}
+
+.app-tabs.uk-tab::before {
+    border-bottom-color: var(--border-soft);
+}
+
+.app-tabs.uk-tab > * > a {
+    padding: 10px 16px;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    font-weight: 600;
+    text-transform: none;
+}
+
+.app-tabs.uk-tab > * > a:hover {
+    color: var(--text);
+    border-bottom-color: var(--border);
+}
+
+.app-tabs.uk-tab > .uk-active > a {
+    color: var(--text);
+    border-bottom-color: var(--primary);
+}
+
+.app-about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+
 @media (max-width: 1199px) {
     :root {
         --sidebar-width: 240px;
     }
 }
 
-@media (max-width: 959px) {
+@media (max-width: 1199px) {
+    .app-shell {
+        flex-direction: column;
+        gap: 0;
+        padding-top: 16px;
+    }
+
     .app-sidebar {
         display: none;
     }
 
-    .app-shell,
+    .app-sidebar.app-sidebar-profile {
+        display: block;
+        position: static;
+        width: 100%;
+        flex: 0 0 auto;
+        max-height: none;
+        overflow: visible;
+        padding-right: 0;
+    }
+
+    .app-sidebar-profile .app-sidebar-nav {
+        display: none;
+    }
+
+    .app-sidebar-profile .app-profile-avatar-wrap {
+        margin-top: 4px;
+    }
+
+    .app-sidebar-profile .app-avatar-hint {
+        display: none;
+    }
+
+    .app-sidebar-profile .app-avatar-xl {
+        width: 88px;
+        height: 88px;
+        font-size: 1.7rem;
+    }
+
+    .app-main {
+        width: 100%;
+    }
+
     .app-admin-shell {
         padding-top: 16px;
     }
@@ -1680,6 +1758,12 @@ table.dataTable.no-footer {
 }
 
 @media (max-width: 639px) {
+    .app-logo-text {
+        max-width: 56vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
     .app-auth-card .uk-card-body {
         padding: 26px 20px;
     }
@@ -1840,37 +1924,6 @@ table.dataTable.no-footer {
     font-size: 0.85rem;
     line-height: 1.5;
     overflow-wrap: anywhere;
-}
-
-.app-profile-about {
-    padding: 14px 16px;
-}
-
-.app-profile-about summary {
-    cursor: pointer;
-    color: var(--muted);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.app-profile-about[open] summary {
-    margin-bottom: 8px;
-    color: var(--text);
-}
-
-.app-profile-about .app-info-row {
-    padding: 7px 0;
-    font-size: 0.82rem;
-}
-
-.app-profile-about .app-info-label {
-    font-size: 0.78rem;
-}
-
-.app-profile-about .app-info-value {
-    font-size: 0.82rem;
 }
 
 .app-section-head {
@@ -2084,6 +2137,7 @@ table.dataTable.no-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 10px 12px;
 }

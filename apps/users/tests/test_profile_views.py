@@ -60,7 +60,10 @@ class ProfileViewTests(TestCase):
         self.assertIn('app-composer', content)
         self.assertIn('data-emoji-picker', content)
         self.assertIn('emoji-picker-data', content)
+        self.assertIn('uk-tab', content)
+        self.assertIn('profile-tabs', content)
         self.assertNotIn('app-hero', content)
+        self.assertIn('app-sidebar-profile', content)
         self.assertEqual(content.count('app-profile-card'), 1)
 
     def test_profile_by_username_redirects_owner(self):
