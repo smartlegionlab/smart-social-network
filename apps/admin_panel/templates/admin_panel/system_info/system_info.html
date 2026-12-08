@@ -7,85 +7,115 @@
 {% endblock %}
 
 {% block content %}
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: server"></span>
+            <div>
+                <h1 class="app-list-title">System Information</h1>
+                <div class="app-list-sub">Host metrics</div>
+            </div>
+        </div>
+        <div>
+            <button type="button" class="uk-button uk-button-default" id="reload" uk-tooltip="Get system info">
+                <span class="uk-margin-small-right" uk-icon="icon: refresh"></span>Refresh
+            </button>
+        </div>
+    </div>
 
-    <h2 style="text-align: center" class="display-6">System Information: </h2>
-    <hr>
-
-    <ul class="list-group">
-        <li class="list-group-item"><strong>System boot time:</strong> <span id="boot_time"
-                                                                             class="text-success">{{ system_info_master.info.boot_time_str }}</span>
-        </li>
-        <li class="list-group-item"><strong>CPU number of physical cores:</strong> <span id="cpu_count_real"
-                                                                                         class="text-success">{{ system_info_master.cpu.count_real }}</span>
-        </li>
-        <li class="list-group-item"><strong>CPU number of logical cores:</strong> <span id="cpu_count"
-                                                                                        class="text-success">{{ system_info_master.cpu.count }}</span>
-        </li>
-        <li class="list-group-item"><strong>CPU load system wide:</strong> <span id="cpu_percent"
-                                                                                 class="text-success">{{ system_info_master.cpu.percent_str }}</span>
-        </li>
-        <li class="list-group-item"><strong>Memory (total):</strong> <span id="memory_total"
-                                                                           class="text-success">{{ system_info_master.memory.total_str }}</span>
-        </li>
-        <li class="list-group-item"><strong>Memory (available):</strong> <span id="memory_available"
-                                                                               class="text-success">{{ system_info_master.memory.available_str }}</span>
-        </li>
-        <li class="list-group-item"><strong>Memory (free):</strong> <span id="memory_free"
-                                                                          class="text-success">{{ system_info_master.memory.free_str }}</span>
-        </li>
-        <li class="list-group-item"><strong>Memory (in use):</strong> <span id="memory_used"
-                                                                            class="text-success">{{ system_info_master.memory.used_str }}</span>
-        </li>
-        <li class="list-group-item"><strong>Memory (percentage of load):</strong> <span id="memory_percent"
-                                                                                        class="text-success">{{ system_info_master.memory.percent_str }}</span>
-        </li>
-        <li class="list-group-item"><strong>Disk: </strong> <span id="disk_data" class="text-primary">Total: <span
-                class="text-success" id="disk_data_total">{{ system_info_master.disk.system_usage.total }}</span> | Busy: <span
-                class="text-success" id="disk_data_used">{{ system_info_master.disk.system_usage.used }}</span> | Available: <span
-                class="text-success" id="disk_data_free">{{ system_info_master.disk.system_usage.free }}</span> | Utilization percentage: <span
-                class="text-success"
-                id="disk_data_percent">{{ system_info_master.disk.system_usage.percent }}</span></span></li>
-    </ul>
-
-    <hr>
-
-    <button type="button" data-bs-toggle="tooltip" data-bs-placement="top" title="Get system info"
-            class="btn btn-secondary" id="reload"><i class="bi bi-arrow-clockwise"></i> Refresh
-    </button>
-
-
+    <div class="uk-card uk-card-default">
+        <div class="uk-card-body">
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: clock"></span> System boot time</span>
+                <span class="app-info-value uk-text-success" id="boot_time">{{ system_info_master.info.boot_time_str }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: server"></span> CPU number of physical cores</span>
+                <span class="app-info-value uk-text-success" id="cpu_count_real">{{ system_info_master.cpu.count_real }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: server"></span> CPU number of logical cores</span>
+                <span class="app-info-value uk-text-success" id="cpu_count">{{ system_info_master.cpu.count }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: bolt"></span> CPU load system wide</span>
+                <span class="app-info-value uk-text-success" id="cpu_percent">{{ system_info_master.cpu.percent_str }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: database"></span> Memory (total)</span>
+                <span class="app-info-value uk-text-success" id="memory_total">{{ system_info_master.memory.total_str }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: database"></span> Memory (available)</span>
+                <span class="app-info-value uk-text-success" id="memory_available">{{ system_info_master.memory.available_str }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: database"></span> Memory (free)</span>
+                <span class="app-info-value uk-text-success" id="memory_free">{{ system_info_master.memory.free_str }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: database"></span> Memory (in use)</span>
+                <span class="app-info-value uk-text-success" id="memory_used">{{ system_info_master.memory.used_str }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: database"></span> Memory (percentage of load)</span>
+                <span class="app-info-value uk-text-success" id="memory_percent">{{ system_info_master.memory.percent_str }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: database"></span> Disk</span>
+                <span class="app-info-value" id="disk_data">
+                    Total: <span class="uk-text-success" id="disk_data_total">{{ system_info_master.disk.system_usage.total }}</span>
+                    | Busy: <span class="uk-text-success" id="disk_data_used">{{ system_info_master.disk.system_usage.used }}</span>
+                    | Available: <span class="uk-text-success" id="disk_data_free">{{ system_info_master.disk.system_usage.free }}</span>
+                    | Utilization percentage: <span class="uk-text-success" id="disk_data_percent">{{ system_info_master.disk.system_usage.percent }}</span>
+                </span>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block js %}
     <script>
-        $(document).ready(function () {
+        document.addEventListener('DOMContentLoaded', function () {
+            var reload = document.getElementById('reload');
+
             function updateSystemInfo() {
-                $('#reload').html('<div class="d-flex align-items-center"><div class="spinner-border spinner-border-sm" role="status"></div><span class="ms-2">In progress...</span></div>').addClass('disabled');
-                $.ajax({
-                    url: `/admin-panel/system-info/update/`,
-                    method: 'GET',
-                    success: function (data) {
-                        $('#boot_time').text(data['boot_time']);
-                        $('#cpu_count').text(data['cpu_count']);
-                        $('#cpu_count_real').text(data['cpu_count_real']);
-                        $('#cpu_percent').text(data['cpu_percent']);
-                        $('#memory_total').text(data['memory_total']);
-                        $('#memory_available').text(data['memory_available']);
-                        $('#memory_free').text(data['memory_free']);
-                        $('#memory_used').text(data['memory_used']);
-                        $('#memory_percent').text(data['memory_percent']);
-                        $('#disk_data_total').text(data['disk_data']['total']);
-                        $('#disk_data_used').text(data['disk_data']['used']);
-                        $('#disk_data_free').text(data['disk_data']['free']);
-                        $('#disk_data_percent').text(data['disk_data']['percent']);
-                        $('#reload').html('<i class="bi bi-arrow-clockwise"></i> Refresh').removeClass('disabled');
-                    }
-                });
+                reload.disabled = true;
+                reload.innerHTML = '<span class="uk-margin-small-right" uk-spinner="ratio: 0.6"></span>In progress...';
+
+                fetch('/admin-panel/system-info/update/', {method: 'GET'})
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('Request failed');
+                        }
+                        return response.json();
+                    })
+                    .then(function (data) {
+                        document.getElementById('boot_time').textContent = data['boot_time'];
+                        document.getElementById('cpu_count').textContent = data['cpu_count'];
+                        document.getElementById('cpu_count_real').textContent = data['cpu_count_real'];
+                        document.getElementById('cpu_percent').textContent = data['cpu_percent'];
+                        document.getElementById('memory_total').textContent = data['memory_total'];
+                        document.getElementById('memory_available').textContent = data['memory_available'];
+                        document.getElementById('memory_free').textContent = data['memory_free'];
+                        document.getElementById('memory_used').textContent = data['memory_used'];
+                        document.getElementById('memory_percent').textContent = data['memory_percent'];
+                        document.getElementById('disk_data_total').textContent = data['disk_data']['total'];
+                        document.getElementById('disk_data_used').textContent = data['disk_data']['used'];
+                        document.getElementById('disk_data_free').textContent = data['disk_data']['free'];
+                        document.getElementById('disk_data_percent').textContent = data['disk_data']['percent'];
+                    })
+                    .catch(function () {
+                        appNotify('Failed to load system information', 'danger');
+                    })
+                    .then(function () {
+                        reload.innerHTML = '<span class="uk-margin-small-right" uk-icon="icon: refresh"></span>Refresh';
+                        reload.disabled = false;
+                    });
             }
 
             updateSystemInfo();
 
-            $('#reload').on('click', function () {
+            reload.addEventListener('click', function () {
                 updateSystemInfo();
             });
         });

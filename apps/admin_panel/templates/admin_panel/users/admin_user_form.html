@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+
 {% block title %}{{ form.instance.pk|yesno:"Update profile,Create new profile" }}{% endblock %}
 
 {% block css %}
@@ -14,50 +15,107 @@
     {% endif %}
 {% endblock %}
 
-
-
 {% block content %}
-        <h1 class="text-center display-6">{{ form.instance.pk|yesno:"Update profile,Create new profile" }}:</h1>
-        <hr>
-        <form action="" method="post">
-            {% csrf_token %}
-            {% for field in form %}
-                <div class="form-group">
-                    {% if field.name == 'is_active' or field.name == 'is_staff' %}
-                        <div class="mb-3"></div>
-                    {% endif %}
-                    {{ field.label_tag }}
-                    {{ field }}
-                </div>
-            {% endfor %}
-            {% if form.errors %}
-                <div class="alert alert-danger">
-                    <ul>
-                        {% for field, errors in form.errors.items %}
-                            {% for error in errors %}
-                                <li>{{ field|capfirst }}: {{ error }}</li>
-                            {% endfor %}
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: {% if form.instance.pk %}pencil{% else %}plus{% endif %}"></span>
+            <div>
+                <h1 class="app-list-title">{{ form.instance.pk|yesno:"Update profile,Create new profile" }}</h1>
+                <div class="app-list-sub">Account data and access rights</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="uk-card uk-card-default app-form-card">
+        <div class="uk-card-body">
+            <form id="adminUserForm" action="" method="post" class="uk-form-stacked">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="uk-alert uk-alert-danger" uk-alert>
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
                         {% endfor %}
-                    </ul>
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="uk-margin">
+                        {% if field.field.widget.input_type == 'checkbox' %}
+                            <label class="uk-form-label">
+                                {{ field }} <span class="uk-margin-small-left">{{ field.label }}</span>
+                            </label>
+                        {% else %}
+                            <label class="uk-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                        {% endif %}
+                        {% if field.help_text %}
+                            <div class="uk-form-help">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="uk-text-danger uk-margin-xsmall-top">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                {% if form.errors %}
+                    <div class="uk-alert uk-alert-danger" uk-alert>
+                        <ul class="uk-margin-remove uk-list uk-list-disc">
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                    <li>{{ field|capfirst }}: {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <div class="app-form-actions">
+                    <button type="submit" class="uk-button uk-button-primary">
+                        <span class="uk-margin-small-right" uk-icon="icon: check"></span>{{ form.instance.pk|yesno:"Update,Create" }}
+                    </button>
                 </div>
-            {% endif %}
-            <hr>
-            <button type="submit" class="btn btn-success">
-                {{ form.instance.pk|yesno:"Update,Create" }}
-            </button>
-        </form>
+            </form>
+        </div>
+    </div>
 {% endblock %}
 
 {% block js %}
-
     <script src="{% static 'vendors/selectize/selectize.min.js' %}"></script>
 
     <script>
-        $(document).ready(function () {
-            $('#id_new_password').val('');
-            $('#id_city').removeClass('form-control').selectize({
-                respect_word_boundaries: false,
-            });
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('adminUserForm');
+
+            if (form) {
+                form.querySelectorAll('input, select, textarea').forEach(function (element) {
+                    if (element.type === 'checkbox' || element.type === 'radio') {
+                        element.classList.add('uk-checkbox');
+                        return;
+                    }
+                    if (element.tagName === 'SELECT') {
+                        element.classList.add('uk-select');
+                        return;
+                    }
+                    if (element.tagName === 'TEXTAREA') {
+                        element.classList.add('uk-textarea');
+                        return;
+                    }
+                    if (element.type === 'hidden' || element.type === 'file' || element.type === 'submit') {
+                        return;
+                    }
+                    element.classList.add('uk-input');
+                });
+            }
+
+            var password = document.getElementById('id_new_password');
+            if (password) {
+                password.value = '';
+            }
+
+            if (window.jQuery && jQuery.fn.selectize) {
+                jQuery('#id_city').selectize({respect_word_boundaries: false});
+            }
         });
     </script>
 {% endblock %}

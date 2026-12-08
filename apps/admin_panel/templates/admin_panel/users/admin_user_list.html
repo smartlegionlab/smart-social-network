@@ -11,66 +11,79 @@
     {% include "admin_panel/_admin_sidebar.html" with active_page='profiles' %}
 {% endblock %}
 
-
 {% block content %}
-
-    <h2 style="text-align: center" class="display-6">Profiles: <sup>{{ profiles.count }}</sup></h2>
-    <hr>
-    <div class="btn-group btn-group-sm" role="group" aria-label="Import/Export buttons">
-        <a data-bs-toggle="tooltip" data-bs-placement="top" title="Create new profile"
-           class="btn btn-sm btn-success mt-2" href="{% url "admin_panel:admin_user_create" %}">+ <i
-                class="bi bi-person-fill"></i></a>
-        <a data-bs-toggle="tooltip" data-bs-placement="top"
-           title="Import profiles (json/csv)" class="btn btn-sm btn-secondary mt-2"
-           href="{% url "admin_panel:admin_import_users" %}"><i class="bi bi-upload"></i> Import</a>
-        <a onclick="return confirm('Are you sure?')" data-bs-toggle="tooltip" data-bs-placement="top"
-           title="Download profiles (csv)" href="{% url 'admin_panel:admin_export_users' 'csv' %}"
-           class="btn btn-sm btn-outline-primary mt-2">
-            <i class="bi bi-download"></i> CSV
-        </a>
-        <a data-bs-toggle="tooltip" data-bs-placement="top" title="Download profiles (json)"
-           onclick="return confirm('Are you sure?')" href="{% url 'admin_panel:admin_export_users' 'json' %}"
-           class="btn btn-sm btn-outline-primary mt-2">
-            <i class="bi bi-download"></i> JSON
-        </a>
-    </div>
-    <hr>
-    <div class="table-responsive">
-        <table id="profilesTable" class="table table-bordered table-striped">
-            <thead>
-            <tr class="table-primary">
-                <th>Photo</th>
-                <th>Full Name</th>
-                <th>Is Online</th>
-                <th>City</th>
-                <th>Gender</th>
-                <th>Email</th>
-                <th>Date Of Birth</th>
-                <th>Age</th>
-                <th>Phone</th>
-                <th>Telegram ID</th>
-                <th>2FA</th>
-                <th>Is active</th>
-                <th>Is test</th>
-                <th>Admin</th>
-                <th>Last Activity</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-        </table>
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: users"></span>
+            <div>
+                <h1 class="app-list-title">Profiles: {{ profiles.count }}</h1>
+                <div class="app-list-sub">Registered accounts</div>
+            </div>
+        </div>
+        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+            <div>
+                <a class="uk-button uk-button-primary" href="{% url "admin_panel:admin_user_create" %}"
+                   uk-tooltip="Create new profile">
+                    <span class="uk-margin-small-right" uk-icon="icon: plus"></span>Add profile
+                </a>
+            </div>
+            <div>
+                <a class="uk-button uk-button-default" href="{% url "admin_panel:admin_import_users" %}"
+                   uk-tooltip="Import profiles (json/csv)">
+                    <span class="uk-margin-small-right" uk-icon="icon: upload"></span>Import
+                </a>
+            </div>
+            <div>
+                <a class="uk-button uk-button-default" href="{% url 'admin_panel:admin_export_users' 'csv' %}"
+                   onclick="return confirm('Are you sure?')" uk-tooltip="Download profiles (csv)">
+                    <span class="uk-margin-small-right" uk-icon="icon: download"></span>CSV
+                </a>
+            </div>
+            <div>
+                <a class="uk-button uk-button-default" href="{% url 'admin_panel:admin_export_users' 'json' %}"
+                   onclick="return confirm('Are you sure?')" uk-tooltip="Download profiles (json)">
+                    <span class="uk-margin-small-right" uk-icon="icon: download"></span>JSON
+                </a>
+            </div>
+        </div>
     </div>
 
+    <div class="uk-card uk-card-default">
+        <div class="uk-card-body">
+            <div class="app-table-responsive">
+                <table id="profilesTable" class="uk-table uk-table-divider uk-table-middle uk-table-hover">
+                    <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Full Name</th>
+                        <th>Is Online</th>
+                        <th>City</th>
+                        <th>Gender</th>
+                        <th>Email</th>
+                        <th>Date Of Birth</th>
+                        <th>Age</th>
+                        <th>Phone</th>
+                        <th>Telegram ID</th>
+                        <th>2FA</th>
+                        <th>Is active</th>
+                        <th>Is test</th>
+                        <th>Admin</th>
+                        <th>Last Activity</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block js %}
-
-<script src="{% static 'vendors/datatables/js/datatables.min.js' %}"></script>
-
+    <script src="{% static 'vendors/datatables/js/datatables.min.js' %}"></script>
 
     <script>
-
-        $(document).ready(function () {
-            $('#profilesTable').DataTable({
+        document.addEventListener('DOMContentLoaded', function () {
+            jQuery('#profilesTable').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
@@ -90,114 +103,118 @@
                     },
                     error: function (xhr, error, thrown) {
                         console.error('AJAX error:', error, thrown);
-                        alert('There was an error loading the data. Please try again later..');
+                        appNotify('There was an error loading the data. Please try again later.', 'danger');
                     }
                 },
                 columns: [
                     {
                         data: 'avatar_url',
                         render: function (data, type, row) {
-                            return `<a href="/admin-panel/users/${row.id}/detail/"><img src="${data}" style="height: 50px; margin-right: 5px" class="figure-img img-fluid rounded" alt="Photo"></a>`;
+                            return '<a href="/admin-panel/users/' + row.id + '/detail/"><img src="' + data + '" class="app-avatar app-avatar-lg" alt="Photo"></a>';
                         },
                         orderable: false
                     },
                     {
                         data: 'full_name',
                         render: function (data, type, row) {
-                            return `<a href="/admin-panel/users/${row.id}/detail/">${data}</a>`;
+                            return '<a href="/admin-panel/users/' + row.id + '/detail/">' + data + '</a>';
                         },
                         name: 'full_name'
                     },
                     {
                         data: 'is_online',
                         render: function (data) {
-                            return data ? '<i class="bi bi-circle-fill text-success" title="Online"></i>' :
-                                '<i class="bi bi-circle-fill text-danger" title="Offline"></i>';
+                            return data
+                                ? '<span class="uk-text-success" uk-icon="icon: check" uk-tooltip="Online"></span>'
+                                : '<span class="uk-text-danger" uk-icon="icon: close" uk-tooltip="Offline"></span>';
                         },
                         name: 'last_activity'
                     },
                     {
-                        data: 'city_name',
+                        data: 'city_name'
                     },
                     {
-                        data: 'gender',
+                        data: 'gender'
                     },
                     {
-                        data: 'email',
+                        data: 'email'
                     },
                     {
-                        data: 'date_of_birth',
+                        data: 'date_of_birth'
                     },
                     {
-                        data: 'age',
+                        data: 'age'
                     },
                     {
-                        data: 'phone',
+                        data: 'phone'
                     },
                     {
-                        data: 'telegram_chat_id',
+                        data: 'telegram_chat_id'
                     },
                     {
                         data: 'is_2fa_enabled',
                         render: function (data) {
-                            return data ? '<i class="bi bi-check-circle text-success" title="2FA Enabled"></i>' :
-                                '<i class="bi bi-x-circle text-danger" title="2FA Disabled"></i>';
+                            return data
+                                ? '<span class="uk-text-success" uk-icon="icon: check" uk-tooltip="2FA enabled"></span>'
+                                : '<span class="uk-text-danger" uk-icon="icon: close" uk-tooltip="2FA disabled"></span>';
                         },
                         name: 'is_2fa_enabled'
                     },
                     {
                         data: 'is_active',
                         render: function (data) {
-                            return data ? '<i class="bi bi-check-circle text-success" title="Active"></i>' :
-                                '<i class="bi bi-x-circle text-danger" title="Inactive"></i>';
-                        },
+                            return data
+                                ? '<span class="uk-text-success" uk-icon="icon: check" uk-tooltip="Active"></span>'
+                                : '<span class="uk-text-danger" uk-icon="icon: close" uk-tooltip="Inactive"></span>';
+                        }
                     },
                     {
                         data: 'is_test',
                         render: function (data) {
-                            return data ? '<i class="bi bi-check-circle text-success" title="Is test"></i>' :
-                                '<i class="bi bi-x-circle text-danger" title="Is test"></i>';
-                        },
+                            return data
+                                ? '<span class="uk-text-success" uk-icon="icon: check" uk-tooltip="Test profile"></span>'
+                                : '<span class="uk-text-danger" uk-icon="icon: close" uk-tooltip="Not a test profile"></span>';
+                        }
                     },
                     {
                         data: 'is_superuser',
                         render: function (data) {
-                            return data ? '<i class="bi bi-check-circle text-success" title="Admin"></i>' :
-                                '<i class="bi bi-x-circle text-danger" title="Not Admin"></i>';
-                        },
+                            return data
+                                ? '<span class="uk-text-success" uk-icon="icon: check" uk-tooltip="Admin"></span>'
+                                : '<span class="uk-text-danger" uk-icon="icon: close" uk-tooltip="Not admin"></span>';
+                        }
                     },
                     {
-                        data: 'last_activity',
+                        data: 'last_activity'
                     },
                     {
                         data: 'id',
                         render: function (data, type, row) {
-                            return `
-                        <div class="btn-group btn-group-sm" role="group">
-                            <a href="/admin-panel/users/${data}/detail/" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Profile"><i class="bi bi-eye-fill"></i></a>
-                            <a href="/admin-panel/users/${data}/update/" class="btn btn-outline-warning" data-bs-toggle="tooltip" data-bs-placement="top" title="Profile settings"><i class="bi bi-gear"></i></a>
-                            <a href="/admin-panel/auth-logs/${data}/history/" class="btn btn-outline-secondary d-flex align-items-center" data-bs-toggle="tooltip" data-bs-placement="top" title="Profile auth history">
-                                <i class="bi bi-clock-history me-1"></i>
-                            </a>
-                            <a href="/admin-panel/users/${data}/delete/" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to delete?');" data-bs-toggle="tooltip" data-bs-placement="top" title="Delete profile"><i class="bi bi-trash-fill"></i></a>
-                            <a href="/admin-panel/users/${data}/block/" class="btn ${row.is_active ? 'bi-lock btn-outline-warning' : 'bi-unlock btn-success'}" onclick="return confirm('${row.is_active ? 'Block profile' : 'Unblock profile'}?');" data-bs-toggle="tooltip" data-bs-placement="top" title="${row.is_active ? 'Block profile' : 'Unblock profile'}"></a>
-                        </div>
-                    `;
+                            var blockIcon = row.is_active ? 'lock' : 'unlock';
+                            var blockTitle = row.is_active ? 'Block profile' : 'Unblock profile';
+                            var blockMessage = row.is_active ? 'Block profile?' : 'Unblock profile?';
+
+                            return '<div class="uk-flex uk-flex-right uk-grid-small uk-child-width-auto" uk-grid>'
+                                + '<div><a class="uk-button uk-button-default uk-button-small" href="/admin-panel/users/' + data + '/detail/" uk-icon="icon: eye" uk-tooltip="Profile"></a></div>'
+                                + '<div><a class="uk-button uk-button-default uk-button-small" href="/admin-panel/users/' + data + '/update/" uk-icon="icon: settings" uk-tooltip="Profile settings"></a></div>'
+                                + '<div><a class="uk-button uk-button-default uk-button-small" href="/admin-panel/auth-logs/' + data + '/history/" uk-icon="icon: clock" uk-tooltip="Profile auth history"></a></div>'
+                                + '<div><a class="uk-button uk-button-default uk-button-small" href="/admin-panel/users/' + data + '/block/" uk-icon="icon: ' + blockIcon + '" uk-tooltip="' + blockTitle + '" onclick="return confirm(\'' + blockMessage + '\');"></a></div>'
+                                + '<div><a class="uk-button uk-button-danger uk-button-small" href="/admin-panel/users/' + data + '/delete/" uk-icon="icon: trash" uk-tooltip="Delete profile" onclick="return confirm(\'Are you sure you want to delete?\');"></a></div>'
+                                + '</div>';
                         },
                         orderable: false
                     }
                 ],
                 language: {
-                    search: "_INPUT_",
-                    searchPlaceholder: "Search...",
-                    lengthMenu: "Show _MENU_ entries",
+                    search: '_INPUT_',
+                    searchPlaceholder: 'Search...',
+                    lengthMenu: 'Show _MENU_ entries',
                     paginate: {
-                        previous: "Previous",
-                        next: "Next"
+                        previous: 'Previous',
+                        next: 'Next'
                     }
                 }
             });
         });
-
     </script>
 {% endblock %}

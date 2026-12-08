@@ -7,31 +7,36 @@
 {% endblock %}
 
 {% block content %}
-
-    <h2 class="display-6 text-center">References: </h2>
-    <hr>
-
-    <div class="container">
-        <ul class="list-group">
-            <li data-bs-toggle="tooltip" data-bs-placement="top" title="Emoji"
-                class="list-group-item d-flex justify-content-between align-items-center">
-                <a href="{% url "admin_panel:emoji_list" %}">Emoji</a>
-                <span class="badge bg-primary rounded-pill">{{ emoji_list.count }}</span>
-            </li>
-            <li data-bs-toggle="tooltip" data-bs-placement="top" title="City"
-                class="list-group-item d-flex justify-content-between align-items-center">
-                <a href="{% url "admin_panel:city_list" %}">City</a>
-                <span class="badge bg-primary rounded-pill">{{ city_list.count }}</span>
-            </li>
-        </ul>
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: album"></span>
+            <div>
+                <h1 class="app-list-title">References</h1>
+                <div class="app-list-sub">Dictionaries used across the app</div>
+            </div>
+        </div>
     </div>
 
-{% endblock %}
-
-{% block js %}
-    <script>
-        $(document).ready(function () {
-
-        });
-    </script>
+    <div class="uk-card uk-card-default">
+        <div class="uk-card-body">
+            <div class="app-info-row">
+                <span class="app-info-label">
+                    <span uk-icon="icon: happy"></span>
+                    <a href="{% url "admin_panel:emoji_list" %}" uk-tooltip="Emoji">Emoji</a>
+                </span>
+                <span class="app-info-value">
+                    <span class="uk-label">{{ emoji_list.count }}</span>
+                </span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label">
+                    <span uk-icon="icon: location"></span>
+                    <a href="{% url "admin_panel:city_list" %}" uk-tooltip="City">City</a>
+                </span>
+                <span class="app-info-value">
+                    <span class="uk-label">{{ city_list.count }}</span>
+                </span>
+            </div>
+        </div>
+    </div>
 {% endblock %}

@@ -3,10 +3,15 @@
 {% block title %}403{% endblock %}
 
 {% block main %}
-    <div class="container">
-        <div class="jumbotron text-center">
-            <h1 class="display-6">403 Forbidden</h1>
-            <p class="lead">You do not have permission to access this page.</p>
+    <div class="uk-container uk-container-xlarge">
+        <div class="app-auth">
+            <div class="uk-card uk-card-default app-auth-card">
+                <div class="uk-card-body uk-text-center">
+                    <span class="app-stat-icon uk-margin-small-bottom" uk-icon="icon: lock; ratio: 1.4"></span>
+                    <h1 class="uk-h2 uk-margin-small-top">403 Forbidden</h1>
+                    <p class="uk-text-muted uk-margin-remove">You do not have permission to access this page.</p>
+                </div>
+            </div>
         </div>
     </div>
 {% endblock %}

@@ -7,25 +7,77 @@
 {% endblock %}
 
 {% block content %}
-    <h1 class="display-6 text-center">City:</h1>
-    <hr>
-    <div class="container mt-5">
-        <form method="POST">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <div class="btn-group btn-group-sm">
-                <a href="{% url "admin_panel:city_list" %}" class="btn btn-secondary"><i
-                        class="bi bi-arrow-left"></i></a>
-                <button type="submit" class="btn btn-success">Save</button>
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: location"></span>
+            <div>
+                <h1 class="app-list-title">City</h1>
+                <div class="app-list-sub">Reference record</div>
             </div>
-        </form>
+        </div>
+    </div>
+
+    <div class="uk-card uk-card-default app-form-card">
+        <div class="uk-card-body">
+            <form id="cityForm" method="post" class="uk-form-stacked">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="uk-margin">
+                        <label class="uk-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="uk-form-help">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="uk-text-danger uk-margin-xsmall-top">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                {% if form.non_field_errors %}
+                    <div class="uk-alert uk-alert-danger" uk-alert>
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <div class="app-form-actions uk-flex uk-grid-small" uk-grid>
+                    <div>
+                        <a class="uk-button uk-button-default" href="{% url "admin_panel:city_list" %}">
+                            <span class="uk-margin-small-right" uk-icon="icon: arrow-left"></span>Back
+                        </a>
+                    </div>
+                    <div>
+                        <button type="submit" class="uk-button uk-button-primary">
+                            <span class="uk-margin-small-right" uk-icon="icon: check"></span>Save
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
 {% endblock %}
 
 {% block js %}
     <script>
-        $(document).ready(function () {
-            $('#id_name, #id_region').addClass('form-control');
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('cityForm');
+            if (!form) {
+                return;
+            }
+            form.querySelectorAll('input, select, textarea').forEach(function (element) {
+                if (element.tagName === 'SELECT') {
+                    element.classList.add('uk-select');
+                    return;
+                }
+                if (element.tagName === 'TEXTAREA') {
+                    element.classList.add('uk-textarea');
+                    return;
+                }
+                if (element.type === 'hidden' || element.type === 'checkbox' || element.type === 'submit') {
+                    return;
+                }
+                element.classList.add('uk-input');
+            });
         });
     </script>
 {% endblock %}

@@ -7,69 +7,93 @@
 {% endblock %}
 
 {% block content %}
-    <hr>
-    <h1 class="text-center display-6">{{ profile.full_name }} <sup>{% if profile.is_active %}<span class="text-success">Active</span>{% else %}<span class="text-danger">Block</span>{% endif %}</sup></h1>
-    <hr>
-    <div class="border p-3 mb-3">
-        <ul class="list-group list-group-flush">
-            <li class="list-group-item"><strong>Name:</strong> <span
-                    class="text-primary">{{ profile.first_name }}</span></li>
-            <li class="list-group-item"><strong>Last name:</strong> <span
-                    class="text-primary">{{ profile.last_name }}</span></li>
-            <li class="list-group-item">
-                <strong>Gender:</strong>
-                <span class="text-primary">
-                            {% if profile.gender == 'M' %}
-                                <i style="cursor: help" data-bs-toggle="tooltip" data-bs-placement="top" title="Male"
-                                   class="bi bi-gender-male"></i>
-                            {% elif profile.gender == 'F' %}
-                                <i style="cursor: help" data-bs-toggle="tooltip" data-bs-placement="top" title="Female"
-                                   class="bi bi-gender-female"></i>
-                            {% else %}
-                                <i style="cursor: help" data-bs-toggle="tooltip" data-bs-placement="top"
-                                   title="Not specified" class="bi bi-patch-question-fill"></i>
-                            {% endif %}
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <img src="{{ profile.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ profile.full_name }}">
+            <div>
+                <h1 class="app-list-title">{{ profile.full_name }}</h1>
+                <div class="app-list-sub">
+                    {% if profile.is_active %}
+                        <span class="uk-label uk-label-success">Active</span>
+                    {% else %}
+                        <span class="uk-label uk-label-danger">Blocked</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="uk-card uk-card-default">
+        <div class="uk-card-body">
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: user"></span> Name</span>
+                <span class="app-info-value">{{ profile.first_name }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: users"></span> Last name</span>
+                <span class="app-info-value">{{ profile.last_name }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: info"></span> Gender</span>
+                <span class="app-info-value">
+                    {% if profile.gender == 'M' %}
+                        <span class="uk-text-primary" uk-icon="icon: user" uk-tooltip="Male"></span>
+                    {% elif profile.gender == 'F' %}
+                        <span class="uk-text-primary" uk-icon="icon: users" uk-tooltip="Female"></span>
+                    {% else %}
+                        <span class="uk-text-muted" uk-icon="icon: question" uk-tooltip="Not specified"></span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: file-text"></span> About me</span>
+                <span class="app-info-value post-text">{{ profile.about_me }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: calendar"></span> Date of Birth</span>
+                <span class="app-info-value">{{ profile.date_of_birth|date:"d.m.Y" }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: calendar"></span> Age</span>
+                <span class="app-info-value">{{ profile.age_with_suffix }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: mail"></span> Email</span>
+                <span class="app-info-value">{{ profile.email|default:"" }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: comments"></span> Telegram ID</span>
+                <span class="app-info-value">
+                    {% if profile.telegram_chat_id %}
+                        {{ profile.telegram_chat_id }}
+                    {% elif is_owner %}
+                        <span class="uk-text-danger">
+                            <strong>Attention.</strong>
+                            <a href="{% url "users:user_update" %}">Add</a> your
+                            <a target="_blank" rel="noopener noreferrer" href="https://t.me/my_id_bot">Telegram chat ID</a>.
+                            It is needed to restore access to the account, as well as for two-factor authentication.
                         </span>
-            </li>
-            <li class="list-group-item"><strong>About me:</strong> <span
-                    class="text-primary post-text">{{ profile.about_me }}</span></li>
-            <li class="list-group-item"><strong>Date of Birth:</strong> <span
-                    class="text-primary">{{ profile.date_of_birth|date:"d.m.Y" }}</span></li>
-            <li class="list-group-item"><strong>Age:</strong> <span
-                    class="text-primary">{{ profile.age_with_suffix }}</span></li>
-            <li class="list-group-item"><strong>Email:</strong> <span class="text-primary">{% if profile.email %}
-                {{ profile.email }}{% endif %}</span></li>
-            <li class="list-group-item">
-                <strong>Telegram ID:</strong>
-                <span class="text-primary">
-                                {% if profile.telegram_chat_id %}
-                                    {{ profile.telegram_chat_id }}
-                                    {% else %}{% if is_owner %}
-                                        <span class="text-danger">
-                                            <strong>Attention! </strong>
-                                            <a href="{% url "users:user_update" %}">Add</a>
-                                            your
-                                            <a target="_blank" rel="noopener noreferrer" href="https://t.me/my_id_bot">
-                                                Telegram chat ID</a>. It is needed to restore access to the account, as well as for two-factor authentication!
-                                        </span>
-                                    {% endif %}
-                                {% endif %}
-                            </span>
-            </li>
-            <li class="list-group-item">
-                <strong>Two-factor authentication:</strong>
-                <span class="text-primary">
-                                {% if profile.is_2fa_enabled %}
-                                    <i class="bi bi-check-circle text-success"></i>
-                                {% else %}
-                                    <i class="bi bi-x-circle text-danger"></i>
-                                {% endif %}
-                            </span>
-            </li>
-            <li class="list-group-item"><strong>Account updated:</strong> <span
-                    class="text-primary">{{ profile.updated_at|date:"d.m.Y H:i:s" }}</span></li>
-            <li class="list-group-item"><strong>Account created:</strong> <span
-                    class="text-primary">{{ profile.created_at|date:"d.m.Y H:i:s" }}</span></li>
-        </ul>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: lock"></span> Two-factor authentication</span>
+                <span class="app-info-value">
+                    {% if profile.is_2fa_enabled %}
+                        <span class="uk-text-success" uk-icon="icon: check"></span>
+                    {% else %}
+                        <span class="uk-text-danger" uk-icon="icon: close"></span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: refresh"></span> Account updated</span>
+                <span class="app-info-value">{{ profile.updated_at|date:"d.m.Y H:i:s" }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: calendar"></span> Account created</span>
+                <span class="app-info-value">{{ profile.created_at|date:"d.m.Y H:i:s" }}</span>
+            </div>
+        </div>
     </div>
 {% endblock %}

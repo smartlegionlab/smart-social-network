@@ -7,85 +7,105 @@
 {% endblock %}
 
 {% block content %}
-
-    <h2 class="display-6 text-center">Article List: <sup>{{ all_count }}</sup></h2>
-    <hr>
-    <div class="btn-group btn-group-sm">
-        <a data-bs-toggle="tooltip" data-bs-placement="top" title="Add new Article"
-           href="{% url "admin_panel:article_create" %}" class="btn btn-outline-success">+ Add</a>
-        <a data-bs-toggle="tooltip" data-bs-placement="top" title="Articles" href="{% url "articles:article_list" %}"
-           class="btn btn-outline-secondary">Articles <sup>{{ published_count }}</sup></a>
-        <a data-bs-toggle="tooltip" data-bs-placement="top" title="Delete all articles"
-           onclick="return confirm('Are you sure?')" href="{% url "admin_panel:articles_clear" %}"
-           class="btn bi-trash btn-outline-danger{% if not all_count %} disabled {% endif %}">Delete All
-            <sup>{{ all_count }}</sup></a>
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: file-text"></span>
+            <div>
+                <h1 class="app-list-title">Article List: {{ all_count }}</h1>
+                <div class="app-list-sub">Published: {{ published_count }}</div>
+            </div>
+        </div>
+        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+            <div>
+                <a class="uk-button uk-button-primary" href="{% url "admin_panel:article_create" %}" uk-tooltip="Add new Article">
+                    <span class="uk-margin-small-right" uk-icon="icon: plus"></span>Add
+                </a>
+            </div>
+            <div>
+                <a class="uk-button uk-button-default" href="{% url "articles:article_list" %}" uk-tooltip="Articles">
+                    <span class="uk-margin-small-right" uk-icon="icon: file-text"></span>Articles ({{ published_count }})
+                </a>
+            </div>
+            <div>
+                <a class="uk-button uk-button-danger{% if not all_count %} uk-disabled{% endif %}"
+                   href="{% url "admin_panel:articles_clear" %}" uk-tooltip="Delete all articles"
+                   onclick="return confirm('Are you sure?')">
+                    <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Delete All ({{ all_count }})
+                </a>
+            </div>
+        </div>
     </div>
-    <hr>
+
     {% if articles.exists %}
-        <div class="table-responsive">
-            <table class="table table-bordered">
-                <thead>
-                <tr class="table-primary">
-                    <th>Title</th>
-                    <th>Slug</th>
-                    <th>Created At</th>
-                    <th>Updated At</th>
-                    <th>Published At</th>
-                    <th>Readers</th>
-                    <th>Style</th>
-                    <th>Views</th>
-                    <th>Status</th>
-                    <th>Likes</th>
-                    <th>Comments</th>
-                    <th>Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for article in page_obj %}
-                    <tr>
-                        <td><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></td>
-                        <td>{{ article.slug }}</td>
-                        <td>{{ article.created_at|date:"d.m.Y H:i:s" }}</td>
-                        <td>{{ article.updated_at|date:"d.m.Y H:i:s" }}</td>
-                        <td>{{ article.published_at|date:"d.m.Y H:i:s" }}</td>
-                        <td>{{ article.readers.count }}</td>
-                        <td class="text-{{ article.style_class }}">{{ article.style_class }}</td>
-                        <td>{{ article.total_views }}</td>
-                        <td>{{ article.status }}</td>
-                        <td>{{ article.likes.count }}</td>
-                        <td>{{ article.comments.count }}</td>
-                        <td>
-                            <div class="btn-group btn-group-sm">
-                                <a data-bs-toggle="tooltip" data-bs-placement="top" title="Article detail"
-                                   href="{% url "articles:article_detail" article.slug %}"
-                                   class="btn btn-primary bi-eye-fill"></a>
-                                <a data-bs-toggle="tooltip" data-bs-placement="top" title="Update article"
-                                   href="{% url "admin_panel:article_edit" article.pk %}" class="btn btn-warning"><i
-                                        class="bi bi-pencil"></i></a>
-                                <a data-bs-toggle="tooltip" data-bs-placement="top" title="Delete article"
-                                   onclick="return confirm('Are you sure?')"
-                                   href="{% url "admin_panel:article_delete" article.pk %}" class="btn btn-danger"><i
-                                        class="bi bi-trash"></i></a>
-                            </div>
-                        </td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-            {% if page_obj.has_other_pages %} {% include "paginator.html" %} {% endif %}
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-body">
+                <div class="app-table-responsive">
+                    <table class="uk-table uk-table-divider uk-table-middle uk-table-hover">
+                        <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Slug</th>
+                            <th>Created At</th>
+                            <th>Updated At</th>
+                            <th>Published At</th>
+                            <th>Readers</th>
+                            <th>Style</th>
+                            <th>Views</th>
+                            <th>Status</th>
+                            <th>Likes</th>
+                            <th>Comments</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for article in page_obj %}
+                            <tr>
+                                <td><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></td>
+                                <td>{{ article.slug }}</td>
+                                <td>{{ article.created_at|date:"d.m.Y H:i:s" }}</td>
+                                <td>{{ article.updated_at|date:"d.m.Y H:i:s" }}</td>
+                                <td>{{ article.published_at|date:"d.m.Y H:i:s" }}</td>
+                                <td>{{ article.readers.count }}</td>
+                                <td class="uk-text-{{ article.style_class }}">{{ article.style_class }}</td>
+                                <td>{{ article.total_views }}</td>
+                                <td>{{ article.status }}</td>
+                                <td>{{ article.likes.count }}</td>
+                                <td>{{ article.comments.count }}</td>
+                                <td>
+                                    <div class="uk-flex uk-flex-right uk-grid-small uk-child-width-auto" uk-grid>
+                                        <div>
+                                            <a class="uk-button uk-button-primary uk-button-small"
+                                               href="{% url "articles:article_detail" article.slug %}"
+                                               uk-icon="icon: eye" uk-tooltip="Article detail"></a>
+                                        </div>
+                                        <div>
+                                            <a class="uk-button uk-button-default uk-button-small"
+                                               href="{% url "admin_panel:article_edit" article.pk %}"
+                                               uk-icon="icon: pencil" uk-tooltip="Update article"></a>
+                                        </div>
+                                        <div>
+                                            <a class="uk-button uk-button-danger uk-button-small"
+                                               href="{% url "admin_panel:article_delete" article.pk %}"
+                                               uk-icon="icon: trash" uk-tooltip="Delete article"
+                                               onclick="return confirm('Are you sure?')"></a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% if page_obj.has_other_pages %}
+                <div class="uk-card-footer">
+                    {% include "paginator.html" %}
+                </div>
+            {% endif %}
         </div>
     {% else %}
-        <div class="alert alert-warning" role="alert">
-            Not found...
+        <div class="uk-alert uk-alert-warning" uk-alert>
+            <span class="uk-margin-small-right" uk-icon="icon: warning"></span>Articles not found.
         </div>
     {% endif %}
-
-{% endblock %}
-
-{% block js %}
-    <script>
-        $(document).ready(function () {
-
-        });
-    </script>
 {% endblock %}

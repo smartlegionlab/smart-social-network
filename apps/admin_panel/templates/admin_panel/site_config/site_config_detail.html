@@ -8,40 +8,55 @@
 {% endblock %}
 
 {% block content %}
-
-    <h2 style="text-align: center" class="display-6">Site Config</h2>
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: settings"></span>
+            <div>
+                <h1 class="app-list-title">Site Config</h1>
+                <div class="app-list-sub">Current application settings</div>
+            </div>
+        </div>
+        {% if site_config %}
+            <div>
+                <a class="uk-button uk-button-primary" href="{% url "admin_panel:site_config_update" %}" uk-tooltip="Settings">
+                    <span class="uk-margin-small-right" uk-icon="icon: pencil"></span>Update
+                </a>
+            </div>
+        {% endif %}
+    </div>
 
     {% if site_config %}
-        <hr>
-
-        <ul class="list-group">
-            <li class="list-group-item"><strong>App Name:</strong> <span
-                    class="text-primary">{{ site_config.name }}</span></li>
-            <li class="list-group-item"><strong>App description:</strong> <span
-                    class="text-primary">{{ site_config.description }}</span></li>
-            <li class="list-group-item"><strong>Email:</strong> <span
-                    class="text-primary">{{ site_config.email }}</span></li>
-            <li class="list-group-item"><strong>Phone:</strong> <span
-                    class="text-primary">{{ site_config.phone }}</span></li>
-            <li class="list-group-item"><strong>Telegram Bot Token:</strong> <span
-                    class="text-primary">{{ site_config.telegram_bot_token|obfuscate_token }}</span></li>
-            <li class="list-group-item"><strong>Telegram Bot Url:</strong> <span
-                    class="text-primary">{% if site_config.telegram_bot_url %}
-                <a href="{{ site_config.telegram_bot_url }}">{{ site_config.telegram_bot_url }}</a>{% endif %}</span>
-            </li>
-        </ul>
-
-        <hr>
-        <div class="btn-group btn-group-sm">
-            <a href="{% url "admin_panel:site_config_update" %}" class="btn btn-success" data-bs-toggle="tooltip"
-               data-bs-placement="top" title="Settings"><i class="bi bi-gear"></i> Update</a>
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-body">
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: info"></span> App Name</span>
+                    <span class="app-info-value">{{ site_config.name }}</span>
+                </div>
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: file-text"></span> App description</span>
+                    <span class="app-info-value">{{ site_config.description }}</span>
+                </div>
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: mail"></span> Email</span>
+                    <span class="app-info-value">{{ site_config.email }}</span>
+                </div>
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: receiver"></span> Phone</span>
+                    <span class="app-info-value">{{ site_config.phone }}</span>
+                </div>
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: lock"></span> Telegram Bot Token</span>
+                    <span class="app-info-value">{{ site_config.telegram_bot_token|obfuscate_token }}</span>
+                </div>
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: link"></span> Telegram Bot Url</span>
+                    <span class="app-info-value">
+                        {% if site_config.telegram_bot_url %}
+                            <a href="{{ site_config.telegram_bot_url }}">{{ site_config.telegram_bot_url }}</a>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
         </div>
-
-
-    {% else %}
-
-        <hr>
-
     {% endif %}
-
 {% endblock %}

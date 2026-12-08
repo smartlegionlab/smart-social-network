@@ -7,65 +7,82 @@
 {% endblock %}
 
 {% block content %}
-
-    <h2 class="display-6 text-center">City List: </h2>
-    <hr>
-    <div class="btn-group btn-group-sm">
-        <a data-bs-toggle="tooltip" data-bs-placement="top" title="Back" href="{% url "admin_panel:reference_list" %}"
-           class="btn btn-secondary"><i class="bi bi-arrow-left"></i></a>
-        <a data-bs-toggle="tooltip" data-bs-placement="top" title="Add new city"
-           href="{% url "admin_panel:city_create" %}" class="btn btn-success">+ Add</a>
-        <a data-bs-toggle="tooltip" data-bs-placement="top" title="Delete all city"
-           onclick="return confirm('Are you sure?')" href="{% url "admin_panel:cities_clear" %}"
-           class="btn btn-danger{% if not count %} disabled {% endif %}">- <i class="bi bi-trash"></i>
-            <sup>{{ count }}</sup></a>
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: location"></span>
+            <div>
+                <h1 class="app-list-title">City List</h1>
+                <div class="app-list-sub">Cities available for profiles</div>
+            </div>
+        </div>
+        <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+            <div>
+                <a class="uk-button uk-button-default" href="{% url "admin_panel:reference_list" %}" uk-tooltip="Back">
+                    <span uk-icon="icon: arrow-left"></span>
+                </a>
+            </div>
+            <div>
+                <a class="uk-button uk-button-primary" href="{% url "admin_panel:city_create" %}" uk-tooltip="Add new city">
+                    <span class="uk-margin-small-right" uk-icon="icon: plus"></span>Add
+                </a>
+            </div>
+            <div>
+                <a class="uk-button uk-button-danger{% if not count %} uk-disabled{% endif %}"
+                   href="{% url "admin_panel:cities_clear" %}" uk-tooltip="Delete all city"
+                   onclick="return confirm('Are you sure?')">
+                    <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Delete all ({{ count }})
+                </a>
+            </div>
+        </div>
     </div>
-    <hr>
+
     {% if is_exists %}
-        <div class="table-responsive">
-            {% if page_obj.has_other_pages %} {% include "paginator.html" %} {% endif %}
-            <table class="table">
-                <thead>
-                <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Region</th>
-                    <th scope="col">Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for city in page_obj %}
-                    <tr>
-                        <td>{{ city.name }}</td>
-                        <td>{{ city.region }}</td>
-                        <td>
-                            <div class="btn-group btn-group-sm">
-                                <a data-bs-toggle="tooltip" data-bs-placement="top" title="Update city"
-                                   href="{% url "admin_panel:city_edit" city.pk %}" class="btn btn-warning"><i
-                                        class="bi bi-gear"></i></a>
-                                <a data-bs-toggle="tooltip" data-bs-placement="top" title="Delete city"
-                                   onclick="return confirm('Are you sure?')"
-                                   href="{% url "admin_panel:city_delete" city.pk %}" class="btn btn-danger"><i
-                                        class="bi bi-trash"></i></a>
-                            </div>
-                        </td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-            {% if page_obj.has_other_pages %} {% include "paginator.html" %} {% endif %}
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-body">
+                <div class="app-table-responsive">
+                    <table class="uk-table uk-table-divider uk-table-middle uk-table-hover">
+                        <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Region</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for city in page_obj %}
+                            <tr>
+                                <td>{{ city.name }}</td>
+                                <td>{{ city.region }}</td>
+                                <td>
+                                    <div class="uk-flex uk-flex-right uk-grid-small uk-child-width-auto" uk-grid>
+                                        <div>
+                                            <a class="uk-button uk-button-default uk-button-small"
+                                               href="{% url "admin_panel:city_edit" city.pk %}"
+                                               uk-icon="icon: settings" uk-tooltip="Update city"></a>
+                                        </div>
+                                        <div>
+                                            <a class="uk-button uk-button-danger uk-button-small"
+                                               href="{% url "admin_panel:city_delete" city.pk %}"
+                                               uk-icon="icon: trash" uk-tooltip="Delete city"
+                                               onclick="return confirm('Are you sure?')"></a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% if page_obj.has_other_pages %}
+                <div class="uk-card-footer">
+                    {% include "paginator.html" %}
+                </div>
+            {% endif %}
         </div>
     {% else %}
-        <div class="alert alert-warning" role="alert">
-            Not found...
+        <div class="uk-alert uk-alert-warning" uk-alert>
+            <span class="uk-margin-small-right" uk-icon="icon: warning"></span>Cities not found.
         </div>
     {% endif %}
-
-{% endblock %}
-
-{% block js %}
-    <script>
-        $(document).ready(function () {
-
-        });
-    </script>
 {% endblock %}
