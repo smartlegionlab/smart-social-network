@@ -1,13 +1,8 @@
-# Smart Social Network <sup>v1.0.2</sup>
+# Smart Social Network <sup>v1.1.0</sup>
 
-## Modern Django-Powered Social Network Platform
+Self-hosted social platform built with Django: profiles, friends, real-time chats, posts, media libraries, a news section and a built-in smart password manager.
 
-A comprehensive, feature-rich social networking platform built from the ground up with Django. 
-Smart Social Network offers a complete suite of social features with real-time interactions.
-
-**Development Note:** The complete development history, including experimental features, iterations, 
-and testing phases, was conducted in a private repository.
-The full development history with over 1000+ commits is available upon request for serious collaborators or potential employers.
+The project is a solo experiment: one developer, about six months of work a few hours a day, no team and no external funding. The goal was to check how far a single person can take a full-featured social platform without cutting corners on architecture, security or UI.
 
 ![Smart Social Network](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/smart_social_network.png)
 
@@ -19,8 +14,9 @@ The full development history with over 1000+ commits is available upon request f
 [![Redis](https://img.shields.io/badge/Redis-Cache_&_Broker-red?logo=redis)](https://redis.io)
 [![Celery](https://img.shields.io/badge/Celery-Task_Queue-green)](https://docs.celeryq.dev)
 [![WebSocket](https://img.shields.io/badge/WebSocket-Real--time-yellow)](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket)
-[![Arch Linux](https://img.shields.io/badge/Arch_Linux-Recommended-blue?logo=arch-linux)](https://archlinux.org)
-[![Telegram](https://img.shields.io/badge/Telegram-2FA_Bot-blue?logo=telegram)](https://telegram.org)
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-Recommended-orange?logo=ubuntu)](https://ubuntu.com)
+[![UIkit](https://img.shields.io/badge/UIkit-3-blue)](https://getuikit.com)
+[![TOTP](https://img.shields.io/badge/2FA-TOTP-green)](https://datatracker.ietf.org/doc/html/rfc6238)
 [![License](https://img.shields.io/badge/License-BSD_3_Clause-lightgrey)](LICENSE)
 [![Project Status](https://img.shields.io/badge/Status-Active_Development-yellow)](https://github.com/smartlegionlab/smart-social-network)
 [![Dev.to Article](https://img.shields.io/badge/Article-dev.to-black?logo=dev.to)](https://dev.to/smartlegionlab/what-it-takes-to-build-a-modern-social-network-in-django-24dd)
@@ -31,105 +27,107 @@ The full development history with over 1000+ commits is available upon request f
 
 ---
 
-## ⚠️ Disclaimer
+## Disclaimer
 
-**By using this software, you agree to the full disclaimer terms.**
+By using this software, you agree to the full disclaimer terms.
 
-**Summary:** Software provided "AS IS" without warranty. You assume all risks.
+Summary: software is provided "AS IS" without warranty. You assume all risks.
 
-**Full legal disclaimer:** See [DISCLAIMER.md](https://github.com/smartlegionlab/smart-social-network/blob/master/DISCLAIMER.md)
+Full legal disclaimer: [DISCLAIMER.md](https://github.com/smartlegionlab/smart-social-network/blob/master/DISCLAIMER.md)
 
 ---
 
 ## Table of Contents
 
-1. [Key Features](#-key-features)
-2. [Architecture & Tech Stack](#-architecture--tech-stack)
-3. [Quick Start](#-quick-start)
-4. [Authentication & Security](#-authentication--security)
-5. [Social Features](#-social-features)
-6. [Real-Time Communication](#-real-time-communication)
-7. [Media Management](#-media-management)
-8. [Administration](#-administration)
-9. [System Monitoring](#-system-monitoring)
-10. [Installation Guide](#-installation-guide)
-11. [License](#-license)
-12. [Disclaimer](#-disclaimer)
+1. [Key Features](#key-features)
+2. [Architecture & Tech Stack](#architecture--tech-stack)
+3. [Quick Start](#quick-start)
+4. [Authentication & Security](#authentication--security)
+5. [Social Features](#social-features)
+6. [Real-Time Communication](#real-time-communication)
+7. [Media Management](#media-management)
+8. [Administration](#administration)
+9. [System Monitoring](#system-monitoring)
+10. [License](#license)
+11. [Disclaimer](#disclaimer)
 
 ---
 
 ## Key Features
 
-### Advanced Authentication System
-- **Secure and minimized** Registration & Login
-- **Custom Two-Factor Authentication** via Telegram bot integration
-- **Password Recovery** with Telegram bot verification
-- **Session Management** with comprehensive login history tracking
+### Authentication
+- Registration and login with mandatory email confirmation
+- TOTP two-factor authentication compatible with any authenticator app
+- Backup codes for account recovery
+- Password recovery by email with single-use tokens
+- Session management with login history, IP and user agent tracking
 
-### Complete User Profiles
-- **Customizable Profiles** with avatar management (upload/reset to default)
-- **Real-time User Status Indicators** (online/offline)
-- **Profile Visits Tracking** with management
-- **Advanced Friends System** with request management and mutual connections
-- **Granular Privacy Controls** for profile visibility settings
+### User Profiles
+- Customizable profiles with avatar upload and reset to default
+- Real-time online and offline status
+- Profile visits tracking with management
+- Friends system with incoming and outgoing requests
+- Granular profile visibility settings
 
-### Content Management
-- **Personal Walls** for user posts
-- **Rich Text Posts** with emoji support (51+ integrated emojis)
-- **Post Interactions** - likes, comments, editing, deletion
-- **Intelligent Rate Limiting** for posts, comments and interactions
+### Content
+- Personal wall for user posts
+- Rich text posts with emoji support (51+ integrated emojis)
+- Likes, comments, editing and deletion
+- Rate limiting for posts, comments and interactions
 
-### Advanced Messaging System
-- **Real-time Chat** with WebSocket integration for instant messaging
-- **Group Chats & Direct Messaging** with flexible participant management
-- **Message Editing** with instant synchronization across all users
-- **Comprehensive Chat Management** - mute, archive, delete, restore functionality
-- **Typing Indicators** for enhanced communication
-- **Chat Categories** - organized into active, archived or deleted sections
+### Messaging
+- Real-time chats over WebSocket
+- Group chats and direct messages
+- Message editing with instant synchronization
+- Mute, archive, delete and restore
+- Typing indicators
+- Sections for active, archived and deleted chats
 
-### Multimedia Integration
-- **Smart Audio Player** with visualizations and audio management
-- **Image Gallery** with comments, likes and privacy controls
-- **Document Management** with visibility settings and sharing capabilities
-- **Cross-user Media Sharing** with add audio to playlist
-- **Media Statistics** - analytics on likes
+### Media
+- Audio player with visualization and playlists
+- Image gallery with comments, likes and privacy controls
+- Document storage with visibility settings
+- Cross-user media sharing
+- Like statistics and counters
 
 ### Applications
-- **Integrated Apps Platform** for future extensions and integrations
-- **Built-in Smart Password Manager** for secure credential management
-- **Expandable Ecosystem** - designed for additional applications
+- Application hub for built-in tools
+- Smart Password Manager: deterministic passwords generated from a secret phrase
+- Import and export of password metadata in JSON
+- QR codes for mobile clients
 
-### Additional Features
-- **User Search** with instant results
-- **News Section** with admin-published articles and engagement metrics
-- **Visits System** - track who visited your profile and who you visited
-- **Notifications Center** - comprehensive management of all alerts
-- **Main Menu Indicators** - real-time notifications for new posts, messages, friend requests or profile visits
+### Other
+- User search with instant results
+- News section with admin-published articles and engagement metrics
+- Visit tracking: who visited you and whom you visited
+- Notification center with bulk actions
+- Live counters for new posts, messages, friend requests and visits
 
 ---
 
 ## Architecture & Tech Stack
 
-### Backend Technologies
-- **Django 5++** - Full-stack web framework with optimized performance
-- **PostgreSQL 15+** - Production-grade relational database
-- **Redis** - High-performance caching and message broker
-- **Celery** - Distributed task query for asynchronous processing
-- **WebSocket** - Real-time bidirectional communication
-- **Django Channels** - WebSocket integration for real-time features
+### Backend
+- Django 5 - full-stack web framework
+- PostgreSQL 15+ - relational database
+- Redis - cache and message broker
+- Celery - asynchronous task queue
+- Django Channels - WebSocket support
 
-### Frontend Technologies
-- **Responsive Design** - Mobile-first approach with cross-device compatibility
-- **Dark Theme** - Modern UI/UX design throughout the application
-- **JavaScript** - Dynamic client-side interactions
-- **CSS3** - Advanced styling with animations and transitions
-- **WebSocket Client** - Real-time frontend-backend communication
+### Frontend
+- UIkit 3 - component framework and design system
+- Server-rendered Django templates
+- Vanilla JavaScript for interactivity, jQuery only where third-party widgets require it
+- Dark theme with responsive layout
+- WebSocket client for live counters and notifications
 
-### Security Framework
-- **Custom Two-Factor Authentication** - Proprietary implementation via Telegram
-- **Custom Rate Limiting** - Comprehensive protection against abuse and spam
-- **SQL Injection Protection** - Django ORM security with parameterized queries
-- **CSRF Protection** - Cross-site request forgery prevention
+### Security
+- TOTP two-factor authentication
+- Email confirmation of registration and password recovery
+- Custom rate limiting for sensitive endpoints
+- CSRF protection, session-based CSRF tokens
+- Parameterized queries through the Django ORM
+- Custom middleware protecting the admin panel at request level
 
 ---
 
@@ -137,53 +135,41 @@ The full development history with over 1000+ commits is available upon request f
 
 ### System Requirements
 
-#### Recommended Development Environment
-- **Operating System**: Arch Linux (recommended) or other Linux distributions
-- **Python**: 3.10 or higher
-- **Database**: PostgreSQL 15+
-- **Cache/Broker**: Redis/Valkey
-- **IDE**: PyCharm Professional (recommended) or Visual Studio Code
+- Ubuntu 22.04 LTS or 24.04 LTS (other distributions work with the equivalent packages)
+- Python 3.10 or newer
+- PostgreSQL 15 or newer
+- Redis 6 or newer
+- PyCharm Professional or Visual Studio Code (optional)
 
-### Package Installation
+### Install System Packages
 
-#### Install Required Packages
-
-**For Redis:**
 ```bash
-sudo pacman -S redis
-sudo systemctl start redis
-sudo systemctl enable redis
+sudo apt update
+
+sudo apt install -y python3 python3-venv python3-dev build-essential
+sudo apt install -y postgresql postgresql-contrib
+sudo apt install -y redis-server
 ```
 
-**For Valkey (alternative):**
+Enable and start the services:
+
 ```bash
-sudo systemctl start valkey
-sudo systemctl enable valkey
+sudo systemctl enable --now postgresql
+sudo systemctl enable --now redis-server
+redis-cli ping
 ```
+
+`redis-cli ping` must return `PONG`.
 
 ### Database Setup
 
-#### PostgreSQL Installation
-
 ```bash
-# Install PostgreSQL
-sudo pacman -S postgresql
-
-# Initialize database cluster
-sudo su - postgres -c "initdb --locale en_US.UTF-8 -D '/var/lib/postgres/data'"
-# Errors when running this command in Arch are resolved by deleting the postgres folder and reinstalling PostgreSQL
-
-# Start and enable PostgreSQL service
-sudo systemctl start postgresql
-sudo systemctl enable postgresql
-
-# Access PostgreSQL shell
 sudo -u postgres psql
 ```
 
-Execute the following SQL commands to create the database:
+Execute:
+
 ```sql
--- Create main database with proper encoding
 CREATE DATABASE smart_social_network_db
     OWNER postgres
     ENCODING 'UTF-8'
@@ -191,218 +177,234 @@ CREATE DATABASE smart_social_network_db
     LC_CTYPE 'en_US.UTF-8'
     TEMPLATE template0;
 
--- Exit PostgreSQL
+ALTER USER postgres WITH PASSWORD 'postgres';
+
 \q
 ```
 
 ### Project Installation
 
-#### Clone and Setup Repository
 ```bash
-# Clone the repository
 git clone https://github.com/smartlegionlab/smart-social-network.git
 cd smart-social-network
 
-# Create and activate virtual environment
-python -m venv venv
+python3 -m venv venv
 source venv/bin/activate
 
-# Install Python dependencies
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-#### Environment Configuration
+### Environment Configuration
 
-Create a `.env` file in the project root directory with the following content:
+Create `.env` in the project root:
 
 ```ini
-# Core Settings
 DJANGO_ENV=development
 SECRET_KEY=your-generated-secret-key-here
 DEBUG=True
 
-# Database Configuration
 DB_NAME=smart_social_network_db
 DB_USER=postgres
 DB_PASSWORD=postgres
 DB_HOST=localhost
 DB_PORT=5432
 
-# Redis/Celery Settings
 REDIS_URL=redis://localhost:6379/1
 CELERY_BROKER_URL=redis://localhost:6379/0
 CELERY_RESULT_BACKEND=redis://localhost:6379/0
 
-# Development Tools
 DEBUG_TOOLBAR_ENABLED=True
+
+SITE_NAME=Smart Social Network
+
+EMAIL_ON=False
+EMAIL_HOST=smtp.example.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=no-reply@example.com
+EMAIL_HOST_PASSWORD=your-smtp-password
+DEFAULT_FROM_EMAIL=no-reply@example.com
 ```
 
-**Important**: Replace `your-generated-secret-key-here` with an actual secret key. You can generate one using:
+Generate a secret key:
+
 ```bash
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
+Notes:
+
+- With `EMAIL_ON=False` messages are printed to the console, which is enough for local development. Registration and password recovery links appear in the server log.
+- With `EMAIL_ON=True` SMTP settings from `.env` are used.
+
 ### Database Initialization
 
-#### Apply Migrations and Load Data
 ```bash
-# Apply database migrations
 python manage.py migrate
 
-# Load initial data fixtures
 python manage.py loaddata data/fixtures/cities.json
 python manage.py loaddata data/fixtures/emoji.json
 
-# Create administrator account
 python manage.py createsuperuser
 ```
 
-### Running the Application
+### Running
 
-#### Development Mode
-Start the application in development mode with these commands:
+Terminal 1, Django server:
 
-**Terminal 1 - Django Server:**
 ```bash
 python manage.py runserver
 ```
 
-**Terminal 2 - Celery Worker:**
+Terminal 2, Celery worker:
+
 ```bash
 celery -A smart_social_network worker --loglevel=info
 ```
 
-**Terminal 3 - Celery Beat (optional):**
+Terminal 3, Celery beat (optional):
+
 ```bash
 celery -A smart_social_network beat --loglevel=info
 ```
 
+Open http://localhost:8000
+
+Django admin is available at http://localhost:8000/admin
+
 ### PyCharm Configuration
 
-For optimal development experience in PyCharm:
-- **Database User**: `postgres`
-- **Database Password**: `postgres`
-- **Database Name**: `smart_social_network_db`
-- **Host**: `localhost`
-- **Port**: `5432`
-
-### Access the Application
-
-Once all services are running, access the application at:
-**http://localhost:8000**
-
-The admin interface will be available at:
-**http://localhost:8000/admin**
+- Database user: `postgres`
+- Database password: `postgres`
+- Database name: `smart_social_network_db`
+- Host: `localhost`
+- Port: `5432`
 
 ---
 
 ## Authentication & Security
 
-### Custom Two-Factor Authentication System
-- **Proprietary Implementation** - Unique authentication system developed from scratch
-- **Telegram Bot Integration** - Secure code delivery through Telegram
-- **Time-based Code Generation** - Custom algorithm implementation
-- **Secure Session Management** - Comprehensive session tracking and control
-- **Login History Tracking** - Detailed IP logging and device information
+### Email Confirmation
+- A confirmation link is sent on registration and valid for 24 hours
+- Unconfirmed accounts cannot sign in
+- The link can be resent with a limit of three requests per hour
+- HTML email templates match the application theme
+
+### Two-Factor Authentication
+- TOTP with a 30-second step, compatible with Aegis, FreeOTP, Google Authenticator, Microsoft Authenticator and 1Password
+- QR code and manual secret for setup
+- Eight-character backup codes, stored as bcrypt hashes, each valid once
+- Three attempts per login session
+- Disabling 2FA requires the current password
 
 ### Password Management
-- **Built-in Password Generator** - Cryptographically secure password generation
-- **Secure Password Reset** - Telegram-based verification system
+- Password recovery by email with single-use tokens
+- Request limit of three per hour per address
+- Password generator with rate limiting
+- Password change requires the current password
 
-### Privacy & Data Protection
-- **Visit History Management** - Comprehensive tracking and control
-- **Content Privacy Settings** - Flexible content visibility options
+### Session Security
+- Login history with IP address, user agent and timestamps
+- Session storage in Redis
+- CSRF tokens stored in the session
+- Secure cookie flags in production mode
+
+### Privacy
+- Visit history management
+- Content visibility settings
+- Profile blocking and reporting
 
 ---
 
 ## Social Features
 
-### User Interaction System
-- **Advanced Friend System** - Mutual connections with request management
-- **Profile Visits** - Tracking with timestamps
-- **Post Interactions** - Likes and comments
-- **Notification System** - Comprehensive activity notifications
+### Interaction
+- Friends system with request management
+- Profile visits with timestamps
+- Likes and comments on posts, images and articles
+- Notification center with read and delete actions
 
-### Content Management System
-- **Rich Text Editor** - Advanced editing with emoji support
-- **Post Management** - Create, edit, delete
-- **Comment System** - Nested replies with moderation tools
+### Content
+- Rich text editor with emoji support
+- Post creation, editing and deletion
+- Comment threads
+- Wall cleanup with a single action
 
-### Discovery & Exploration
-- **User Search** - Instant results with advanced filtering
-- **Profile Discovery** - Multiple discovery channels and algorithms
-- **Content Exploration**
+### Discovery
+- Instant user search by name and username
+- City reference with 2500+ entries
+- News feed with published articles
 
 ---
 
 ## Real-Time Communication
 
-### Chat & Messaging
-- **Instant Messaging** - Real-time delivery with WebSocket integration
-- **Group Chats** - Multi-participant conversations with management tools
-- **Message Editing** - Live synchronization across all connected clients
+### Chats
+- Instant message delivery over WebSocket
+- Group and private conversations
+- Message editing synchronized across clients
+- Typing indicators
 
-### Notification System
-- **Real-time Alerts** - Instant notifications for all interactions
-- **Notification Center** - Centralized management and organization
+### Notifications
+- Live alerts for messages, friend requests, visits, likes and comments
 
-### Live Updates
-- **Online Status** - user presence indicators
-- **Typing Indicators** - Live typing notifications in chats
-- **Real-time Counters** - Live update of all statistics
+### Counters
+- Online status of users
+- Unread message, request, visit and notification counters
+- Live updates without page reload
 
 ---
 
 ## Media Management
 
-### Audio System
-- **Smart Audio Player** - Advanced player with visualizations
-- **Music sharing** - Music sharing
-- **Audio Analytics** - Popularity tracking
+### Audio
+- Player with visualization
+- Playlists and cross-user sharing
+- Popularity tracking
 
-### Image Management
-- **Photo Uploads** - Optimized uploads with compression
-- **Image Comments** - Interaction features
-- **Privacy Controls** - Flexible visibility settings
-- **Shareable Links** - External sharing capabilities
+### Images
+- Uploads with validation
+- Comments, likes and privacy controls
+- Gallery with lightbox
+- External sharing
 
-### Document Management
-- **File Uploads** - Type validation and security checks
-- **Document Sharing** - Permission-based sharing system
+### Documents
+- Upload with type validation and size checks
+- Permission-based sharing
+- Visibility settings
 
 ---
 
 ## Administration
 
-- **Django and Custom Admin panel** protected from unauthorized access on request level
+The Django admin and the custom admin panel are protected at request level by middleware.
 
-### Django Admin Interface
-- **User Management** - Advanced user controls
-- **Content Moderation** - Comprehensive content review tools
-- **System Configuration** - Centralized configuration management
+### Django Admin
+- User management
+- Content moderation
+- System configuration
 
 ### Custom Admin Panel
-- **Profile Management** - Detailed user profile views and controls
-- **Login History** - IP analysis and security monitoring
-- **Report System** - User complaint management and resolution
+- User profiles with full details
+- Login history with IP analysis and geolocation lookup
+- User reports workflow
+- Reference data: cities and emoji
+- Bulk user import and export
+- Site configuration: name, description, contacts
 
-### Moderation Tools
-- **User Reports** - Comprehensive report management system
-- **Content Review** - Structured review workflow process
-- **Ban Management**
-- **Appeal Process** - User appeal and resolution system
-
-### Global Settings
-- **Application Configuration** - Site name, description, contact information
-- **Telegram Bot Settings** - Token and URL configuration
-- **System Information** - Real-time server monitoring and metrics
+### Moderation
+- User reports with assignment, statuses and resolution
+- Content review
+- User blocking
+- Appeal handling
 
 ---
 
 ## System Monitoring
 
-### Real-time System Information
+The admin panel shows live server metrics:
+
 ```
 System boot time: 17.09.2025 20:33:14
 CPU number of physical cores: 6
@@ -416,28 +418,48 @@ Memory (percentage of load): 30.3%
 Disk: Total: 145.5gb | Busy: 32.0gb | Available: 112.5gb | Utilization percentage: 22.2%
 ```
 
-### Performance Optimization
-- **Database Optimization** - N+1 query solutions and performance tuning
-- **Caching Strategy** - Redis integration for optimal performance
-- **Asset Optimization** - Fast loading and efficient resource usage
-- **Code Refactoring** - Maintainable and optimized codebase
+### Performance
+- N+1 query elimination in list views
+- Redis caching for counters and configuration
+- Prefetch and select_related in feed queries
+- Static assets served by the web server in production
 
 ---
 
-## 📜 License
+## Project Layout
+
+```
+apps/
+  admin_panel/            custom admin panel
+  app_hub/                application hub
+  articles/               news and articles
+  audio_files/            audio library
+  auth_logs/              login history
+  chats/                  real-time messaging
+  core/                   shared models, services, utilities
+  friends/                friends and requests
+  notices/                notification center
+  posts/                  user walls
+  references/             cities and emoji
+  reports/                user reports
+  smart_password_manager/ smart password manager
+  user_files/             documents
+  user_images/            image gallery
+  users/                  accounts, profiles, authentication
+  visits/                 profile visits
+data/fixtures/            initial reference data
+static/                   CSS, UIkit, third-party assets
+templates/                base layout, emails, shared partials
+smart_social_network/     settings, URLs, ASGI and WSGI
+```
+
+---
+
+## License
 
 BSD 3-Clause License
 
-Copyright (©) 2025, Alexander Suvorov
-
----
-
-## 🌟 Development Statistics
-
-- **1000+ Commits** - Comprehensive development history
-- **6+ Months** - Intensive active development period
-
-> **Note**: This platform is still under active development. The system features a proprietary two-factor authentication system with Telegram integration. This list of features is not exhaustive - the platform includes many additional capabilities beyond those described here. The platform is designed for scalability, maintainability, and excellent user experience across all devices, but should be used responsibly and in accordance with all applicable laws.
+Copyright (c) 2025, Alexander Suvorov
 
 ---
 
@@ -466,7 +488,7 @@ Copyright (©) 2025, Alexander Suvorov
 
 ![Smart Social Network Visits](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/visits.png)
 
-![Smart Social Network Notofocations](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/notofocations.png)
+![Smart Social Network Notifications](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/notofocations.png)
 
 ![Smart Social Network Search](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/search.png)
 
@@ -486,7 +508,7 @@ Copyright (©) 2025, Alexander Suvorov
 
 ![Smart Social Network Smart Password Generator](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/smart-password.png)
 
-![Smart Social Network TG 2FA](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/tg-2fa.png)
+![Smart Social Network 2FA](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/tg-2fa.png)
 
 ![Smart Social Network User Profile](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/user-profile.png)
 
@@ -503,5 +525,3 @@ Copyright (©) 2025, Alexander Suvorov
 ![Smart Social Network Admin System](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/admin-system.png)
 
 ![Smart Social Network Admin Users](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/admin-users.png)
-
-
