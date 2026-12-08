@@ -4,15 +4,12 @@
 <progress id="avatarProgress" class="uk-progress app-hidden" value="0" max="100"></progress>
 
 <div class="app-avatar-actions">
-    <button type="button" class="uk-button uk-button-default uk-button-small" id="avatarPickBtnSide">
-        <span class="uk-margin-small-right" uk-icon="icon: image"></span>Choose file
-    </button>
-    <button type="button" class="uk-button uk-button-danger uk-button-small" id="resetPhoto"
+    <button type="button" class="uk-button uk-button-text uk-text-small" id="resetPhoto"
             {% if not profile.avatar %}hidden{% endif %}>
-        <span class="uk-margin-small-right" uk-icon="icon: refresh"></span>Reset
+        Remove photo
     </button>
 </div>
-<div class="app-avatar-hint">PNG, JPEG, GIF or WebP, up to 5 MB. Drag and drop works too.</div>
+<div class="app-avatar-hint">PNG, JPEG, GIF or WebP up to 5 MB. Drag and drop works too.</div>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -21,8 +18,7 @@
         var progress = document.getElementById('avatarProgress');
         var resetButton = document.getElementById('resetPhoto');
         var pickButtons = [
-            document.getElementById('avatarPickBtn'),
-            document.getElementById('avatarPickBtnSide')
+            document.getElementById('avatarPickBtn')
         ].filter(Boolean);
 
         if (!uploader || !input) {

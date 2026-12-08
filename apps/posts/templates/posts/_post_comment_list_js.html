@@ -11,19 +11,6 @@
         var editCommentSubmitBtn = document.getElementById('save-comment-changes');
         var editCommentModal = UIkit.modal('#editCommentModal');
 
-        function insertAtCursor(field, text) {
-            if (!field) {
-                return;
-            }
-            var start = field.selectionStart || 0;
-            var end = field.selectionEnd || 0;
-            var value = field.value;
-            field.value = value.substring(0, start) + text + value.substring(end);
-            field.focus();
-            var position = start + text.length;
-            field.setSelectionRange(position, position);
-        }
-
         function checkCommentContent() {
             if (!commentContent || !commentSubmitBtn) {
                 return;
@@ -40,6 +27,14 @@
 
         if (commentContent) {
             commentContent.addEventListener('input', checkCommentContent);
+            commentContent.addEventListener('keydown', function (event) {
+                if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                    event.preventDefault();
+                    if (!commentSubmitBtn.disabled) {
+                        commentForm.dispatchEvent(new Event('submit', {cancelable: true}));
+                    }
+                }
+            });
             checkCommentContent();
         }
 
@@ -62,22 +57,6 @@
             });
             return {status: response.status, ok: response.ok, data: data};
         }
-
-        document.querySelectorAll('.comment-emoji-btn').forEach(function (button) {
-            button.addEventListener('click', function () {
-                insertAtCursor(commentContent, button.dataset.emoji);
-                checkCommentContent();
-            });
-        });
-
-        document.querySelectorAll('.edit-comment-emoji-btn').forEach(function (button) {
-            button.addEventListener('click', function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-                insertAtCursor(editCommentContent, button.dataset.emoji);
-                checkEditCommentContent();
-            });
-        });
 
         var clearButton = document.getElementById('clear-comment');
         if (clearButton) {
@@ -104,12 +83,6 @@
                 commentSubmitBtn.disabled = true;
 
                 postRequest(commentForm.action, new FormData(commentForm)).then(function (result) {
-                    if (result.status === 429) {
-                        appNotify('Limit exceeded. Try again in ' + (result.data.retry_after || 30) + ' seconds', 'warning', 5000);
-                        checkCommentContent();
-                        return;
-                    }
-
                     if (!result.ok) {
                         appNotify(result.data.errors || result.data.error || 'Server error', 'danger', 4000);
                         checkCommentContent();
@@ -216,11 +189,6 @@
                 var counter = document.getElementById('like-count-' + commentId);
 
                 postRequest(commentLikeUrl, new URLSearchParams({comment_id: commentId})).then(function (result) {
-                    if (result.data.limit_reached) {
-                        appNotify(result.data.error, 'warning', 3000);
-                        return;
-                    }
-
                     if (!result.data.success) {
                         appNotify(result.data.error || 'Error processing like', 'danger', 3000);
                         return;

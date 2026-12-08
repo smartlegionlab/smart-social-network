@@ -182,19 +182,6 @@ document.addEventListener('DOMContentLoaded', function () {
         };
     }
 
-    function insertEmoji(textarea, emoji) {
-        if (!textarea) {
-            return;
-        }
-        var start = textarea.selectionStart;
-        var end = textarea.selectionEnd;
-        var value = textarea.value;
-        textarea.value = value.substring(0, start) + emoji + value.substring(end);
-        textarea.focus();
-        textarea.selectionStart = start + emoji.length;
-        textarea.selectionEnd = start + emoji.length;
-    }
-
     function loadPreviousMessages(button) {
         var url = button.getAttribute('href');
 
@@ -281,20 +268,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     message_id: deleteButton.getAttribute('data-message-id')
                 }));
             }
-            return;
-        }
-
-        var emojiOption = event.target.closest('.emoji-option');
-        if (emojiOption) {
-            event.preventDefault();
-            insertEmoji(messageInput, emojiOption.getAttribute('data-emoji'));
-            return;
-        }
-
-        var editEmojiOption = event.target.closest('.edit-emoji-option');
-        if (editEmojiOption) {
-            event.preventDefault();
-            insertEmoji(editContentInput, editEmojiOption.getAttribute('data-emoji'));
             return;
         }
 

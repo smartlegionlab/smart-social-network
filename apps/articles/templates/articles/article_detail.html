@@ -46,101 +46,39 @@
 
     <hr class="app-divider">
 
-    <div class="uk-card uk-card-default uk-margin-bottom">
+    <div class="uk-card uk-card-default uk-margin-bottom app-composer">
         <div class="uk-card-body">
-            <form id="comment-form" method="post" action="{% url "articles:article_comment_create" article.id %}">
+            <form id="comment-form" method="post" action="{% url 'articles:article_comment_create' article.id %}">
                 {% csrf_token %}
-                <div class="uk-margin">
-                    <label class="uk-form-label" for="commentContent">Your comment</label>
-                    <textarea name="content" class="uk-textarea comment-content"
-                              placeholder="Your comment" id="commentContent" rows="4" required></textarea>
-                </div>
-
-                <div class="uk-flex uk-flex-between uk-flex-middle uk-flex-wrap">
-                    <div class="uk-flex uk-grid-small" uk-grid>
-                        <div>
-                            <button class="uk-button uk-button-default uk-button-small" type="button"
-                                    id="commentEmojiDropdownBtn" uk-tooltip="Insert emoji">
-                                <span uk-icon="icon: happy"></span>
-                            </button>
-                            <div uk-dropdown="mode: click; pos: bottom-left; offset: 6" id="commentEmojiDropdownMenu">
-                                <div class="uk-grid-small uk-child-width-auto" uk-grid>
-                                    {% for emoji in emojis %}
-                                        <div>
-                                            <button type="button" class="uk-button uk-button-text comment-emoji-btn"
-                                                    data-emoji="{{ emoji.code }}" uk-tooltip="{{ emoji.description }}">
-                                                {{ emoji.code }}
-                                            </button>
-                                        </div>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        </div>
-                        <div>
-                            <button type="button" class="uk-button uk-button-default uk-button-small" id="clear-comment" uk-tooltip="Clear">
-                                <span class="uk-margin-xsmall-right" uk-icon="icon: trash"></span>Clear
-                            </button>
-                        </div>
+                <div class="app-composer-row">
+                    <img src="{{ request.user.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ request.user.full_name }}">
+                    <div class="uk-width-expand">
+                        <textarea name="content" class="uk-textarea app-composer-input comment-content"
+                                  placeholder="Write a comment..." id="commentContent" rows="3" required></textarea>
                     </div>
-
-                    <button type="submit" class="uk-button uk-button-primary uk-button-small" id="submit-comment" disabled>
-                        <span class="uk-margin-xsmall-right" uk-icon="icon: commenting"></span>Send
-                    </button>
+                </div>
+                <div class="app-composer-toolbar">
+                    <div class="app-composer-tools">
+                        <button type="button" class="uk-button uk-button-default app-tool-btn"
+                                data-emoji-picker data-target="#commentContent"
+                                uk-tooltip="Emoji" aria-label="Insert emoji">
+                            <span uk-icon="icon: happy"></span>
+                        </button>
+                        <button type="button" class="uk-button uk-button-default app-tool-btn" id="clear-comment"
+                                uk-tooltip="Clear" aria-label="Clear">
+                            <span uk-icon="icon: trash"></span>
+                        </button>
+                    </div>
+                    <div class="app-composer-actions">
+                        <span class="app-composer-hint">Ctrl + Enter</span>
+                        <button type="submit" class="uk-button uk-button-primary" id="submit-comment" disabled>
+                            <span class="uk-margin-small-right" uk-icon="icon: push"></span>Send
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
     </div>
-
-    <div id="comments-list">
-        {% for comment in page_obj %}
-            <div class="uk-card uk-card-default uk-margin-bottom comment" data-comment-id="{{ comment.id }}">
-                <div class="uk-card-body">
-                    <div class="app-post-head">
-                        <a href="{% url "users:user_detail" comment.author.username %}">
-                            <img src="{{ comment.author.get_avatar_url }}" class="app-avatar app-avatar-lg"
-                                 alt="{{ comment.author.full_name }}">
-                        </a>
-                        <div class="app-post-meta">
-                            <a class="app-post-author" href="{% url "users:user_detail" comment.author.username %}">{{ comment.author.full_name }}</a>
-                            <span class="app-post-time">Created {{ comment.created_at|timesince }} ago{% if comment.is_edit %} | Edited {{ comment.edited_at|timesince }} ago{% endif %}</span>
-                        </div>
-                    </div>
-
-                    <hr class="app-divider">
-
-                    <p class="app-comment-text uk-margin-remove comment-content">{{ comment.content|urlize|linebreaksbr }}</p>
-
-                    <div class="app-post-actions uk-margin-top">
-                        <button id="like-btn-{{ comment.id }}"
-                                class="app-action btn-like {% if comment.is_liked %}app-action-active{% endif %}"
-                                data-comment-id="{{ comment.id }}"
-                                uk-tooltip="{% if comment.is_liked %}Unlike{% else %}Like{% endif %}">
-                            <span class="like-icon" uk-icon="icon: heart"></span>
-                            <sup id="like-count-{{ comment.id }}">{{ comment.like_count }}</sup>
-                        </button>
-                        {% if comment.author == request.user or request.user.is_superuser %}
-                            {% if comment.author == request.user %}
-                                <button class="app-action edit-comment" data-comment-id="{{ comment.id }}" uk-tooltip="Edit">
-                                    <span uk-icon="icon: pencil"></span>
-                                </button>
-                            {% endif %}
-                            <button class="app-action app-action-danger delete-comment" data-comment-id="{{ comment.id }}" uk-tooltip="Delete">
-                                <span uk-icon="icon: trash"></span>
-                                {% if request.user.is_superuser %}<span class="uk-text-warning uk-text-small">admin</span>{% endif %}
-                            </button>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        {% empty %}
-            <div class="uk-alert uk-alert-primary" uk-alert>No comments yet</div>
-        {% endfor %}
-    </div>
-
-    {% if page_obj.has_other_pages %}
-        {% include "paginator.html" %}
-    {% endif %}
-</div>
 
 <div id="editCommentModal" uk-modal>
     <div class="uk-modal-dialog">
@@ -160,21 +98,9 @@
 
                 <div class="uk-margin">
                     <button class="uk-button uk-button-default uk-button-small" type="button"
-                            id="editCommentEmojiDropdownBtn">
+                            data-emoji-picker data-target="#edit-comment-content">
                         <span class="uk-margin-xsmall-right" uk-icon="icon: happy"></span>Add emoji
                     </button>
-                    <div uk-dropdown="mode: click; pos: bottom-left; offset: 6" id="editCommentEmojiDropdownMenu">
-                        <div class="uk-grid-small uk-child-width-auto" uk-grid>
-                            {% for emoji in emojis %}
-                                <div>
-                                    <button type="button" class="uk-button uk-button-text edit-comment-emoji-btn"
-                                            data-emoji="{{ emoji.code }}" uk-tooltip="{{ emoji.description }}">
-                                        {{ emoji.code }}
-                                    </button>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
                 </div>
             </div>
             <div class="uk-modal-footer uk-text-right">
@@ -184,6 +110,7 @@
         </form>
     </div>
 </div>
+{% include "partials/emoji_picker_data.html" %}
 {% endblock %}
 
 {% block js %}

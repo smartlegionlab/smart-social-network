@@ -139,39 +139,25 @@
             {% csrf_token %}
             <div class="uk-margin-small-bottom">
                 <label class="uk-form-label" for="messageContent">Message</label>
-                <textarea name="content" class="uk-textarea message-content"
+                <textarea name="content" class="uk-textarea app-composer-input message-content"
                           placeholder="Type your message..."
                           id="messageContent" rows="3" required></textarea>
             </div>
 
-            <div class="uk-flex uk-flex-between uk-flex-middle uk-flex-wrap">
-                <div class="uk-flex uk-flex-middle uk-flex-wrap">
-                    <div class="uk-margin-small-right">
-                        <button class="uk-button uk-button-default uk-button-small" type="button" id="emojiDropdownBtn">
-                            <span class="uk-margin-small-right" uk-icon="icon: happy"></span>Emoji
-                        </button>
-                        <div uk-dropdown="mode: click; pos: bottom-left" style="width: 320px; max-height: 220px; overflow-y: auto;">
-                            <div class="uk-grid-small uk-child-width-auto" uk-grid>
-                                {% for emoji in emojis %}
-                                    <div>
-                                        <button type="button" class="uk-button uk-button-text emoji-option"
-                                                data-emoji="{{ emoji.code }}" uk-tooltip="{{ emoji.description }}">
-                                            {{ emoji.code }}
-                                        </button>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <button type="button" class="uk-button uk-button-default uk-button-small" id="clear-message">
-                            <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Clear text
-                        </button>
-                    </div>
+            <div class="app-composer-toolbar">
+                <div class="app-composer-tools">
+                    <button class="uk-button uk-button-default app-tool-btn" type="button"
+                            data-emoji-picker data-target="#messageContent"
+                            uk-tooltip="Emoji" aria-label="Insert emoji">
+                        <span uk-icon="icon: happy"></span>
+                    </button>
+                    <button type="button" class="uk-button uk-button-default app-tool-btn" id="clear-message"
+                            uk-tooltip="Clear" aria-label="Clear">
+                        <span uk-icon="icon: trash"></span>
+                    </button>
                 </div>
-
-                <div class="uk-margin-small-top">
-                    <button type="submit" class="uk-button uk-button-primary uk-button-small" id="submit-message">
+                <div class="app-composer-actions">
+                    <button type="submit" class="uk-button uk-button-primary" id="submit-message">
                         <span class="uk-margin-small-right" uk-icon="icon: commenting"></span>Send
                     </button>
                 </div>
@@ -197,21 +183,10 @@
                 </div>
 
                 <div>
-                    <button class="uk-button uk-button-default uk-button-small" type="button" id="editEmojiDropdownBtn">
+                    <button class="uk-button uk-button-default uk-button-small" type="button"
+                            data-emoji-picker data-target="#edit-message-content">
                         <span class="uk-margin-small-right" uk-icon="icon: happy"></span>Add emoji
                     </button>
-                    <div uk-dropdown="mode: click; pos: bottom-left" style="width: 320px; max-height: 220px; overflow-y: auto;">
-                        <div class="uk-grid-small uk-child-width-auto" uk-grid>
-                            {% for emoji in emojis %}
-                                <div>
-                                    <button type="button" class="uk-button uk-button-text edit-emoji-option"
-                                            data-emoji="{{ emoji.code }}" uk-tooltip="{{ emoji.description }}">
-                                        {{ emoji.code }}
-                                    </button>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
                 </div>
             </div>
             <div class="uk-modal-footer uk-text-right">
@@ -221,6 +196,8 @@
         </form>
     </div>
 </div>
+
+{% include "partials/emoji_picker_data.html" %}
 {% endblock %}
 
 {% block js %}
@@ -231,6 +208,5 @@
         {% endfor %}
     };
     </script>
-
     {% include "chats/_chat_detail_js.html" %}
 {% endblock %}

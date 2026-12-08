@@ -25,19 +25,6 @@
             }
         }
 
-        function insertAtCursor(field, text) {
-            if (!field) {
-                return;
-            }
-            var start = field.selectionStart || 0;
-            var end = field.selectionEnd || 0;
-            var value = field.value;
-            field.value = value.substring(0, start) + text + value.substring(end);
-            field.focus();
-            var position = start + text.length;
-            field.setSelectionRange(position, position);
-        }
-
         function parseError(payload, fallback) {
             if (!payload) {
                 return fallback;
@@ -59,27 +46,18 @@
 
         if (commentContent) {
             commentContent.addEventListener('input', checkCommentContent);
+            commentContent.addEventListener('keydown', function (event) {
+                if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                    event.preventDefault();
+                    if (!commentSubmitBtn.disabled) {
+                        commentForm.dispatchEvent(new Event('submit', {cancelable: true}));
+                    }
+                }
+            });
         }
         if (editCommentContent) {
             editCommentContent.addEventListener('input', checkEditCommentContent);
         }
-
-        document.addEventListener('click', function (event) {
-            var emojiButton = event.target.closest('.comment-emoji-btn');
-            if (emojiButton) {
-                insertAtCursor(commentContent, emojiButton.dataset.emoji);
-                checkCommentContent();
-                UIkit.dropdown('#commentEmojiDropdownMenu').hide();
-                return;
-            }
-
-            var editEmojiButton = event.target.closest('.edit-comment-emoji-btn');
-            if (editEmojiButton) {
-                insertAtCursor(editCommentContent, editEmojiButton.dataset.emoji);
-                checkEditCommentContent();
-                UIkit.dropdown('#editCommentEmojiDropdownMenu').hide();
-            }
-        });
 
         var clearButton = document.getElementById('clear-comment');
         if (clearButton) {

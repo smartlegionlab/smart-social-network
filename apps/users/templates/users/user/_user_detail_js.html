@@ -3,7 +3,10 @@
         var csrfToken = '{{ csrf_token }}';
         var postContent = document.getElementById('postContent');
         var submitBtn = document.getElementById('submit-post');
+        var postForm = document.getElementById('post-form');
+        var editForm = document.getElementById('editPostForm');
         var editModal = UIkit.modal('#editPostModal');
+        var editContent = document.getElementById('editPostContent');
 
         function checkContent() {
             if (!postContent || !submitBtn) {
@@ -12,28 +15,18 @@
             submitBtn.disabled = postContent.value.trim() === '';
         }
 
-        function insertAtCursor(field, text) {
-            var start = field.selectionStart || 0;
-            var end = field.selectionEnd || 0;
-            var value = field.value;
-            field.value = value.substring(0, start) + text + value.substring(end);
-            field.focus();
-            var position = start + text.length;
-            field.setSelectionRange(position, position);
-        }
-
         if (postContent) {
             postContent.addEventListener('input', checkContent);
+            postContent.addEventListener('keydown', function (event) {
+                if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                    event.preventDefault();
+                    if (!submitBtn.disabled) {
+                        postForm.dispatchEvent(new Event('submit', {cancelable: true}));
+                    }
+                }
+            });
             checkContent();
         }
-
-        document.querySelectorAll('.emoji-btn').forEach(function (button) {
-            button.addEventListener('click', function () {
-                insertAtCursor(postContent, button.dataset.emoji);
-                checkContent();
-                UIkit.dropdown('#emojiDropdownMenu').hide();
-            });
-        });
 
         var clearButton = document.getElementById('clear-post');
         if (clearButton) {
@@ -44,7 +37,6 @@
             });
         }
 
-        var postForm = document.getElementById('post-form');
         if (postForm) {
             postForm.addEventListener('submit', function (event) {
                 event.preventDefault();
@@ -67,14 +59,10 @@
                     if (result.data.success) {
                         postForm.reset();
                         appNotify('Post published', 'success', 1500);
-                        setTimeout(function () { location.reload(); }, 800);
+                        setTimeout(function () { location.reload(); }, 700);
                         return;
                     }
-                    if (result.status === 429) {
-                        appNotify('Limit exceeded. Try again in ' + (result.data.retry_after || 30) + 's', 'warning');
-                    } else {
-                        appNotify(result.data.error || result.data.errors || 'Failed to publish post', 'danger');
-                    }
+                    appNotify(result.data.error || result.data.errors || 'Failed to publish post', 'danger');
                     checkContent();
                 }).catch(function () {
                     appNotify('Server error', 'danger');
@@ -88,21 +76,14 @@
                 var postId = button.dataset.postId;
                 var card = document.querySelector('.post[data-post-id="' + postId + '"] .post-text');
                 document.getElementById('editPostId').value = postId;
-                document.getElementById('editPostContent').value = card ? card.textContent.trim() : '';
+                editContent.value = card ? card.textContent.trim() : '';
                 editModal.show();
                 setTimeout(function () {
-                    document.getElementById('editPostContent').focus();
+                    editContent.focus();
                 }, 200);
             });
         });
 
-        document.querySelectorAll('.emoji-edit-btn').forEach(function (button) {
-            button.addEventListener('click', function () {
-                insertAtCursor(document.getElementById('editPostContent'), button.dataset.emoji);
-            });
-        });
-
-        var editForm = document.getElementById('editPostForm');
         if (editForm) {
             editForm.addEventListener('submit', function (event) {
                 event.preventDefault();
@@ -168,10 +149,6 @@
                 }).then(function (response) {
                     return response.json();
                 }).then(function (data) {
-                    if (data.limit_reached) {
-                        appNotify(data.error, 'warning');
-                        return;
-                    }
                     if (!data.success) {
                         appNotify(data.error || 'Failed to process like', 'danger');
                         return;
@@ -185,6 +162,5 @@
                 });
             });
         });
-
     });
 </script>

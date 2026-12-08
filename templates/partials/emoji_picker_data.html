@@ -1,0 +1,7 @@
+{% if emojis %}
+    <div id="emoji-picker-data" hidden>
+        {% for emoji in emojis %}
+            <button type="button" data-emoji="{{ emoji.code }}" data-search="{{ emoji.description|lower }}">{{ emoji.code }}</button>
+        {% endfor %}
+    </div>
+{% endif %}

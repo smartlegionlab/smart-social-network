@@ -23,12 +23,107 @@
         <div class="app-profile-handle">@{{ profile.username }}</div>
         <div class="app-presence {% if profile.is_online %}app-presence-online{% endif %}">
             <span class="app-presence-dot"></span>
-            {% if profile.is_online %}Online{% else %}Offline{% endif %}
+            {% if profile.is_online %}Online{% else %}Last activity {{ profile.last_activity|timesince }} ago{% endif %}
         </div>
+
         {% if is_owner and avatar_setting %}
             {% include "users/user/_user_avatar_form.html" %}
         {% endif %}
+
+        {% if profile.about_me %}
+            <p class="app-profile-bio">{{ profile.about_me|truncatechars:160 }}</p>
+        {% endif %}
+
+        <div class="app-profile-stats">
+            <div class="app-profile-stat">
+                <span class="app-profile-stat-value">{{ profile.posts.count }}</span>
+                <span class="app-profile-stat-label">Posts</span>
+            </div>
+            <div class="app-profile-stat">
+                <span class="app-profile-stat-value">{{ profile.friend_count }}</span>
+                <span class="app-profile-stat-label">Friends</span>
+            </div>
+        </div>
+
+        <div class="app-profile-actions">
+            {% if is_owner %}
+                <a class="uk-button uk-button-primary" href="{% url 'users:user_update' %}">
+                    <span class="uk-margin-small-right" uk-icon="icon: settings"></span>Edit profile
+                </a>
+            {% else %}
+                <a class="uk-button uk-button-primary" href="{% url 'chats:start_private_chat' profile.id %}">
+                    <span class="uk-margin-small-right" uk-icon="icon: comments"></span>Send message
+                </a>
+                {% friendship_test request.user.id profile.id as is_friend %}
+                {% if is_friend %}
+                    <a class="uk-button uk-button-default" href="{% url 'friends:friend_delete' profile.id %}"
+                       onclick="return confirm('Remove from friends?')">
+                        <span class="uk-margin-small-right" uk-icon="icon: minus-circle"></span>Remove friend
+                    </a>
+                {% else %}
+                    <a class="uk-button uk-button-default" href="{% url 'friends:friend_request_send' profile.id %}">
+                        <span class="uk-margin-small-right" uk-icon="icon: plus-circle"></span>Add friend
+                    </a>
+                {% endif %}
+                <a class="uk-button uk-button-default" href="{% url 'reports:user_report' profile.username %}">
+                    <span class="uk-margin-small-right" uk-icon="icon: warning"></span>Report
+                </a>
+            {% endif %}
+        </div>
     </div>
+
+    <details class="app-widget app-profile-about" {% if active_page == 'profile' %}open{% endif %}>
+        <summary>About</summary>
+        <div class="app-info-row">
+            <span class="app-info-label"><span uk-icon="icon: location"></span> City</span>
+            <span class="app-info-value">{{ profile.optimized_city|default:"-" }}</span>
+        </div>
+        <div class="app-info-row">
+            <span class="app-info-label"><span uk-icon="icon: info"></span> Gender</span>
+            <span class="app-info-value">{% if profile.gender == 'M' %}Male{% elif profile.gender == 'F' %}Female{% else %}Not specified{% endif %}</span>
+        </div>
+        <div class="app-info-row">
+            <span class="app-info-label"><span uk-icon="icon: calendar"></span> Birthday</span>
+            <span class="app-info-value">{{ profile.date_of_birth|date:"d.m.Y"|default:"-" }}</span>
+        </div>
+        <div class="app-info-row">
+            <span class="app-info-label"><span uk-icon="icon: future"></span> Age</span>
+            <span class="app-info-value">{{ profile.age|default:"-" }}</span>
+        </div>
+        <div class="app-info-row">
+            <span class="app-info-label"><span uk-icon="icon: clock"></span> Member since</span>
+            <span class="app-info-value">
+                {% if is_owner %}{{ profile.created_at|date:"d.m.Y" }}{% else %}{{ profile.created_at|timesince }} ago{% endif %}
+            </span>
+        </div>
+        {% if is_owner %}
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: mail"></span> Email</span>
+                <span class="app-info-value">
+                    {{ profile.email }}
+                    {% if profile.is_email_verified %}
+                        <span class="uk-label uk-label-success">Confirmed</span>
+                    {% else %}
+                        <span class="uk-label uk-label-warning">Not confirmed</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: receiver"></span> Phone</span>
+                <span class="app-info-value">{{ profile.phone|default:"-" }}</span>
+            </div>
+            <div class="app-info-row">
+                <span class="app-info-label"><span uk-icon="icon: lock"></span> Two-factor</span>
+                <span class="app-info-value">
+                    {% if profile.is_2fa_enabled %}
+                        <span class="uk-label uk-label-success">Enabled</span>
+                    {% else %}
+                        <a class="uk-link" href="{% url 'users:two_factor_setup' %}">Enable</a>
+                    {% endif %}
+                </span>
+            </div>
+        {% endif %}
+    </details>
 
     <div class="app-widget">
         <ul class="uk-nav uk-nav-default app-side-nav">

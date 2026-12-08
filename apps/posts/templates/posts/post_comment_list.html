@@ -59,53 +59,36 @@
     </div>
 </article>
 
-<div class="uk-card uk-card-default uk-margin-top">
+<div class="uk-card uk-card-default uk-margin-top app-composer">
     <div class="uk-card-body">
         <form id="comment-form" method="post" action="{% url 'posts:post_comment_create' post.id %}">
             {% csrf_token %}
-            <div class="uk-margin">
-                <label class="uk-form-label" for="commentContent">Your comment</label>
-                <textarea name="content"
-                          class="uk-textarea comment-content"
-                          placeholder="Your comment"
-                          id="commentContent"
-                          rows="4" required></textarea>
-            </div>
-
-            <div class="uk-flex uk-flex-between uk-flex-middle uk-flex-wrap uk-grid-small" uk-grid>
-                <div class="uk-flex uk-grid-small" uk-grid>
-                    <div>
-                        <button type="button"
-                                class="uk-button uk-button-default uk-button-small"
-                                id="commentEmojiDropdownBtn"
-                                uk-tooltip="Emoji">
-                            <span uk-icon="icon: happy"></span>
-                        </button>
-                        <div id="commentEmojiDropdownMenu"
-                             uk-dropdown="mode: click; pos: bottom-left; offset: 6"
-                             style="max-height: 240px; overflow-y: auto;">
-                            <div class="uk-grid-small uk-child-width-auto" uk-grid>
-                                {% for emoji in emojis %}
-                                    <div>
-                                        <button type="button"
-                                                class="uk-button uk-button-text comment-emoji-btn"
-                                                data-emoji="{{ emoji.code }}"
-                                                uk-tooltip="{{ emoji.description }}">
-                                            {{ emoji.code }}
-                                        </button>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <button type="button" class="uk-button uk-button-default uk-button-small" id="clear-comment">
-                            <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Clear
-                        </button>
-                    </div>
+            <div class="app-composer-row">
+                <img src="{{ request.user.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ request.user.full_name }}">
+                <div class="uk-width-expand">
+                    <textarea name="content"
+                              class="uk-textarea app-composer-input comment-content"
+                              placeholder="Write a comment..."
+                              id="commentContent"
+                              rows="3" required></textarea>
                 </div>
-                <div>
-                    <button type="submit" class="uk-button uk-button-primary uk-button-small" id="submit-comment" disabled>
+            </div>
+            <div class="app-composer-toolbar">
+                <div class="app-composer-tools">
+                    <button type="button"
+                            class="uk-button uk-button-default app-tool-btn"
+                            data-emoji-picker data-target="#commentContent"
+                            uk-tooltip="Emoji" aria-label="Insert emoji">
+                        <span uk-icon="icon: happy"></span>
+                    </button>
+                    <button type="button" class="uk-button uk-button-default app-tool-btn" id="clear-comment"
+                            uk-tooltip="Clear" aria-label="Clear">
+                        <span uk-icon="icon: trash"></span>
+                    </button>
+                </div>
+                <div class="app-composer-actions">
+                    <span class="app-composer-hint">Ctrl + Enter</span>
+                    <button type="submit" class="uk-button uk-button-primary" id="submit-comment" disabled>
                         <span class="uk-margin-small-right" uk-icon="icon: push"></span>Send
                     </button>
                 </div>
@@ -197,26 +180,9 @@
                 <div class="uk-margin">
                     <button type="button"
                             class="uk-button uk-button-default uk-button-small"
-                            id="editCommentEmojiDropdownBtn"
-                            uk-tooltip="Emoji">
+                            data-emoji-picker data-target="#edit-comment-content">
                         <span class="uk-margin-small-right" uk-icon="icon: happy"></span>Add emoji
                     </button>
-                    <div id="editCommentEmojiDropdownMenu"
-                         uk-dropdown="mode: click; pos: bottom-left; offset: 6"
-                         style="max-height: 240px; overflow-y: auto;">
-                        <div class="uk-grid-small uk-child-width-auto" uk-grid>
-                            {% for emoji in emojis %}
-                                <div>
-                                    <button type="button"
-                                            class="uk-button uk-button-text edit-comment-emoji-btn"
-                                            data-emoji="{{ emoji.code }}"
-                                            uk-tooltip="{{ emoji.description }}">
-                                        {{ emoji.code }}
-                                    </button>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
                 </div>
             </div>
             <div class="uk-modal-footer uk-text-right">
@@ -226,6 +192,7 @@
         </form>
     </div>
 </div>
+{% include "partials/emoji_picker_data.html" %}
 {% endblock %}
 
 {% block js %}
