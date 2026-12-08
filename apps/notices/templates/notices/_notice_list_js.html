@@ -1,31 +1,67 @@
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var csrfToken = '{{ csrf_token }}';
+        var readUrl = '{% url "notices:notice_read" %}';
+        var unreadCounter = document.getElementById('unreadCount');
+        var markAllLink = document.getElementById('markAllRead');
 
-    $(document).ready(function() {
+        function getUnreadCount() {
+            if (!unreadCounter) {
+                return 0;
+            }
+            var value = parseInt(unreadCounter.textContent, 10);
+            return isNaN(value) ? 0 : value;
+        }
 
-        $('.markAsRead').on('click', function(){
-            let notification_id = $(this).data('id');
-            let btn = $(this);
-            btn.remove();
-            let alertDiv = $(`#alert_${notification_id}`);
-            alertDiv.removeClass('alert-primary').addClass('alert-secondary');
+        document.querySelectorAll('.markAsRead').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var noticeId = button.dataset.id;
+                button.disabled = true;
 
-            $.ajax({
-                    url: '{% url "notices:notice_read" %}',
-                    type: 'POST',
-                    data: JSON.stringify({
-                        notice_id: notification_id,
-                    }),
+                fetch(readUrl, {
+                    method: 'POST',
                     headers: {
-                        'X-CSRFToken': '{{ csrf_token }}'
+                        'X-CSRFToken': csrfToken,
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
                     },
-                    success: function(result) {
-                        location.reload();
-                    },
-                    error: function(xhr, status, error) {
-                        alert('Error: ' + error);
+                    body: JSON.stringify({notice_id: noticeId}),
+                    credentials: 'same-origin'
+                }).then(function (response) {
+                    return response.json().then(function (data) {
+                        return {ok: response.ok, data: data};
+                    });
+                }).then(function (result) {
+                    if (!result.ok || !result.data.success) {
+                        button.disabled = false;
+                        appNotify(result.data.error || 'Failed to mark notification as read', 'danger');
+                        return;
                     }
-                });
-        });
 
+                    button.remove();
+
+                    var badge = document.getElementById('notice-badge-' + noticeId);
+                    if (badge) {
+                        badge.remove();
+                    }
+
+                    var unread = getUnreadCount() - 1;
+                    if (unread < 0) {
+                        unread = 0;
+                    }
+                    if (unreadCounter) {
+                        unreadCounter.textContent = unread;
+                    }
+                    if (unread === 0 && markAllLink) {
+                        markAllLink.classList.add('uk-disabled');
+                    }
+
+                    appNotify('Notification marked as read', 'success', 2000);
+                }).catch(function () {
+                    button.disabled = false;
+                    appNotify('Network error', 'danger');
+                });
+            });
         });
-    </script>
+    });
+</script>
