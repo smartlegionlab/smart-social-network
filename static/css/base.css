@@ -179,12 +179,18 @@ hr, .uk-hr, .uk-divider {
     overflow: hidden;
 }
 
-.app-avatar img,
-img.app-avatar {
+.app-avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    border-radius: inherit;
+}
+
+img.app-avatar {
+    display: block;
+    object-fit: cover;
+    background: var(--surface-2);
 }
 
 .app-avatar-sm {
@@ -1025,6 +1031,7 @@ code {
     gap: 12px;
     padding: 11px 0;
     border-bottom: 1px solid var(--border-soft);
+    flex-wrap: wrap;
 }
 
 .app-info-row:last-child {
@@ -1043,6 +1050,9 @@ code {
     color: var(--text);
     font-weight: 600;
     text-align: right;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     word-break: break-word;
 }
 
@@ -1724,4 +1734,97 @@ table.dataTable.no-footer {
         left: 12px;
         right: 12px;
     }
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.uk-grid.uk-flex {
+    gap: 10px;
+}
+
+.uk-grid.uk-flex > * {
+    padding-left: 0;
+}
+
+.app-profile-avatar-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+.app-profile-avatar-wrap img.app-avatar-xl {
+    margin-bottom: 0;
+}
+
+.app-avatar-edit {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.app-avatar-edit:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.app-avatar-drop-active img.app-avatar {
+    outline: 3px dashed var(--primary);
+    outline-offset: 5px;
+}
+
+.app-avatar-drop-hint {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px dashed var(--primary);
+    border-radius: 10px;
+    color: var(--primary);
+    font-size: 0.8rem;
+}
+
+.app-avatar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.app-avatar-actions .uk-button {
+    display: inline-flex;
+    align-items: center;
+}
+
+#avatarProgress {
+    margin-top: 12px;
+    height: 6px;
+}
+
+.app-image-figure {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: var(--radius);
+}
+
+.app-avatar-hint {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 0.76rem;
+    line-height: 1.45;
 }

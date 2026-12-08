@@ -5,9 +5,20 @@
 
 {% if profile %}
     <div class="app-widget app-profile-card">
-        <a href="{% url 'users:user_detail' profile.username %}">
-            <img src="{{ profile.get_avatar_url }}" class="app-avatar-xl" alt="{{ profile.full_name }}">
-        </a>
+        <div class="app-profile-avatar-wrap" id="avatarUploader">
+            {% if is_owner %}
+                <img id="profileAvatarImage" src="{{ profile.get_avatar_url }}" class="app-avatar app-avatar-xl js-user-avatar" alt="{{ profile.full_name }}">
+                {% if avatar_setting %}
+                    <button type="button" class="app-avatar-edit" id="avatarPickBtn" uk-tooltip="Change photo" aria-label="Change photo">
+                        <span uk-icon="icon: camera"></span>
+                    </button>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'users:user_detail' profile.username %}">
+                    <img src="{{ profile.get_avatar_url }}" class="app-avatar app-avatar-xl" alt="{{ profile.full_name }}">
+                </a>
+            {% endif %}
+        </div>
         <h2 class="app-profile-name">{{ profile.full_name }}</h2>
         <div class="app-profile-handle">@{{ profile.username }}</div>
         <div class="app-presence {% if profile.is_online %}app-presence-online{% endif %}">

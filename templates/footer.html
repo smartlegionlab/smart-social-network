@@ -9,6 +9,7 @@
                         <path d="M7.4 10.5h1.2l.35 3.1H7.05z"/>
                     </svg>
                     <span class="uk-text-bold">{% if site_config.name %}{{ site_config.name }}{% else %}Smart Social Network{% endif %}</span>
+                    <span class="uk-text-muted">{{ app_version }}</span>
                 </div>
                 <p class="uk-text-muted app-footer-desc">
                     Self-hosted social platform with real-time messaging, media libraries and a built-in smart password manager.
@@ -48,7 +49,7 @@
         </div>
         <div class="app-footer-bottom">
             <span>&copy; {% now "Y" %} Alexander Suvorov. All rights reserved.</span>
-            <span>Smart Social Network</span>
+            <span>Smart Social Network {{ app_version }}</span>
         </div>
     </div>
 </footer>

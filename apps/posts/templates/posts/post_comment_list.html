@@ -25,7 +25,7 @@
         <div class="app-post-head">
             <a href="{% url 'users:user_detail' post.author.username %}">
                 <img src="{{ post.author.get_avatar_url }}"
-                     class="app-avatar app-avatar-xl"
+                     class="app-avatar app-avatar-lg"
                      alt="{{ post.author.full_name }}">
             </a>
             <div class="app-post-meta">

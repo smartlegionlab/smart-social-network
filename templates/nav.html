@@ -59,7 +59,7 @@
                         <button class="uk-button uk-button-default app-user-btn" type="button">
                             <span class="app-avatar">
                                 {% if request.user.avatar %}
-                                    <img src="{{ request.user.get_avatar_url }}" alt="{{ request.user.full_name }}">
+                                    <img src="{{ request.user.get_avatar_url }}" class="js-user-avatar" alt="{{ request.user.full_name }}">
                                 {% elif request.user.full_name %}
                                     {{ request.user.full_name|first|upper }}
                                 {% else %}
@@ -115,7 +115,7 @@
             <div class="app-menu-user">
                 <span class="app-avatar app-avatar-lg">
                     {% if request.user.avatar %}
-                        <img src="{{ request.user.get_avatar_url }}" alt="{{ request.user.full_name }}">
+                        <img src="{{ request.user.get_avatar_url }}" class="js-user-avatar" alt="{{ request.user.full_name }}">
                     {% elif request.user.full_name %}
                         {{ request.user.full_name|first|upper }}
                     {% else %}
