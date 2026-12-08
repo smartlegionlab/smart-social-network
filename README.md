@@ -1,4 +1,4 @@
-# Smart Social Network <sup>v1.1.0</sup>
+# Smart Social Network <sup>v1.2.0</sup>
 
 Self-hosted social platform built with Django: profiles, friends, real-time chats, posts, media libraries, a news section and a built-in smart password manager.
 
@@ -63,7 +63,7 @@ Full legal disclaimer: [DISCLAIMER.md](https://github.com/smartlegionlab/smart-s
 - Session management with login history, IP and user agent tracking
 
 ### User Profiles
-- Customizable profiles with avatar upload and reset to default
+- Customizable profiles with avatar upload, drag and drop, instant preview and reset to default
 - Real-time online and offline status
 - Profile visits tracking with management
 - Friends system with incoming and outgoing requests
@@ -452,6 +452,18 @@ static/                   CSS, UIkit, third-party assets
 templates/                base layout, emails, shared partials
 smart_social_network/     settings, URLs, ASGI and WSGI
 ```
+
+---
+
+## Tests
+
+The project ships with a test suite covering authentication, two-factor authentication, profiles, posts, chats, friends, visits, notifications, articles, media, documents, reports, the admin panel and template integrity.
+
+```bash
+python manage.py test
+```
+
+The suite uses SQLite, in-memory cache and the local memory email backend, so it does not require PostgreSQL, Redis or an SMTP server.
 
 ---
 

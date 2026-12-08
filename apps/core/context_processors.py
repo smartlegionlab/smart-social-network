@@ -14,3 +14,11 @@ def get_site_config():
 def site_config(request):
     config = get_site_config()
     return {'site_config': config}
+
+
+def app_info(request):
+    from smart_social_network import __version__
+    return {
+        'app_version': __version__,
+        'app_author': 'Alexander Suvorov',
+    }
