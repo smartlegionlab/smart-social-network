@@ -51,23 +51,23 @@
     <div class="uk-card uk-card-default">
         <div class="uk-card-body">
             <div class="app-table-responsive">
-                <table id="profilesTable" class="uk-table uk-table-divider uk-table-middle uk-table-hover">
+                <table id="profilesTable" class="uk-table uk-table-middle uk-table-hover app-table-freeze">
                     <thead>
                     <tr>
                         <th>Photo</th>
-                        <th>Full Name</th>
-                        <th>Is Online</th>
+                        <th>Full name</th>
+                        <th>Online</th>
                         <th>City</th>
                         <th>Gender</th>
                         <th>Email</th>
-                        <th>Date Of Birth</th>
+                        <th>Birthday</th>
                         <th>Age</th>
                         <th>Phone</th>
                         <th>2FA</th>
-                        <th>Is active</th>
-                        <th>Is test</th>
+                        <th>Active</th>
+                        <th>Test</th>
                         <th>Admin</th>
-                        <th>Last Activity</th>
+                        <th>Last activity</th>
                         <th>Actions</th>
                     </tr>
                     </thead>
@@ -190,12 +190,12 @@
                             var blockTitle = row.is_active ? 'Block profile' : 'Unblock profile';
                             var blockMessage = row.is_active ? 'Block profile?' : 'Unblock profile?';
 
-                            return '<div class="uk-flex uk-flex-right uk-grid-small uk-child-width-auto" uk-grid>'
-                                + '<div><a class="uk-button uk-button-default uk-button-small" href="/admin-panel/users/' + data + '/detail/" uk-icon="icon: eye" uk-tooltip="Profile"></a></div>'
-                                + '<div><a class="uk-button uk-button-default uk-button-small" href="/admin-panel/users/' + data + '/update/" uk-icon="icon: settings" uk-tooltip="Profile settings"></a></div>'
-                                + '<div><a class="uk-button uk-button-default uk-button-small" href="/admin-panel/auth-logs/' + data + '/history/" uk-icon="icon: clock" uk-tooltip="Profile auth history"></a></div>'
-                                + '<div><a class="uk-button uk-button-default uk-button-small" href="/admin-panel/users/' + data + '/block/" uk-icon="icon: ' + blockIcon + '" uk-tooltip="' + blockTitle + '" onclick="return confirm(\'' + blockMessage + '\');"></a></div>'
-                                + '<div><a class="uk-button uk-button-danger uk-button-small" href="/admin-panel/users/' + data + '/delete/" uk-icon="icon: trash" uk-tooltip="Delete profile" onclick="return confirm(\'Are you sure you want to delete?\');"></a></div>'
+                            return '<div class="app-table-actions">'
+                                + '<a class="uk-button uk-button-default uk-button-small" href="/admin-panel/users/' + data + '/detail/" uk-icon="icon: eye" uk-tooltip="Profile"></a>'
+                                + '<a class="uk-button uk-button-default uk-button-small" href="/admin-panel/users/' + data + '/update/" uk-icon="icon: settings" uk-tooltip="Profile settings"></a>'
+                                + '<a class="uk-button uk-button-default uk-button-small" href="/admin-panel/auth-logs/' + data + '/history/" uk-icon="icon: clock" uk-tooltip="Profile auth history"></a>'
+                                + '<a class="uk-button uk-button-default uk-button-small" href="/admin-panel/users/' + data + '/block/" uk-icon="icon: ' + blockIcon + '" uk-tooltip="' + blockTitle + '" onclick="return confirm(\'' + blockMessage + '\');"></a>'
+                                + '<a class="uk-button uk-button-danger uk-button-small" href="/admin-panel/users/' + data + '/delete/" uk-icon="icon: trash" uk-tooltip="Delete profile" onclick="return confirm(\'Are you sure you want to delete?\');"></a>'
                                 + '</div>';
                         },
                         orderable: false

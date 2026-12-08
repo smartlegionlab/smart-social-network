@@ -100,6 +100,34 @@ class AdminUserManagementTests(TestCase):
         self.assertIn(self.target.email, json_content.content.decode())
 
 
+class AdminTableMarkupTests(TestCase):
+    def setUp(self):
+        self.superuser = User.objects.create_superuser(
+            email='root4@example.com',
+            password='Str0ngPassw0rd!',
+            first_name='Root',
+            last_name='Admin',
+            is_email_verified=True,
+        )
+        self.client.force_login(self.superuser)
+
+    def test_user_list_uses_compact_table(self):
+        response = self.client.get(reverse('admin_panel:admin_user_list'))
+        content = response.content.decode()
+        self.assertIn('app-table-freeze', content)
+        self.assertIn('app-table-actions', content)
+        self.assertNotIn('uk-grid-small uk-child-width-auto" uk-grid>\' + \'</div>', content)
+
+    def test_user_form_is_grid_layout(self):
+        response = self.client.get(reverse('admin_panel:admin_user_create'))
+        self.assertContains(response, 'app-form-grid')
+
+    def test_tables_have_no_uiikit_divider_jump(self):
+        for name in ['admin_panel:admin_user_list', 'admin_panel:user_reports']:
+            response = self.client.get(reverse(name))
+            self.assertNotIn('uk-table-divider', response.content.decode())
+
+
 class AdminReferenceTests(TestCase):
     def setUp(self):
         self.superuser = User.objects.create_superuser(

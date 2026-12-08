@@ -39,24 +39,30 @@
                     </div>
                 {% endif %}
 
-                {% for field in form %}
-                    <div class="uk-margin">
+                <div class="app-form-grid">
+                    {% for field in form %}
                         {% if field.field.widget.input_type == 'checkbox' %}
-                            <label class="uk-form-label">
-                                {{ field }} <span class="uk-margin-small-left">{{ field.label }}</span>
-                            </label>
+                            <div class="uk-margin app-checkbox-field">
+                                {{ field }}
+                                <label class="uk-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {% for error in field.errors %}
+                                    <div class="uk-text-danger uk-margin-xsmall-top">{{ error }}</div>
+                                {% endfor %}
+                            </div>
                         {% else %}
-                            <label class="uk-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {{ field }}
+                            <div class="uk-margin{% if field.name == 'about_me' %} app-form-wide{% endif %}">
+                                <label class="uk-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="uk-form-help">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <div class="uk-text-danger uk-margin-xsmall-top">{{ error }}</div>
+                                {% endfor %}
+                            </div>
                         {% endif %}
-                        {% if field.help_text %}
-                            <div class="uk-form-help">{{ field.help_text }}</div>
-                        {% endif %}
-                        {% for error in field.errors %}
-                            <div class="uk-text-danger uk-margin-xsmall-top">{{ error }}</div>
-                        {% endfor %}
-                    </div>
-                {% endfor %}
+                    {% endfor %}
+                </div>
 
                 {% if form.errors %}
                     <div class="uk-alert uk-alert-danger" uk-alert>
