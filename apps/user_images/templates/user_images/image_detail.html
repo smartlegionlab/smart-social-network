@@ -6,7 +6,6 @@
 {% block title %}{{ image.title|default:"Image" }} by {{ image.uploaded_by.full_name }}{% endblock %}
 
 {% block css %}
-<link rel="stylesheet" href="{% static 'vendors/glightbox.min.css' %}">
 <link rel="stylesheet" href="{% static 'vendors/animate.min.css' %}">
 <style>
     .app-image-figure {
@@ -52,7 +51,7 @@
                 <span uk-icon="icon: {% if image.is_visible %}eye{% else %}eye-slash{% endif %}"></span>
             </span>
         {% endif %}
-        <a href="{{ image.image.url }}" class="glightbox" data-title="{{ image.title }}" data-description="{{ image.description }}">
+        <a href="{{ image.image.url }}" uk-lightbox="animation: fade" data-caption="{{ image.title }}">
             <img src="{{ image.image.url }}" class="app-image-figure" alt="{{ image.title }}" loading="lazy">
         </a>
     </div>
@@ -132,47 +131,33 @@
         </div>
 
         <div id="commentForm" class="uk-hidden">
-            <div class="uk-card uk-card-default uk-margin-top">
+            <div class="uk-card uk-card-default uk-margin-top app-composer">
                 <div class="uk-card-body">
                     <form id="comment-form" method="post" action="{% url 'user_images:image_comment_create' image.id %}">
                         {% csrf_token %}
-                        <div class="uk-margin">
-                            <label class="uk-form-label" for="commentContent">Your comment</label>
-                            <textarea name="content" class="uk-textarea comment-content"
-                                      placeholder="Your comment" id="commentContent"
-                                      rows="4" required></textarea>
-                        </div>
-
-                        <div class="uk-flex uk-flex-between uk-flex-middle uk-flex-wrap uk-grid-small" uk-grid>
-                            <div class="uk-flex uk-grid-small" uk-grid>
-                                <div>
-                                    <button type="button" class="uk-button uk-button-default uk-button-small"
-                                            id="commentEmojiDropdownBtn" uk-tooltip="Emoji">
-                                        <span uk-icon="icon: happy"></span>
-                                    </button>
-                                    <div id="commentEmojiDropdownMenu" uk-dropdown="mode: click; pos: bottom-left; offset: 6">
-                                        <div class="uk-grid-small uk-child-width-auto" uk-grid>
-                                            {% for emoji in emojis %}
-                                                <div>
-                                                    <button type="button" class="uk-button uk-button-text comment-emoji-btn"
-                                                            data-emoji="{{ emoji.code }}" uk-tooltip="{{ emoji.description }}">
-                                                        {{ emoji.code }}
-                                                    </button>
-                                                </div>
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <button type="button" class="uk-button uk-button-danger uk-button-small" id="clear-comment">
-                                        <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Clear
-                                    </button>
-                                </div>
+                        <div class="app-composer-row">
+                            <img src="{{ request.user.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ request.user.full_name }}">
+                            <div class="uk-width-expand">
+                                <textarea name="content" class="uk-textarea app-composer-input comment-content"
+                                          placeholder="Write a comment..." id="commentContent"
+                                          rows="3" required></textarea>
                             </div>
-
-                            <div>
-                                <button type="submit" class="uk-button uk-button-primary uk-button-small" id="submit-comment" disabled>
+                        </div>
+                        <div class="app-composer-toolbar">
+                            <div class="app-composer-tools">
+                                <button type="button" class="uk-button uk-button-default app-tool-btn"
+                                        data-emoji-picker data-target="#commentContent"
+                                        uk-tooltip="Emoji" aria-label="Insert emoji">
+                                    <span uk-icon="icon: happy"></span>
+                                </button>
+                                <button type="button" class="uk-button uk-button-default app-tool-btn" id="clear-comment"
+                                        uk-tooltip="Clear" aria-label="Clear">
+                                    <span uk-icon="icon: trash"></span>
+                                </button>
+                            </div>
+                            <div class="app-composer-actions">
+                                <span class="app-composer-hint">Ctrl + Enter</span>
+                                <button type="submit" class="uk-button uk-button-primary" id="submit-comment" disabled>
                                     <span class="uk-margin-small-right" uk-icon="icon: push"></span>Send
                                 </button>
                             </div>
@@ -294,23 +279,10 @@
                 </div>
                 <div class="uk-margin">
                     <button type="button" class="uk-button uk-button-default uk-button-small"
-                            id="editCommentEmojiDropdownBtn" uk-tooltip="Emoji">
+                            data-emoji-picker data-target="#edit-comment-content">
                         <span class="uk-margin-small-right" uk-icon="icon: happy"></span>Add emoji
                     </button>
-                    <div id="editCommentEmojiDropdownMenu" uk-dropdown="mode: click; pos: bottom-left; offset: 6">
-                        <div class="uk-grid-small uk-child-width-auto" uk-grid>
-                            {% for emoji in emojis %}
-                                <div>
-                                    <button type="button" class="uk-button uk-button-text edit-comment-emoji-btn"
-                                            data-emoji="{{ emoji.code }}" uk-tooltip="{{ emoji.description }}">
-                                        {{ emoji.code }}
-                                    </button>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
                 </div>
-            </div>
             <div class="uk-modal-footer uk-text-right">
                 <button type="button" class="uk-button uk-button-default uk-modal-close">Cancel</button>
                 <button type="submit" class="uk-button uk-button-primary" id="save-comment-changes">Save changes</button>
@@ -318,10 +290,11 @@
         </form>
     </div>
 </div>
+
+{% include "partials/emoji_picker_data.html" %}
 {% endblock %}
 
 {% block js %}
-<script src="{% static 'vendors/glightbox.min.js' %}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         var csrfToken = '{{ csrf_token }}';
@@ -330,49 +303,6 @@
         var commentDeleteUrl = "{% url 'user_images:image_comment_delete' 0 %}";
         var commentUpdateUrl = "{% url 'user_images:image_comment_update' 0 %}";
         var imageUpdateUrl = "{% url 'user_images:image_update' %}";
-
-        GLightbox({
-            selector: '.glightbox',
-            touchNavigation: true,
-            loop: true,
-            zoomable: true,
-            skin: 'dark'
-        });
-
-        function pulse(button) {
-            button.classList.add('animate__animated', 'animate__pulse');
-            setTimeout(function () {
-                button.classList.remove('animate__animated', 'animate__pulse');
-            }, 1000);
-        }
-
-        function insertAtCursor(field, text) {
-            var start = field.selectionStart || 0;
-            var end = field.selectionEnd || 0;
-            var value = field.value;
-            field.value = value.substring(0, start) + text + value.substring(end);
-            field.focus();
-            var position = start + text.length;
-            field.setSelectionRange(position, position);
-        }
-
-        async function postForm(url, body) {
-            var response = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': csrfToken,
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: body,
-                credentials: 'same-origin'
-            });
-            return response.json();
-        }
-
-        var commentContent = document.getElementById('commentContent');
-        var commentSubmitBtn = document.getElementById('submit-comment');
-        var editCommentContent = document.getElementById('edit-comment-content');
-        var saveCommentChangesBtn = document.getElementById('save-comment-changes');
 
         function checkCommentContent() {
             if (!commentContent || !commentSubmitBtn) {
@@ -405,15 +335,9 @@
                 var imageId = likeBtn.dataset.imageId;
                 var counter = likeBtn.querySelector('#like-count');
 
-                pulse(likeBtn);
 
                 try {
                     var data = await postForm(likeUrl, new URLSearchParams({image_id: imageId}));
-
-                    if (data.limit_reached) {
-                        appNotify(data.error, 'warning');
-                        return;
-                    }
 
                     if (!data.success) {
                         appNotify(data.error || 'Error processing like', 'danger');
@@ -434,13 +358,6 @@
                 }
             });
         }
-
-        document.querySelectorAll('.comment-emoji-btn').forEach(function (button) {
-            button.addEventListener('click', function () {
-                insertAtCursor(commentContent, button.dataset.emoji);
-                checkCommentContent();
-            });
-        });
 
         var clearComment = document.getElementById('clear-comment');
         if (clearComment) {
@@ -481,15 +398,9 @@
                 var commentId = button.dataset.commentId;
                 var counter = document.getElementById('like-count-' + commentId);
 
-                pulse(button);
 
                 try {
                     var data = await postForm(commentLikeUrl, new URLSearchParams({comment_id: commentId}));
-
-                    if (data.limit_reached) {
-                        appNotify(data.error, 'warning');
-                        return;
-                    }
 
                     if (!data.success) {
                         appNotify(data.error || 'Error processing like', 'danger');
@@ -549,13 +460,6 @@
                     editCommentContent.focus();
                     checkEditCommentContent();
                 }, 300);
-            });
-        });
-
-        document.querySelectorAll('.edit-comment-emoji-btn').forEach(function (button) {
-            button.addEventListener('click', function () {
-                insertAtCursor(editCommentContent, button.dataset.emoji);
-                checkEditCommentContent();
             });
         });
 

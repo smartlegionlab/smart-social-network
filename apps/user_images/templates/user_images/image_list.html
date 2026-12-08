@@ -1,43 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
-{% load user_files_tags %}
 
 {% block title %}{% if is_owner %}My Images{% else %}Images by {{ profile.full_name }}{% endif %}{% endblock %}
-
-{% block css %}
-    <link rel="stylesheet" href="{% static 'vendors/glightbox.min.css' %}">
-    <link rel="stylesheet" href="{% static 'vendors/animate.min.css' %}">
-    <style>
-        .app-image-grid {
-            margin: 0 -8px;
-        }
-
-        .app-image-grid-item {
-            width: 33.3333%;
-            padding: 8px;
-        }
-
-        .app-image-grid-item .uk-card {
-            height: 100%;
-        }
-
-        .gslide-image img {
-            max-height: 80vh;
-        }
-
-        @media (max-width: 1199px) {
-            .app-image-grid-item {
-                width: 50%;
-            }
-        }
-
-        @media (max-width: 639px) {
-            .app-image-grid-item {
-                width: 100%;
-            }
-        }
-    </style>
-{% endblock %}
 
 {% block content %}
 <div class="app-list-head">
@@ -45,27 +9,22 @@
         <span class="app-stat-icon" uk-icon="icon: image"></span>
         <div>
             <h1 class="app-list-title">
-                {% if is_owner %}My Images{% else %}Images by {{ profile.full_name }}{% endif %}
+                {% if is_owner %}My images{% else %}Images by {{ profile.full_name }}{% endif %}
             </h1>
             <div class="app-list-sub">{{ count }} image{{ count|pluralize }}</div>
         </div>
     </div>
     <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+        <div>
+            <a href="{% if is_owner %}{% url 'users:current_user' %}{% else %}{% url 'users:user_detail' profile.username %}{% endif %}"
+               class="uk-button uk-button-default uk-button-small uk-hidden@l">
+                <span class="uk-margin-small-right" uk-icon="icon: arrow-left"></span>Profile
+            </a>
+        </div>
         {% if is_owner %}
-            <div>
-                <a href="{% url 'users:current_user' %}" class="uk-button uk-button-default uk-button-small uk-hidden@l">
-                    <span class="uk-margin-small-right" uk-icon="icon: arrow-left"></span>Profile
-                </a>
-            </div>
             <div>
                 <a href="{% url 'user_images:image_upload' %}" class="uk-button uk-button-primary">
                     <span class="uk-margin-small-right" uk-icon="icon: plus"></span>Upload
-                </a>
-            </div>
-        {% else %}
-            <div>
-                <a href="{% url 'users:user_detail' profile.username %}" class="uk-button uk-button-default uk-button-small uk-hidden@l">
-                    <span class="uk-margin-small-right" uk-icon="icon: arrow-left"></span>{{ profile.full_name }}
                 </a>
             </div>
         {% endif %}
@@ -73,55 +32,74 @@
 </div>
 
 {% if count %}
-    <div class="app-image-grid">
+    <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@m uk-child-width-1-4@l"
+         uk-grid uk-lightbox="animation: slide">
         {% for img in page_obj %}
-            <div class="app-image-grid-item">
-                <div class="uk-card uk-card-default uk-card-hover app-media-card">
-                    <div class="uk-position-relative uk-inline-clip">
-                        <a href="{{ img.image.url }}" class="glightbox" data-gallery="gallery1"
-                           data-title="{% if img.title %}{{ img.title }}{% endif %}"
-                           data-description="{% if img.description %}{{ img.description }}{% endif %}">
-                            <img src="{{ img.image.url }}" class="app-media-thumb" alt="{{ img.description }}" loading="lazy">
-                        </a>
+            <div>
+                <div class="uk-card uk-card-default app-gallery-card">
+                    <a class="app-gallery-link"
+                       href="{{ img.image.url }}"
+                       data-caption="{{ img.title|default:img.description }}">
+                        <img src="{{ img.image.url }}" class="app-gallery-thumb" alt="{{ img.description }}" loading="lazy">
+                        <span class="app-gallery-overlay">
+                            <span><span class="uk-margin-xsmall-right" uk-icon="icon: search"></span>Open</span>
+                            <span>
+                                <span class="uk-margin-xsmall-right" uk-icon="icon: heart"></span>{{ img.like_count }}
+                                <span class="uk-margin-small-left uk-margin-xsmall-right" uk-icon="icon: comment"></span>{{ img.comment_count }}
+                            </span>
+                        </span>
                         {% if is_owner %}
                             <span class="uk-label {% if img.is_visible %}uk-label-success{% else %}uk-label-warning{% endif %} uk-position-top-right uk-margin-small"
-                                  uk-tooltip="{% if img.is_visible %}Visible{% else %}Hidden{% endif %}">
+                                  uk-tooltip="{% if img.is_visible %}Visible to everyone{% else %}Only you can see it{% endif %}">
                                 <span uk-icon="icon: {% if img.is_visible %}eye{% else %}eye-slash{% endif %}"></span>
                             </span>
                         {% endif %}
-                    </div>
-                    <div class="app-media-body">
-                        <div class="app-post-actions">
-                            <button id="like-btn-{{ img.id }}"
-                                    class="app-action btn-like {% if img.is_liked %}app-action-active liked{% endif %}"
-                                    data-image-id="{{ img.id }}"
-                                    title="{% if img.is_liked %}Unlike{% else %}Like{% endif %}">
-                                <span class="like-icon" uk-icon="icon: heart"></span>
-                                <span id="like-count-{{ img.id }}">{{ img.like_count }}</span>
-                            </button>
-
-                            {% if img.is_visible %}
-                                <a class="app-action" uk-tooltip="Comments"
-                                   href="{% url "user_images:image_detail" profile.username img.id %}">
-                                    <span uk-icon="icon: comment"></span>
-                                    <span>{{ img.comment_count }}</span>
-                                </a>
-                            {% endif %}
-
-                            {% if is_owner %}
-                                <button type="button" class="app-action edit-btn"
-                                        data-id="{{ img.id }}"
-                                        data-title="{{ img.title }}"
-                                        data-description="{{ img.description }}"
-                                        data-is-visible="{{ img.is_visible|lower }}"
-                                        uk-tooltip="Edit">
-                                    <span uk-icon="icon: pencil"></span>
+                    </a>
+                    <div class="app-gallery-body">
+                        <span class="app-gallery-title">{{ img.title|default:"Untitled" }}</span>
+                        <div class="uk-flex uk-flex-middle uk-grid-small" uk-grid>
+                            <div>
+                                <button id="like-btn-{{ img.id }}"
+                                        class="app-action btn-like {% if img.is_liked %}app-action-active{% endif %}"
+                                        data-image-id="{{ img.id }}"
+                                        aria-label="Like">
+                                    <span class="like-icon" uk-icon="icon: heart"></span>
+                                    <span id="like-count-{{ img.id }}">{{ img.like_count }}</span>
                                 </button>
-                                <a class="app-action app-action-danger" uk-tooltip="Delete"
-                                   onclick="return confirm('Are you sure you want to delete this image?')"
-                                   href="{% url 'user_images:image_delete' img.pk %}">
-                                    <span uk-icon="icon: trash"></span>
-                                </a>
+                            </div>
+                            {% if img.is_visible %}
+                                <div>
+                                    <a class="app-action" uk-tooltip="Comments"
+                                       href="{% url 'user_images:image_detail' profile.username img.id %}">
+                                        <span uk-icon="icon: comment"></span>
+                                        <span>{{ img.comment_count }}</span>
+                                    </a>
+                                </div>
+                            {% endif %}
+                            {% if is_owner %}
+                                <div>
+                                    <button type="button" class="app-action toggle-visible" data-id="{{ img.id }}"
+                                            uk-tooltip="{% if img.is_visible %}Hide{% else %}Show{% endif %}">
+                                        <span uk-icon="icon: {% if img.is_visible %}eye-slash{% else %}eye{% endif %}"></span>
+                                    </button>
+                                </div>
+                                <div>
+                                    <button type="button" class="app-action edit-btn"
+                                            data-id="{{ img.id }}"
+                                            data-title="{{ img.title }}"
+                                            data-description="{{ img.description }}"
+                                            data-is-visible="{{ img.is_visible|lower }}"
+                                            uk-tooltip="Edit">
+                                        <span uk-icon="icon: pencil"></span>
+                                    </button>
+                                </div>
+                                <div>
+                                    <a class="app-action app-action-danger" uk-tooltip="Delete"
+                                       onclick="return confirm('Delete this image permanently?')"
+                                       href="{% url 'user_images:image_delete' img.pk %}">
+                                        <span uk-icon="icon: trash"></span>
+                                    </a>
+                                </div>
                             {% endif %}
                         </div>
                     </div>
@@ -139,10 +117,10 @@
     <div class="uk-card uk-card-default">
         <div class="app-empty">
             <span uk-icon="icon: image; ratio: 1.6"></span>
-            <p class="uk-margin-remove">No images found{% if is_owner %}. Upload your first image.{% endif %}</p>
+            <p class="uk-margin-remove">No images yet.</p>
             {% if is_owner %}
                 <a class="uk-button uk-button-primary uk-margin-top" href="{% url 'user_images:image_upload' %}">
-                    <span class="uk-margin-small-right" uk-icon="icon: plus"></span>Upload
+                    <span class="uk-margin-small-right" uk-icon="icon: plus"></span>Upload the first image
                 </a>
             {% endif %}
         </div>
@@ -185,8 +163,6 @@
 {% endblock %}
 
 {% block js %}
-<script src="{% static 'vendors/glightbox.min.js' %}"></script>
-<script src="{% static 'vendors/masonry.pkgd.min.js' %}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         var csrfToken = '{{ csrf_token }}';
@@ -194,75 +170,35 @@
         var updateUrl = "{% url 'user_images:image_update' %}";
         var visibilityUrl = "{% url 'user_images:image_visibility_toggle' %}";
 
-        GLightbox({
-            selector: '.glightbox',
-            touchNavigation: true,
-            loop: true,
-            zoomable: true
-        });
-
-        var grid = document.querySelector('.app-image-grid');
-        var masonry = null;
-        if (grid && typeof Masonry !== 'undefined') {
-            masonry = new Masonry(grid, {
-                itemSelector: '.app-image-grid-item',
-                percentPosition: true,
-                transitionDuration: 0
-            });
-            window.addEventListener('load', function () {
-                masonry.layout();
-            });
-        }
-
         document.querySelectorAll('.btn-like').forEach(function (button) {
-            button.addEventListener('click', async function (event) {
+            button.addEventListener('click', function (event) {
                 event.preventDefault();
-                event.stopPropagation();
-
                 var imageId = button.dataset.imageId;
                 var counter = document.getElementById('like-count-' + imageId);
 
-                button.classList.add('animate__animated', 'animate__pulse');
-
-                try {
-                    var response = await fetch(likeUrl, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded',
-                            'X-CSRFToken': csrfToken,
-                            'X-Requested-With': 'XMLHttpRequest'
-                        },
-                        body: new URLSearchParams({image_id: imageId}),
-                        credentials: 'same-origin'
-                    });
-                    var data = await response.json();
-
-                    if (data.limit_reached) {
-                        appNotify(data.error, 'warning');
-                        return;
-                    }
-
+                fetch(likeUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: new URLSearchParams({image_id: imageId}),
+                    credentials: 'same-origin'
+                }).then(function (response) {
+                    return response.json();
+                }).then(function (data) {
                     if (!data.success) {
                         appNotify(data.error || 'Error processing like', 'danger');
                         return;
                     }
-
                     button.classList.toggle('app-action-active', data.liked);
-                    button.classList.toggle('liked', data.liked);
-                    button.title = data.liked ? 'Unlike' : 'Like';
-
                     if (counter) {
                         counter.textContent = data.likes_count;
                     }
-
-                    appNotify(data.liked ? 'Liked' : 'Unliked', 'success', 1200);
-                } catch (error) {
+                }).catch(function () {
                     appNotify('Network error. Please try again.', 'danger');
-                } finally {
-                    setTimeout(function () {
-                        button.classList.remove('animate__animated', 'animate__pulse');
-                    }, 1000);
-                }
+                });
             });
         });
 
@@ -282,18 +218,16 @@
         var saveButton = document.getElementById('saveChanges');
         if (saveButton) {
             saveButton.addEventListener('click', function () {
-                var formData = new FormData();
-                formData.append('image_id', document.getElementById('imageId').value);
-                formData.append('title', document.getElementById('title').value);
-                formData.append('description', document.getElementById('description').value);
-                formData.append('is_visible', document.getElementById('isVisible').checked ? 'true' : 'false');
+                var body = new FormData();
+                body.append('image_id', document.getElementById('imageId').value);
+                body.append('title', document.getElementById('title').value);
+                body.append('description', document.getElementById('description').value);
+                body.append('is_visible', document.getElementById('isVisible').checked ? 'true' : 'false');
 
                 fetch(updateUrl, {
                     method: 'POST',
-                    headers: {
-                        'X-CSRFToken': csrfToken
-                    },
-                    body: formData,
+                    headers: {'X-CSRFToken': csrfToken},
+                    body: body,
                     credentials: 'same-origin'
                 }).then(function (response) {
                     return response.json();
@@ -316,25 +250,22 @@
         document.querySelectorAll('.toggle-visible').forEach(function (button) {
             button.addEventListener('click', function (event) {
                 event.preventDefault();
-                var editButton = button.closest('.uk-card').querySelector('.edit-btn');
-                if (!editButton) {
-                    return;
-                }
-
                 fetch(visibilityUrl, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
                         'X-CSRFToken': csrfToken
                     },
-                    body: new URLSearchParams({image_id: editButton.dataset.id}),
+                    body: new URLSearchParams({image_id: button.dataset.id}),
                     credentials: 'same-origin'
                 }).then(function (response) {
                     return response.json();
                 }).then(function (data) {
-                    if (data.success) {
-                        location.reload();
+                    if (!data.success) {
+                        appNotify(data.error || 'Error changing visibility', 'danger');
+                        return;
                     }
+                    location.reload();
                 }).catch(function () {
                     appNotify('Network error. Please try again.', 'danger');
                 });
