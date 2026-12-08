@@ -144,6 +144,16 @@ if 'test' in sys.argv:
     PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
     EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
     DEBUG_TOOLBAR_ENABLED = False
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {
+            'null': {'class': 'logging.NullHandler'},
+        },
+        'loggers': {
+            'apps': {'handlers': ['null'], 'level': 'CRITICAL', 'propagate': False},
+        },
+    }
 
 AUTH_PASSWORD_VALIDATORS = [] if DEBUG else [
     {
@@ -212,10 +222,10 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
-    'DEFAULT_RENDERER_CLASSES': [
-        'rest_framework.renderers.JSONRenderer',
-        'rest_framework.renderers.BrowsableAPIRenderer' if DEBUG else None,
-    ],
+    'DEFAULT_RENDERER_CLASSES': (
+        ['rest_framework.renderers.JSONRenderer']
+        + (['rest_framework.renderers.BrowsableAPIRenderer'] if DEBUG else [])
+    ),
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
     'PAGE_SIZE': 10
 }
@@ -257,11 +267,16 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 CSRF_USE_SESSIONS = True
 
 
-if not DEBUG:
+if not DEBUG and not TESTING:
     SESSION_COOKIE_SECURE = True
     SESSION_COOKIE_HTTPONLY = True
     CSRF_COOKIE_SECURE = True
     CSRF_COOKIE_HTTPONLY = True
+
+if TESTING:
+    ALLOWED_HOSTS = ['testserver', 'localhost', '127.0.0.1']
+    SESSION_COOKIE_SECURE = False
+    CSRF_COOKIE_SECURE = False
 
 TINYMCE_DEFAULT_CONFIG = {
     'selector': 'textarea',
@@ -283,7 +298,7 @@ TINYMCE_DEFAULT_CONFIG = {
     'quickbars_selection_toolbar': 'bold italic | quicklink h2 h3',
 }
 
-if not DEBUG:
+if not DEBUG and not TESTING:
     SECURE_HSTS_SECONDS = 3600
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True

@@ -98,6 +98,13 @@ class PostServiceTests(PostTestMixin, TestCase):
         self.assertFalse(second['liked'])
         self.assertEqual(second['likes_count'], 0)
 
+    def test_long_content_is_allowed(self):
+        long_text = 'word ' * 200
+        post = PostService.create_post(self.owner, {'content': long_text})
+        self.assertEqual(post.content, long_text.strip())
+        comment = PostService.create_comment(post.id, self.other, {'content': long_text})
+        self.assertEqual(comment.content, long_text.strip())
+
     def test_comment_flow(self):
         post = self.make_post()
         comment = PostService.create_comment(post.id, self.other, {'content': 'Nice'})
@@ -165,12 +172,14 @@ class PostViewTests(PostTestMixin, TestCase):
         self.assertTrue(response.json()['success'])
         self.assertTrue(Post.objects.filter(content='From view').exists())
 
-    def test_create_post_rate_limited(self):
+    def test_create_multiple_posts_without_limit(self):
         url = reverse('posts:post_create', kwargs={'username': self.owner.username})
-        self.client.post(url, {'content': 'First'})
-        response = self.client.post(url, {'content': 'Second'})
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json().get('limit_reached'))
+        first = self.client.post(url, {'content': 'First'})
+        second = self.client.post(url, {'content': 'Second'})
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertTrue(second.json()['success'])
+        self.assertEqual(Post.objects.filter(content__in=['First', 'Second']).count(), 2)
 
     def test_like_view(self):
         post = self.make_post()

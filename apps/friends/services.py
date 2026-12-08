@@ -142,7 +142,7 @@ class FriendshipService:
             return Friendship.objects.filter(
                 receiver=user,
                 status=FriendshipStatus.PENDING
-            ).select_related('sender')
+            ).select_related('sender').order_by('-created_at')
         except DatabaseError as e:
             logger.error(f"Database error getting incoming requests for user {user.id}: {e}")
             return Friendship.objects.none()
@@ -153,7 +153,7 @@ class FriendshipService:
             return Friendship.objects.filter(
                 sender=user,
                 status=FriendshipStatus.PENDING
-            ).select_related('receiver')
+            ).select_related('receiver').order_by('-created_at')
         except DatabaseError as e:
             logger.error(f"Database error getting outgoing requests for user {user.id}: {e}")
             return Friendship.objects.none()
@@ -165,7 +165,7 @@ class FriendshipService:
             return User.objects.filter(
                 Q(sent_friendships__receiver=user, sent_friendships__status=FriendshipStatus.ACCEPTED) |
                 Q(received_friendships__sender=user, received_friendships__status=FriendshipStatus.ACCEPTED)
-            ).distinct()
+            ).distinct().order_by('first_name', 'last_name', 'id')
         except DatabaseError as e:
             logger.error(f"Database error getting friends for user {user.id}: {e}")
             return User.objects.none()

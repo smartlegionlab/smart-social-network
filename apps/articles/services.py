@@ -18,7 +18,7 @@ class ArticleService:
         try:
             articles = Article.objects.visible().prefetch_related(
                 "comments", "likes", "readers"
-            ).annotate(
+            ).order_by('-published_at', '-created_at').annotate(
                 is_reader=Exists(
                     Article.readers.through.objects.filter(
                         article_id=OuterRef('pk'),

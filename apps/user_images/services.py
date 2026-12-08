@@ -26,7 +26,7 @@ class UserImageService:
                         user=requesting_user,
                     )
                 )
-            )
+            ).order_by('-uploaded_at')
 
             if not is_current_user:
                 images = images.filter(is_visible=True)
@@ -64,7 +64,7 @@ class UserImageService:
                     UserImageCommentLike.objects.filter(comment=OuterRef("pk"), user=requesting_user)
                 ),
                 like_count=Count("likes", distinct=True)
-            )
+            ).order_by('-created_at')
         except DatabaseError as e:
             logger.error(f"Database error getting comments for image {image.id}: {e}")
             return UserImageComment.objects.none()

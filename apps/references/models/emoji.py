@@ -8,6 +8,7 @@ class Emoji(models.Model):
     class Meta:
         verbose_name_plural = 'Emojis'
         verbose_name = 'Emoji'
+        ordering = ['description', 'id']
 
     def __str__(self):
         return f"{self.description}"

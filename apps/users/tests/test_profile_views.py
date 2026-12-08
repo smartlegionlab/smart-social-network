@@ -2,11 +2,13 @@ import io
 import shutil
 import tempfile
 
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+from apps.references.models.emoji import Emoji
 from apps.users.models import User
 
 MEDIA_ROOT = tempfile.mkdtemp()
@@ -48,6 +50,18 @@ class ProfileViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context['is_owner'])
         self.assertContains(response, 'Profile Owner')
+
+    def test_own_profile_has_single_identity_block(self):
+        cache.clear()
+        Emoji.objects.create(code=':)', description='Smile')
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('users:current_user'))
+        content = response.content.decode()
+        self.assertIn('app-composer', content)
+        self.assertIn('data-emoji-picker', content)
+        self.assertIn('emoji-picker-data', content)
+        self.assertNotIn('app-hero', content)
+        self.assertEqual(content.count('app-profile-card'), 1)
 
     def test_profile_by_username_redirects_owner(self):
         self.client.force_login(self.user)

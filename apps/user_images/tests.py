@@ -142,6 +142,14 @@ class ImageViewTests(ImageTestMixin, TestCase):
         super().setUp()
         self.client.force_login(self.viewer)
 
+    def test_gallery_uses_uikit_lightbox(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse('user_images:user_image_list'))
+        content = response.content.decode()
+        self.assertIn('uk-lightbox', content)
+        self.assertIn('app-gallery-card', content)
+        self.assertNotIn('glightbox', content)
+
     def test_like_toggle_view(self):
         response = self.client.post(reverse('user_images:image_like_toggle'), {'image_id': self.image.id})
         self.assertEqual(response.status_code, 200)
