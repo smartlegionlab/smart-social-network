@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, MinValueValidator, MaxValueValidator
 
 from apps.core.utils.checkers.checkers import check_phone_number
+from apps.core.utils.forms import apply_uikit_classes
 from apps.references.models.city import City
 from apps.users.models import User
 
@@ -61,6 +62,7 @@ class BaseUserForm(forms.ModelForm):
         for field in self.fields:
             if self.fields[field].required:
                 self.fields[field].label += ' *'
+        apply_uikit_classes(self)
 
     def clean_phone(self):
         phone = self.cleaned_data.get('phone')

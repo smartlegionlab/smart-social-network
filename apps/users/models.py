@@ -1,5 +1,8 @@
 from datetime import timedelta
+import secrets
 
+import bcrypt
+import pyotp
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.core.cache import cache
 from django.core.validators import MinValueValidator, MaxValueValidator, RegexValidator
@@ -70,6 +73,9 @@ class User(AbstractBaseUser, PermissionsMixin):
         ]
     )
     is_2fa_enabled = models.BooleanField(default=False)
+    two_fa_secret = models.CharField(max_length=64, blank=True, null=True)
+    backup_codes = models.JSONField(default=list, blank=True)
+    is_email_verified = models.BooleanField(default=False)
     city = models.ForeignKey(City, on_delete=models.SET_NULL, blank=True,
                              null=True, verbose_name='City', related_name='users')
     objects = CustomUserManager()
@@ -82,9 +88,52 @@ class User(AbstractBaseUser, PermissionsMixin):
             return self.avatar.url
         return static('users/images/default_avatar.png')
 
-    def toggle_2fa(self):
-        self.is_2fa_enabled = not self.is_2fa_enabled
-        self.save()
+    def enable_2fa(self, secret):
+        self.two_fa_secret = secret
+        self.is_2fa_enabled = True
+        self.save(update_fields=['two_fa_secret', 'is_2fa_enabled'])
+
+    def disable_2fa(self):
+        self.two_fa_secret = None
+        self.is_2fa_enabled = False
+        self.backup_codes = []
+        self.save(update_fields=['two_fa_secret', 'is_2fa_enabled', 'backup_codes'])
+
+    def generate_backup_codes(self, num_codes=10):
+        hashed_codes = []
+        plain_codes = []
+        for _ in range(num_codes):
+            code = secrets.token_urlsafe(6).upper()[:8]
+            hashed_codes.append(bcrypt.hashpw(code.encode(), bcrypt.gensalt()).decode())
+            plain_codes.append(code)
+        self.backup_codes = hashed_codes
+        self.save(update_fields=['backup_codes'])
+        return plain_codes
+
+    def verify_backup_code(self, code):
+        for index, hashed_code in enumerate(self.backup_codes or []):
+            try:
+                matched = bcrypt.checkpw(code.encode(), hashed_code.encode())
+            except ValueError:
+                matched = False
+            if matched:
+                codes = list(self.backup_codes)
+                codes.pop(index)
+                self.backup_codes = codes
+                self.save(update_fields=['backup_codes'])
+                return True
+        return False
+
+    def get_totp_device(self):
+        if self.two_fa_secret:
+            return pyotp.TOTP(self.two_fa_secret, interval=30)
+        return None
+
+    def verify_totp(self, code):
+        totp = self.get_totp_device()
+        if not totp:
+            return False
+        return totp.verify(code, valid_window=1)
 
     @property
     def age(self):
@@ -176,3 +225,71 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return f'{self.first_name} {self.last_name}'
+
+
+class EmailVerificationToken(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='verification_tokens')
+    token = models.CharField(max_length=100, unique=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_used = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = 'Email Verification Token'
+        verbose_name_plural = 'Email Verification Tokens'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'Token for {self.user.email}'
+
+    def is_valid(self):
+        if self.is_used:
+            return False
+        return timezone.now() <= self.created_at + timedelta(hours=24)
+
+    def use_token(self):
+        self.delete()
+
+    @classmethod
+    def create_token(cls, user):
+        cls.objects.filter(user=user, is_used=False).delete()
+        return cls.objects.create(user=user, token=secrets.token_urlsafe(32))
+
+    @classmethod
+    def cleanup_expired(cls):
+        expiration = timezone.now() - timedelta(hours=24)
+        deleted, _ = cls.objects.filter(created_at__lte=expiration, is_used=False).delete()
+        return deleted
+
+
+class PasswordResetToken(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='password_reset_tokens')
+    token = models.CharField(max_length=100, unique=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_used = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = 'Password Reset Token'
+        verbose_name_plural = 'Password Reset Tokens'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'Token for {self.user.email}'
+
+    def is_valid(self):
+        if self.is_used:
+            return False
+        return timezone.now() <= self.created_at + timedelta(hours=24)
+
+    def use_token(self):
+        self.delete()
+
+    @classmethod
+    def create_token(cls, user):
+        cls.objects.filter(user=user, is_used=False).delete()
+        return cls.objects.create(user=user, token=secrets.token_urlsafe(32))
+
+    @classmethod
+    def cleanup_expired(cls):
+        expiration = timezone.now() - timedelta(hours=24)
+        deleted, _ = cls.objects.filter(created_at__lte=expiration, is_used=False).delete()
+        return deleted

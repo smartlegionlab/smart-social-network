@@ -1,0 +1,18 @@
+{% extends "emails/base_email.html" %}
+{% block email_title %}{{ title }} - {{ site_name }}{% endblock %}
+{% block email_heading %}{{ title }}{% endblock %}
+{% block email_body %}
+    <p style="margin:0 0 22px; font-size:15px; line-height:1.6; color:#8b949e;">{{ message }}</p>
+    {% if action_url %}
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+                <td align="center" bgcolor="#0d6efd" style="border-radius:10px; background-color:#0d6efd;">
+                    <a href="{{ action_url }}" class="email-btn" target="_blank" style="display:inline-block; padding:14px 32px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif; font-size:15px; font-weight:700; color:#ffffff; text-decoration:none; border-radius:10px; background-color:#0d6efd;">
+                        Open
+                    </a>
+                </td>
+            </tr>
+        </table>
+    {% endif %}
+{% endblock %}
+{% block email_note %}You can manage email notifications in your account settings.{% endblock %}

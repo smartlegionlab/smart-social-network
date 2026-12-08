@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Two-factor authentication{% endblock %}
+
+{% block content %}
+<div class="app-list-head">
+    <div class="app-list-head-left">
+        <span class="app-stat-icon" uk-icon="icon: lock"></span>
+        <div>
+            <h1 class="app-list-title">Two-factor authentication</h1>
+            <div class="app-list-sub">TOTP codes from an authenticator app</div>
+        </div>
+    </div>
+</div>
+
+<div class="uk-grid-medium uk-child-width-1-2@m" uk-grid>
+    <div>
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-header">
+                <h2 class="uk-card-title uk-margin-remove-bottom">Status</h2>
+            </div>
+            <div class="uk-card-body">
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: shield"></span> Protection</span>
+                    <span class="app-info-value">
+                        {% if is_2fa_enabled %}
+                            <span class="uk-label uk-label-success">Enabled</span>
+                        {% else %}
+                            <span class="uk-label uk-label-warning">Disabled</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: list"></span> Backup codes left</span>
+                    <span class="app-info-value">{{ codes_left }}</span>
+                </div>
+                <div class="uk-margin-top">
+                    {% if is_2fa_enabled %}
+                        <a class="uk-button uk-button-danger" href="{% url 'users:two_factor_disable' %}">
+                            <span class="uk-margin-small-right" uk-icon="icon: unlock"></span>Disable 2FA
+                        </a>
+                    {% else %}
+                        <a class="uk-button uk-button-primary" href="{% url 'users:two_factor_setup' %}">
+                            <span class="uk-margin-small-right" uk-icon="icon: lock"></span>Enable 2FA
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-header">
+                <h2 class="uk-card-title uk-margin-remove-bottom">Backup codes</h2>
+            </div>
+            <div class="uk-card-body">
+                <p class="uk-text-muted uk-margin-remove-top">
+                    Use a backup code when the authenticator app is unavailable. Each code is valid once.
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button class="uk-button uk-button-default" type="submit" name="regenerate_backup_codes"
+                            {% if not is_2fa_enabled %}disabled{% endif %}>
+                        <span class="uk-margin-small-right" uk-icon="icon: refresh"></span>Generate new codes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

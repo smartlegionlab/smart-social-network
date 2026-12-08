@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Disable 2FA{% endblock %}
+
+{% block main %}
+<section class="app-auth">
+    <div class="uk-container">
+        <div class="uk-card uk-card-default app-auth-card">
+            <div class="uk-card-body">
+                <div class="app-auth-logo">{% include "partials/logo_mark.html" %}</div>
+                <h1 class="uk-h3 app-auth-title">Disable two-factor authentication</h1>
+
+                <div class="uk-alert uk-alert-warning" uk-alert>
+                    <span class="uk-margin-small-right" uk-icon="icon: warning"></span>
+                    The account will be protected by the password only. Backup codes are deleted.
+                </div>
+
+                <form class="app-auth-form" method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="uk-margin">
+                        <label class="uk-form-label" for="id_password">{{ form.password.label }}</label>
+                        <div class="uk-form-controls">
+                            <input class="uk-input {% if form.password.errors %}uk-form-danger{% endif %}"
+                                   type="password"
+                                   id="id_password"
+                                   name="password"
+                                   autocomplete="current-password"
+                                   required>
+                            {% for error in form.password.errors %}
+                                <div class="uk-form-danger app-auth-errors">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="uk-flex uk-flex-center uk-grid-small" uk-grid>
+                        <div><a class="uk-button uk-button-default" href="{% url 'users:two_factor_manage' %}">Cancel</a></div>
+                        <div>
+                            <button class="uk-button uk-button-danger" type="submit">
+                                <span class="uk-margin-small-right" uk-icon="icon: unlock"></span>Disable
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

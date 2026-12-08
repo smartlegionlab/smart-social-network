@@ -15,8 +15,8 @@ class RequestInfo:
             ip = x_forwarded_for.split(',')[0].strip()
         else:
             ip = self._request.META.get('REMOTE_ADDR')
-        return ip
+        return ip or '0.0.0.0'
 
     @property
     def user_agent(self):
-        return self._request.META.get('HTTP_USER_AGENT', None)
+        return self._request.META.get('HTTP_USER_AGENT', '') or ''

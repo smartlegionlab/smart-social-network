@@ -1,38 +1,69 @@
-{% extends "base.html" %}
-{% block title %}Sign in{% endblock %}
-{% block main %}
-    <div style="width: 70%; margin: 0 auto">
-        <h1 class="text-center display-6">Sign in:</h1>
-        <hr>
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <div class="text-center">
-                <div class="btn-group btn-group-sm">
-                    <button class="btn btn-primary" type="submit">Login</button>
-                </div>
-            </div>
-        </form>
-        <hr>
-        <div class="alert alert-primary alert-dismissible" role="alert">
-            <p class="text-center lead">Don't have an account yet? <a class="text-decoration-none text-success"
-                                                                      href="{% url 'users:register' %}">Sign up</a> in
-                the app!</p>
-        </div>
-        {% if site_config.email %}
-            <div class="alert alert-primary alert-dismissible" role="alert">
-                <p class="text-center lead">If you have any difficulties with logging in or registering, please write <a
-                        class="text-decoration-none text-danger" href="mailto:{{ site_config.email }}">here</a>.</p>
-            </div>
-        {% endif %}
-        {% if site_config.telegram_bot_token %}
-            <div class="alert alert-primary alert-dismissible" role="alert">
-                <p class="text-center lead">If you forgot your password and your profile had a telegram chat id, you can
-                    <a href="{% url "users:password_reset" %}" class="text-warning">reset</a> it. The <a target="_blank" rel="noopener noreferrer" class="text-success"
-                                                                                    href="{{ site_config.telegram_bot_url }}">bot</a>
-                    will send it to you in telegram.</p>
-            </div>
-        {% endif %}
+{% extends 'base.html' %}
 
+{% block title %}Sign in{% endblock %}
+
+{% block main %}
+<section class="app-auth">
+    <div class="uk-container">
+        <div class="uk-card uk-card-default app-auth-card">
+            <div class="uk-card-body">
+                <div class="app-auth-logo">{% include "partials/logo_mark.html" %}</div>
+                <h1 class="uk-h3 app-auth-title">Sign in</h1>
+
+                {% if form.non_field_errors %}
+                    <div class="uk-alert uk-alert-danger app-auth-alert" uk-alert>
+                        {% for error in form.non_field_errors %}
+                            <div><span class="uk-margin-small-right" uk-icon="icon: warning"></span>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form class="app-auth-form" method="post" novalidate>
+                    {% csrf_token %}
+                    {% if request.GET.next %}
+                        <input type="hidden" name="next" value="{{ request.GET.next }}">
+                    {% endif %}
+                    {% for field in form %}
+                        <div class="uk-margin">
+                            <label class="uk-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            <div class="uk-form-controls">
+                                <input class="uk-input {% if field.errors %}uk-form-danger{% endif %}"
+                                       type="{{ field.field.widget.input_type }}"
+                                       id="{{ field.id_for_label }}"
+                                       name="{{ field.html_name }}"
+                                       value="{{ field.value|default_if_none:'' }}"
+                                       autocomplete="{% if field.name == 'password' %}current-password{% else %}email{% endif %}"
+                                       {% if forloop.first %}autofocus{% endif %}
+                                       required>
+                                {% for error in field.errors %}
+                                    <div class="uk-form-danger app-auth-errors">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                    <button class="uk-button uk-button-primary uk-width-1-1" type="submit">
+                        <span class="uk-margin-small-right" uk-icon="icon: sign-in"></span>Sign in
+                    </button>
+                </form>
+
+                <hr class="uk-divider">
+                <div class="uk-alert uk-alert-primary" uk-alert>
+                    <p class="uk-text-center uk-text-muted uk-margin-remove">
+                        No account yet? <a href="{% url 'users:register' %}">Sign up</a>.
+                    </p>
+                </div>
+                <div class="uk-alert uk-alert-primary" uk-alert>
+                    <p class="uk-text-center uk-text-muted uk-margin-remove">
+                        Forgot the password? <a href="{% url 'users:password_forgot' %}">Restore access</a> by email.
+                    </p>
+                </div>
+                {% if site_config.email %}
+                    <p class="uk-text-center uk-text-muted uk-margin-small-top uk-margin-remove-bottom">
+                        Login problems? Write to <a href="mailto:{{ site_config.email }}">{{ site_config.email }}</a>.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
     </div>
+</section>
 {% endblock %}

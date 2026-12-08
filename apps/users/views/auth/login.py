@@ -1,94 +1,69 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.safestring import mark_safe
 from django.utils.translation import activate
-from smartpasslib import SmartPasswordMaster, UrandomGenerator, HashGenerator
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.debug import sensitive_post_parameters
 
-from apps.core.utils.informers.request_info import RequestInfo
-from apps.core.utils.smart_redis.smart_redis_storage import RedisStorageManager
-from apps.users.forms.auth.login_form import LoginForm
 from apps.auth_logs.models import UserAuthLog
+from apps.core.utils.informers.request_info import RequestInfo
+from apps.users.forms.auth.login_form import LoginForm
 from apps.users.models import User
-from apps.users.utils.auth.two_factor import send_2fa_code
 
 
+@sensitive_post_parameters('password')
+@csrf_protect
+@never_cache
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('users:current_user')
 
     if request.method == 'POST':
         form = LoginForm(request.POST)
-
         if form.is_valid():
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
-
             user = authenticate(request, email=email, password=password)
 
             if user is None:
                 messages.error(request, 'Invalid email or password!')
                 return render(request, 'users/auth/login_form.html', {'form': form})
 
-            try:
-                user = User.objects.get(id=user.id)
-            except User.DoesNotExist:
-                messages.error(request, 'User does not exist')
-                return render(request, 'users/auth/login_form.html', {'form': form})
-
             if not user.is_active:
-                messages.error(request, 'Account is not active! To activate, please contact your administrator.')
+                messages.error(request, 'Account is blocked. Contact the administrator.')
+                return redirect('users:login')
+
+            if not user.is_email_verified:
+                resend_url = reverse('users:resend_verification')
+                messages.error(request, mark_safe(
+                    'Confirm your email address first. '
+                    f'Check the inbox of {user.email} or '
+                    f'<a class="uk-link" href="{resend_url}?email={user.email}">request a new link</a>.'
+                ))
                 return redirect('users:login')
 
             if user.is_2fa_enabled:
-
-                if user.telegram_chat_id is None:
-                    messages.error(request, 'Incorrect telegram id or telegram api error.')
-                    return redirect('users:login')
-
-                code = SmartPasswordMaster.generate_base_password(6)
-                status = send_2fa_code(user, code)
-                if status:
-                    temp_data = UrandomGenerator.generate(30)
-                    token = HashGenerator.generate(str(temp_data))
-                    redis_storage = RedisStorageManager()
-
-                    request.session.update({
-                        "user_id": user.id,
-                        "user_email": email,
-                        "user_password": password
-                    })
-                    redis_storage.set_data(
-                        uniq_key=f"{user.id}_2fa_code",
-                        key="code",
-                        value=code,
-                        expiration=60
-                    )
-                    redis_storage.set_data(
-                        uniq_key=f"{user.id}_2fa_token",
-                        key="token",
-                        value=token,
-                        expiration=60
-                    )
-                    return redirect('users:auth_2fa', token=token)
-                else:
-                    messages.error(request, 'Incorrect telegram id or telegram api error.')
-                    return redirect('users:login')
+                request.session['2fa_user_id'] = user.id
+                request.session['2fa_next_url'] = request.POST.get('next') or request.GET.get('next') or ''
+                return redirect('users:two_factor_verify')
 
             login(request, user)
             activate(user.language)
             request.session['django_language'] = user.language
-
-            request_informer = RequestInfo(request)
+            informer = RequestInfo(request)
             UserAuthLog.objects.create(
                 user=user,
-                ip=request_informer.ip,
-                user_agent=request_informer.user_agent,
+                ip=informer.ip,
+                user_agent=informer.user_agent,
             )
-            messages.success(request, f'{user.full_name}, welcome!')
-            return redirect('users:current_user')
+            messages.success(request, f'{user.full_name}, welcome back!')
+            next_url = request.POST.get('next') or request.GET.get('next')
+            return redirect(next_url or 'users:current_user')
 
-        else:
-            messages.error(request, 'Please correct the errors below.')
+        messages.error(request, 'Please correct the errors below.')
     else:
         form = LoginForm()
 

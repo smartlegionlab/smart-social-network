@@ -1,158 +1,72 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+
 {% block title %}Two-factor authentication{% endblock %}
+
 {% block main %}
-    <div class="container">
-        <h1 class="text-center display-6">Two-factor authentication</h1>
-        <hr>
-        <div class="alert alert-warning" role="alert">
-            <p>Attention! To receive a temporary access code, you must have <a target="_blank" rel="noopener noreferrer"
-                                                                               href="https://t.me/my_id_bot">telegram
-                chat id</a> in your profile and you must be subscribed to <a target="_blank" rel="noopener noreferrer"
-                                                                             href="{{ site_config.telegram_bot_url }}">official
-                bot.</a></p>
-            <p>Now the bot will send you a temporary code to enter the application, enter it in the input field and
-                click Submit</p>
-        </div>
-        <hr>
+<section class="app-auth">
+    <div class="uk-container">
+        <div class="uk-card uk-card-default app-auth-card">
+            <div class="uk-card-body">
+                <div class="app-auth-logo">{% include "partials/logo_mark.html" %}</div>
+                <h1 class="uk-h3 app-auth-title">Two-factor authentication</h1>
+                <p class="uk-text-center uk-text-muted uk-margin-bottom">
+                    Enter the 6-digit code from the authenticator app or one of the backup codes.
+                </p>
 
-        <div id="alert-container" class="mb-3">
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <div class="uk-alert uk-alert-primary" uk-alert>
+                    <span class="uk-margin-small-right" uk-icon="icon: info"></span>
+                    Code refreshes every 30 seconds. Backup code is 8 characters long.
+                </div>
+
+                <div class="uk-alert uk-text-center {% if remaining_attempts <= 1 %}uk-alert-warning{% else %}uk-alert-primary{% endif %}" uk-alert>
+                    Attempts left: {{ remaining_attempts }} of {{ max_attempts }}
+                </div>
+
+                <form class="app-auth-form" method="post" id="twoFactorVerifyForm" novalidate>
+                    {% csrf_token %}
+                    <div class="uk-margin">
+                        <label class="uk-form-label" for="id_code">{{ form.code.label }}</label>
+                        <div class="uk-form-controls">
+                            <input class="uk-input app-token-input {% if form.code.errors %}uk-form-danger{% endif %}"
+                                   type="text"
+                                   id="id_code"
+                                   name="code"
+                                   placeholder="000000"
+                                   maxlength="8"
+                                   inputmode="numeric"
+                                   autocomplete="off"
+                                   autofocus
+                                   required>
+                            {% for error in form.code.errors %}
+                                <div class="uk-form-danger uk-text-center uk-margin-small-top">{{ error }}</div>
+                            {% endfor %}
+                        </div>
                     </div>
-                {% endfor %}
-            {% endif %}
-        </div>
+                    <button class="uk-button uk-button-primary uk-width-1-1" type="submit">
+                        <span class="uk-margin-small-right" uk-icon="icon: check"></span>Verify
+                    </button>
+                </form>
 
-        <div class="input-group mb-3">
-            <input type="text" id="code" class="form-control" placeholder="Enter the 6-character code" maxlength="6"
-                   required>
-            <button id="clear-code" class="btn btn-outline-secondary" type="button">
-                <i class="bi bi-x-circle"></i>
-            </button>
-            <button id="submit-code" class="btn btn-primary">Submit</button>
-        </div>
-
-        <div class="mb-3">
-            <span id="time-remaining" class="text-muted">Time remaining: 60 seconds</span>
-            <span id="time-elapsed" class="text-muted ms-3">Elapsed Time: 0 seconds</span>
-        </div>
-
-        <div class="progress mb-3" style="height: 20px;">
-            <div id="timer-progress" class="progress-bar bg-primary" role="progressbar" style="width: 100%;"
-                 aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-
-        <div class="mb-3">
-            <p class="text-muted">Attempts remaining:</p>
-            <div id="attempts-container" class="d-flex gap-2">
-                <i class="bi bi-circle-fill text-primary fs-5"></i>
-                <i class="bi bi-circle-fill text-primary fs-5"></i>
-                <i class="bi bi-circle-fill text-primary fs-5"></i>
+                <p class="uk-text-center uk-margin-top uk-margin-remove-bottom">
+                    <a class="uk-link-text" href="{% url 'users:login' %}">
+                        <span class="uk-margin-small-right" uk-icon="icon: arrow-left"></span>Back to sign in
+                    </a>
+                </p>
             </div>
         </div>
     </div>
+</section>
 {% endblock %}
+
 {% block js %}
-    <script>
-        let timeLeft = {{ ttl_left }};
-        let attemptsLeft = {{ initial_attempts }};
-        const maxTime = 60;
-        let timerInterval;
-
-        function updateUI() {
-            const progressWidth = (timeLeft / maxTime) * 100;
-            $('#timer-progress').css('width', `${progressWidth}%`);
-            $('#time-remaining').text(`Time remaining: ${timeLeft} seconds`);
-            $('#time-elapsed').text(`Elapsed Time: ${maxTime - timeLeft} seconds`);
-
-            $('#attempts-container .bi-circle-fill').each(function (index) {
-                $(this).toggleClass('text-primary', index < attemptsLeft);
-                $(this).toggleClass('text-secondary', index >= attemptsLeft);
-            });
-        }
-
-        function startTimer() {
-            clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                timeLeft--;
-                updateUI();
-
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    alert("Time's up! You will be redirected to login page.");
-                    window.location.href = "{% url 'users:login' %}";
-                }
-            }, 1000);
-        }
-
-        function handleErrorResponse(response) {
-            if (response.attempts_left !== undefined) {
-                attemptsLeft = response.attempts_left;
-                updateUI();
-            }
-
-            if (response.message) {
-                showAlert(response.message);
-            }
-
-            if (response.redirect) {
-                setTimeout(() => {
-                    window.location.href = response.redirect;
-                }, 1500);
-            }
-        }
-
-        function showAlert(message) {
-            $('#alert-container').html(`
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                ${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        `);
-        }
-
-        $(document).ready(function () {
-            startTimer();
-            updateUI();
-
-            $('#submit-code').on('click', function () {
-                const code = $('#code').val().trim();
-
-                if (code.length !== 6) {
-                    showAlert('Please enter a valid 6-digit code');
-                    return;
-                }
-
-                $.ajax({
-                    type: 'POST',
-                    url: "{% url 'users:auth_2fa_check_code' %}",
-                    headers: {
-                        "X-CSRFToken": "{{ csrf_token }}",
-                    },
-                    data: {code: code},
-                    success: function (response) {
-                        if (response.redirect) {
-                            window.location.href = response.redirect;
-                        } else if (response.status === 'error') {
-                            handleErrorResponse(response);
-                        }
-                    },
-                    error: function (xhr) {
-                        if (xhr.responseJSON && xhr.responseJSON.redirect) {
-                            window.location.href = xhr.responseJSON.redirect;
-                        } else {
-                            showAlert('Server error. Please try again.');
-                        }
-                    }
-                });
-            });
-
-            $('#clear-code').on('click', function () {
-                $('#code').val('');
-            });
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var form = document.getElementById('twoFactorVerifyForm');
+        var button = form.querySelector('button[type="submit"]');
+        form.addEventListener('submit', function () {
+            button.disabled = true;
+            button.innerHTML = '<span uk-spinner="ratio: 0.7"></span> Verifying...';
         });
-    </script>
+    });
+</script>
 {% endblock %}

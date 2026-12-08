@@ -3,33 +3,23 @@ import sys
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Load .env for all environments except production
 if os.getenv('DJANGO_ENV') != 'production':
     load_dotenv()
 
-# ========================
-# Basic settings
-# ========================
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(BASE_DIR / 'apps'))
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-development-key')
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
 DJANGO_ENV = os.getenv('DJANGO_ENV', 'development')
 
-# List of allowed hosts
 ALLOWED_HOSTS = ['*'] if DEBUG else [
     host.strip() for host in os.getenv('ALLOWED_HOSTS', '').split(',') if host.strip()
 ]
 
 
-# ========================
-# Application Definition
-# ========================
 INSTALLED_APPS = [
-    # Other
     'daphne',
 
-    # Django apps
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -37,7 +27,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # Local applications
     'apps.users.apps.UsersConfig',
     'apps.admin_panel.apps.AdminPanelConfig',
     'apps.core.apps.CoreConfig',
@@ -56,15 +45,11 @@ INSTALLED_APPS = [
     'apps.audio_files.apps.AudioFilesConfig',
     'apps.chats.apps.ChatsConfig',
 
-    # Third-party applications
     'rest_framework',
     'tinymce',
     'debug_toolbar',
 ]
 
-# ========================
-#  Middleware
-# ========================
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -77,17 +62,12 @@ MIDDLEWARE = [
 
     'debug_toolbar.middleware.DebugToolbarMiddleware',
 
-    # Custom middleware
     'apps.admin_panel.middleware.AdminAccessMiddleware',
     'apps.users.middleware.user_activity.UpdateLastActivityMiddleware',
-    # 'users.middleware.language.UserLanguageMiddleware',
 ]
 
 ROOT_URLCONF = 'smart_social_network.urls'
 
-# ========================
-# Templates
-# ========================
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -109,9 +89,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'smart_social_network.wsgi.application'
 
 
-# ========================
-# Database
-# ========================
 DB_ENGINE = 'django.db.backends.postgresql'
 DB_NAME = os.getenv('DB_NAME', 'smart_social_network_db')
 DB_USER = os.getenv('DB_USER', 'postgres')
@@ -140,16 +117,12 @@ DATABASES = {
     }
 }
 
-# Using SQLite for tests
 if 'test' in sys.argv:
     DATABASES['default'] = {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': ':memory:',
     }
 
-# ========================
-# Password validation
-# ========================
 AUTH_PASSWORD_VALIDATORS = [] if DEBUG else [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -166,16 +139,10 @@ AUTH_PASSWORD_VALIDATORS = [] if DEBUG else [
 ]
 
 
-# ========================
-# Authentication
-# ========================
 AUTH_USER_MODEL = 'users.User'
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = ''
 
-# ========================
-# Internationalization
-# ========================
 LANGUAGE_CODE = 'ru-ru' if DEBUG else 'en-us'
 TIME_ZONE = 'Europe/Moscow' if DEBUG else 'UTC'
 USE_I18N = True
@@ -186,9 +153,6 @@ LANGUAGES = [
     ('ru', 'Russian'),
 ]
 
-# ========================
-# Static files
-# ========================
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
@@ -196,14 +160,28 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
+SITE_NAME = os.getenv('SITE_NAME', 'Smart Social Network')
+EMAIL_ON = os.getenv('EMAIL_ON', 'False') == 'True'
+
+if EMAIL_ON:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.getenv('EMAIL_HOST', 'localhost')
+    EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+    EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
+    EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'False') == 'True'
+    EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+    DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'no-reply@localhost')
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'no-reply@localhost')
+
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+EMAIL_TIMEOUT = 10
+
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# ========================
-#  REST Framework
-# ========================
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework.authentication.TokenAuthentication',
@@ -220,9 +198,6 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 10
 }
 
-# ========================
-#  Celery
-# ========================
 CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
 CELERY_ACCEPT_CONTENT = ['json']
@@ -230,9 +205,6 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
 
-# ========================
-# Caching
-# ========================
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
@@ -269,9 +241,6 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     CSRF_COOKIE_HTTPONLY = True
 
-# ========================
-#  TinyMCE
-# ========================
 TINYMCE_DEFAULT_CONFIG = {
     'selector': 'textarea',
     'theme': 'silver',
@@ -292,9 +261,6 @@ TINYMCE_DEFAULT_CONFIG = {
     'quickbars_selection_toolbar': 'bold italic | quicklink h2 h3',
 }
 
-# ========================
-# Security (production only)
-# ========================
 if not DEBUG:
     SECURE_HSTS_SECONDS = 3600
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
@@ -304,7 +270,6 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-# =========================
 ASGI_APPLICATION = 'smart_social_network.asgi.application'
 CHANNEL_LAYERS = {
     'default': {

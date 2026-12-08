@@ -1,51 +1,62 @@
-{% extends "base.html" %}
-{% load static %}
+{% extends 'base.html' %}
+
 {% block title %}Registration{% endblock %}
 
 {% block main %}
-    <div style="width: 70%; margin: 0 auto">
-        <h1 class="text-center display-6">Registration:</h1>
-        <hr>
-        <form method="post" id="registerForm">
-            {% csrf_token %}
-            {{ form.as_p }}
+<section class="app-auth">
+    <div class="uk-container">
+        <div class="uk-card uk-card-default app-auth-card">
+            <div class="uk-card-body">
+                <div class="app-auth-logo">{% include "partials/logo_mark.html" %}</div>
+                <h1 class="uk-h3 app-auth-title">Create an account</h1>
 
-            {% if form.errors %}
-                <div class="alert alert-danger">
-                    <ul>
-                        {% for field, errors in form.errors.items %}
-                            {% for error in errors %}
-                                <li>{{ field|capfirst }}: {{ error }}</li>
-                            {% endfor %}
-                        {% endfor %}
-                    </ul>
+                <div class="uk-alert uk-alert-primary app-auth-alert" uk-alert>
+                    <span class="uk-margin-small-right" uk-icon="icon: mail"></span>
+                    A confirmation link is sent to the address you provide.
                 </div>
-            {% endif %}
 
-            <button type="submit" class="btn btn-primary">Sign Up</button>
-            <div id="message"></div>
-        </form>
-        <hr>
+                {% if form.non_field_errors %}
+                    <div class="uk-alert uk-alert-danger app-auth-alert" uk-alert>
+                        {% for error in form.non_field_errors %}
+                            <div><span class="uk-margin-small-right" uk-icon="icon: warning"></span>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
 
-        <div class="alert alert-warning" role="alert">
-            <p class="text-center lead">Already have an account? <a class="text-decoration-none text-success"
-                                                                    href="{% url 'users:login' %}">Sign in</a>.</p>
-        </div>
-        {% if site_config.email %}
-            <div class="alert alert-warning" role="alert">
-                <p class="text-center lead">If you have any difficulties with logging in or registering, please write <a
-                        class="text-decoration-none text-danger" href="mailto:{{ site_config.email }}">here</a>.</p>
+                <form class="app-auth-form" method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="uk-margin">
+                            <label class="uk-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            <div class="uk-form-controls">
+                                <input class="uk-input {% if field.errors %}uk-form-danger{% endif %}"
+                                       type="{{ field.field.widget.input_type }}"
+                                       id="{{ field.id_for_label }}"
+                                       name="{{ field.html_name }}"
+                                       value="{{ field.value|default_if_none:'' }}"
+                                       required>
+                                {% if field.help_text %}
+                                    <div class="uk-form-help">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <div class="uk-form-danger app-auth-errors">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                    <button class="uk-button uk-button-primary uk-width-1-1" type="submit">
+                        <span class="uk-margin-small-right" uk-icon="icon: user"></span>Sign up
+                    </button>
+                </form>
+
+                <hr class="uk-divider">
+                <div class="uk-alert uk-alert-primary" uk-alert>
+                    <p class="uk-text-center uk-text-muted uk-margin-remove">
+                        Already registered? <a href="{% url 'users:login' %}">Sign in</a>.
+                    </p>
+                </div>
             </div>
-        {% endif %}
-
+        </div>
     </div>
-{% endblock %}
-{% block js %}
-    <script>
-        $(document).ready(function () {
-
-            $('#id_email, #id_first_name, #id_last_name, #id_password, #id_password_confirm').addClass('form-control');
-
-        })
-    </script>
+</section>
 {% endblock %}

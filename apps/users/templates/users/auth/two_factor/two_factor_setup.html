@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Setup 2FA{% endblock %}
+
+{% block main %}
+<section class="app-auth">
+    <div class="uk-container">
+        <div class="uk-card uk-card-default app-auth-card">
+            <div class="uk-card-body">
+                <div class="app-auth-logo">{% include "partials/logo_mark.html" %}</div>
+                <h1 class="uk-h3 app-auth-title">Enable two-factor authentication</h1>
+
+                <div class="uk-alert uk-alert-primary" uk-alert>
+                    <strong>1.</strong> Install any TOTP authenticator: Aegis, FreeOTP, Google Authenticator, Microsoft Authenticator or 1Password.
+                </div>
+
+                <div class="uk-text-center uk-margin">
+                    <div class="uk-h5 uk-margin-small-bottom">2. Scan the QR code</div>
+                    <div class="app-qr-box">
+                        <img src="data:image/png;base64,{{ qr_code }}" alt="QR code">
+                    </div>
+                    <p class="uk-text-muted uk-margin-small-top uk-margin-remove-bottom">
+                        Or enter the secret manually: <code class="app-code">{{ secret }}</code>
+                    </p>
+                </div>
+
+                <form class="app-auth-form" method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="uk-margin">
+                        <label class="uk-form-label" for="id_verification_code">3. Enter the 6-digit code</label>
+                        <div class="uk-form-controls">
+                            <input class="uk-input app-token-input {% if form.verification_code.errors %}uk-form-danger{% endif %}"
+                                   type="text"
+                                   id="id_verification_code"
+                                   name="verification_code"
+                                   placeholder="000000"
+                                   maxlength="6"
+                                   inputmode="numeric"
+                                   autocomplete="off"
+                                   required>
+                            {% for error in form.verification_code.errors %}
+                                <div class="uk-form-danger uk-margin-small-top">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="uk-flex uk-flex-center uk-grid-small" uk-grid>
+                        <div><a class="uk-button uk-button-default" href="{% url 'users:user_update' %}">Cancel</a></div>
+                        <div>
+                            <button class="uk-button uk-button-primary" type="submit">
+                                <span class="uk-margin-small-right" uk-icon="icon: check"></span>Verify and enable
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
