@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 
 from apps.core.utils.checkers.checkers import check_phone_number
+from apps.core.utils.forms import apply_uikit_classes
 from apps.references.models.city import City
 from apps.users.models import User
 
@@ -47,12 +48,10 @@ class BaseAdminUserForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        apply_uikit_classes(self)
         for field_name, field in self.fields.items():
-            field.widget.attrs['class'] = 'form-control'
-
             if field_name in ('is_active', 'is_staff', 'is_superuser', 'is_test'):
-                field.widget.attrs['class'] = 'form-check-input'
-
+                field.widget.attrs['class'] = 'uk-checkbox'
             if field.required:
                 field.label += ' *'
 

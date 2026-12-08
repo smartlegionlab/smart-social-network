@@ -1,121 +1,161 @@
 {% load chat_tags %}
 {% load notices_tags %}
-
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark btn-secondary fixed-top"
-     style="box-shadow: 0 0 5px cornflowerblue;">
-    <div class="container">
-        <div class="d-flex align-items-center">
-            <a class="navbar-brand" href="{% url "users:current_user" %}">
-                <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="
-                        {% if site_config.description %}{{ site_config.description }}{% else %}Social Network{% endif %}">
-                    {% if site_config.name %}{{ site_config.name }}{% else %}Social Network{% endif %}
-                </span>
-            </a>
-
-            {% if request.user.is_authenticated %}
-                <ul class="navbar-icons navbar-nav ms-1 d-flex flex-row">
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url "users:current_user" %}" data-bs-toggle="tooltip"
-                           data-bs-placement="bottom" title="Profile">
-                            <i class="bi bi-house-door text-primary my_bi" id="new_post_icon">
-                                <sup class="text-primary" id="new_post_count" style="position: relative; top: -10px;">
-                                </sup>
-                            </i>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url "chats:active_chat_list" %}" data-bs-toggle="tooltip"
-                           data-bs-placement="bottom" title="Messages">
-                            <i class="bi bi-envelope text-warning" id="new_msg_icon">
-                                <sup id="message_count" class="text-warning" style="position: relative; top: -10px;">
-                                </sup>
-                            </i>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url "friends:incoming_request_list" %}" data-bs-toggle="tooltip"
-                           data-bs-placement="bottom" title="Friends">
-                            <i class="bi bi-people text-success" id="new_friend_icon">
-                                <sup id="new_friend_count" class="text-success" style="position: relative; top: -10px;">
-                                </sup>
-                            </i>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link text-danger" href="{% url "visits:guest_visits" %}"
-                           data-bs-toggle="tooltip" data-bs-placement="bottom" title="Who Viewed My Profile?">
-                            <i id="view_icon" class="bi bi-eye"></i>
-                            <sup id="profile_view_count" style="position: relative; top: -10px;">
-                            </sup>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link text-primary" href="{% url "notices:notice_list" %}"
-                           data-bs-toggle="tooltip" data-bs-placement="bottom" title="Notifications">
-                            <i id="notification_icon"
-                               class="bi bi-bell">
-                                <sup id="profile_notification_count" style="position: relative; top: -10px;">
-                                </sup>
-                            </i>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url "users:users_search" %}" data-bs-toggle="tooltip"
-                           data-bs-placement="bottom" title="Search for users">
-                            <i class="bi bi-search text-secondary"></i>
-                        </a>
-                    </li>
-
-                </ul>
-            {% endif %}
-        </div>
-
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-                aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav ms-auto">
+<header class="app-header">
+    <div class="uk-container uk-container-xlarge">
+        <nav class="uk-navbar" uk-navbar>
+            <div class="uk-navbar-left">
+                <a class="uk-navbar-toggle uk-hidden@l app-burger" href="#app-menu" uk-toggle aria-label="Menu">
+                    <span uk-navbar-toggle-icon></span>
+                </a>
+                <a class="uk-logo app-logo" href="{% if request.user.is_authenticated %}{% url 'users:current_user' %}{% else %}{% url 'users:login' %}{% endif %}">
+                    <svg class="app-logo-mark" viewBox="0 0 16 16" width="26" height="26" fill="currentColor" aria-hidden="true">
+                        <path d="M8 1.2a3.4 3.4 0 0 1 3.4 3.4v1.6h.5A1.9 1.9 0 0 1 13.8 8v5.1a1.9 1.9 0 0 1-1.9 1.9H4.1a1.9 1.9 0 0 1-1.9-1.9V8a1.9 1.9 0 0 1 1.9-1.8h.5V4.6A3.4 3.4 0 0 1 8 1.2m0 1.4a2 2 0 0 0-2 2v1.6h4V4.6a2 2 0 0 0-2-2"/>
+                        <circle cx="8" cy="9.9" r="1.05"/>
+                        <path d="M7.4 10.5h1.2l.35 3.1H7.05z"/>
+                    </svg>
+                    <span class="app-logo-text">{% if site_config.name %}{{ site_config.name }}{% else %}Smart <span class="app-logo-accent">Social</span>{% endif %}</span>
+                </a>
+            </div>
+            <div class="uk-navbar-right">
                 {% if request.user.is_authenticated %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button"
-                           data-bs-toggle="dropdown" aria-expanded="true">
-                            {% if request.user.full_name %}
-                                {{ request.user.full_name }}
-                            {% else %}
-                                {{ request.user.email }}
-                            {% endif %}
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownMenuLink">
-                            <li><a class="dropdown-item" href="{% url "users:current_user" %}"><i
-                                    class="bi bi-house-door-fill"></i> Profile</a></li>
-                            {% if request.user.is_superuser %}
-                                <li><a class="dropdown-item text-primary" href="{% url "admin_panel:admin_panel" %}">
-                                    {% include "svg/incognito.html" %}
-                                    Admin Panel</a></li>
-                                <li><a target="_blank" rel="noopener noreferrer" class="dropdown-item text-danger" href="{% url "admin:index" %}"><i
-                                        class="bi bi-cpu"></i> Admin (Django)</a></li>
-                            {% endif %}
-                            <li><a class="dropdown-item" href="{% url "users:logout" %}">
-                                {% include "svg/person_walking.html" %}
-                                Exit</a></li>
-                        </ul>
-                    </li>
+                    <ul class="uk-navbar-nav uk-visible@l">
+                        <li>
+                            <a class="app-icon-link" href="{% url 'users:current_user' %}" uk-tooltip="Profile">
+                                <span id="new_post_icon" uk-icon="icon: home"></span>
+                                <span class="app-icon-badge" id="new_post_count"></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-icon-link" href="{% url 'chats:active_chat_list' %}" uk-tooltip="Messages">
+                                <span id="new_msg_icon" uk-icon="icon: mail"></span>
+                                <span class="app-icon-badge" id="message_count"></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-icon-link" href="{% url 'friends:incoming_request_list' %}" uk-tooltip="Friends">
+                                <span id="new_friend_icon" uk-icon="icon: users"></span>
+                                <span class="app-icon-badge" id="new_friend_count"></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-icon-link" href="{% url 'visits:guest_visits' %}" uk-tooltip="Profile visits">
+                                <span id="view_icon" uk-icon="icon: eye"></span>
+                                <span class="app-icon-badge" id="profile_view_count"></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-icon-link" href="{% url 'notices:notice_list' %}" uk-tooltip="Notifications">
+                                <span id="notification_icon" uk-icon="icon: bell"></span>
+                                <span class="app-icon-badge" id="profile_notification_count"></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-icon-link" href="{% url 'users:users_search' %}" uk-tooltip="Search users">
+                                <span uk-icon="icon: search"></span>
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="uk-navbar-item uk-visible@l">
+                        <button class="uk-button uk-button-default app-user-btn" type="button">
+                            <span class="app-avatar">
+                                {% if request.user.avatar %}
+                                    <img src="{{ request.user.get_avatar_url }}" alt="{{ request.user.full_name }}">
+                                {% elif request.user.full_name %}
+                                    {{ request.user.full_name|first|upper }}
+                                {% else %}
+                                    {{ request.user.email|first|upper }}
+                                {% endif %}
+                            </span>
+                            <span>{{ request.user.full_name|default:request.user.email }}</span>
+                            <span uk-icon="icon: triangle-down"></span>
+                        </button>
+                        <div uk-dropdown="mode: click; pos: bottom-right">
+                            <ul class="uk-nav uk-dropdown-nav">
+                                <li><a href="{% url 'users:current_user' %}"><span uk-icon="icon: user"></span> Profile</a></li>
+                                <li><a href="{% url 'users:user_update' %}"><span uk-icon="icon: settings"></span> Settings</a></li>
+                                <li><a href="{% url 'app_hub:app_list' %}"><span uk-icon="icon: grid"></span> Apps</a></li>
+                                {% if request.user.is_superuser %}
+                                    <li class="uk-nav-divider"></li>
+                                    <li><a href="{% url 'admin_panel:admin_panel' %}"><span uk-icon="icon: lock"></span> Admin Panel</a></li>
+                                    <li><a target="_blank" rel="noopener noreferrer" href="{% url 'admin:index' %}"><span uk-icon="icon: desktop"></span> Admin (Django)</a></li>
+                                {% endif %}
+                                <li class="uk-nav-divider"></li>
+                                <li><a href="{% url 'users:logout' %}"><span uk-icon="icon: sign-out"></span> Exit</a></li>
+                            </ul>
+                        </div>
+                    </div>
                 {% else %}
                     {% if request.path != '/login/' %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url "users:login" %}">Sign in/Sign up</a>
-                        </li>
+                        <div class="uk-navbar-item uk-visible@l">
+                            <a class="uk-button uk-button-primary" href="{% url 'users:login' %}">
+                                <span class="uk-margin-small-right" uk-icon="icon: sign-in"></span>Sign in / Sign up
+                            </a>
+                        </div>
                     {% endif %}
                 {% endif %}
-            </ul>
-        </div>
+            </div>
+        </nav>
     </div>
-</nav>
+</header>
+
+<div id="app-menu" uk-offcanvas="overlay: true">
+    <div class="uk-offcanvas-bar">
+        <div class="app-menu-head">
+            <a class="uk-logo app-logo" href="{% if request.user.is_authenticated %}{% url 'users:current_user' %}{% else %}{% url 'users:login' %}{% endif %}">
+                <svg class="app-logo-mark" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true">
+                    <path d="M8 1.2a3.4 3.4 0 0 1 3.4 3.4v1.6h.5A1.9 1.9 0 0 1 13.8 8v5.1a1.9 1.9 0 0 1-1.9 1.9H4.1a1.9 1.9 0 0 1-1.9-1.9V8a1.9 1.9 0 0 1 1.9-1.8h.5V4.6A3.4 3.4 0 0 1 8 1.2m0 1.4a2 2 0 0 0-2 2v1.6h4V4.6a2 2 0 0 0-2-2"/>
+                    <circle cx="8" cy="9.9" r="1.05"/>
+                    <path d="M7.4 10.5h1.2l.35 3.1H7.05z"/>
+                </svg>
+                <span class="app-logo-text">{% if site_config.name %}{{ site_config.name }}{% else %}Smart <span class="app-logo-accent">Social</span>{% endif %}</span>
+            </a>
+            <a class="uk-offcanvas-close" href="#" uk-close aria-label="Close"></a>
+        </div>
+        {% if request.user.is_authenticated %}
+            <div class="app-menu-user">
+                <span class="app-avatar app-avatar-lg">
+                    {% if request.user.avatar %}
+                        <img src="{{ request.user.get_avatar_url }}" alt="{{ request.user.full_name }}">
+                    {% elif request.user.full_name %}
+                        {{ request.user.full_name|first|upper }}
+                    {% else %}
+                        {{ request.user.email|first|upper }}
+                    {% endif %}
+                </span>
+                <div class="app-menu-user-meta">
+                    <div class="app-menu-user-name">{{ request.user.full_name|default:request.user.email }}</div>
+                    <div class="app-menu-user-role">{% if request.user.is_superuser %}Administrator{% else %}Member{% endif %}</div>
+                </div>
+            </div>
+            <ul class="uk-nav uk-nav-default app-side-nav">
+                <li class="uk-nav-header app-nav-header">Main</li>
+                <li><a href="{% url 'users:current_user' %}"><span uk-icon="icon: home"></span><span>Profile</span></a></li>
+                <li><a href="{% url 'chats:active_chat_list' %}"><span uk-icon="icon: mail"></span><span>Chats</span></a></li>
+                <li><a href="{% url 'friends:friend_list' %}"><span uk-icon="icon: users"></span><span>Friends</span></a></li>
+                <li><a href="{% url 'visits:guest_visits' %}"><span uk-icon="icon: eye"></span><span>Visits</span></a></li>
+                <li><a href="{% url 'notices:notice_list' %}"><span uk-icon="icon: bell"></span><span>Notifications</span></a></li>
+                <li><a href="{% url 'users:users_search' %}"><span uk-icon="icon: search"></span><span>Search users</span></a></li>
+                <li><a href="{% url 'articles:article_list' %}"><span uk-icon="icon: file-text"></span><span>News</span></a></li>
+                <li class="uk-nav-header app-nav-header">Media</li>
+                <li><a href="{% url 'audio_files:audio_file_list' %}"><span uk-icon="icon: music"></span><span>Music</span></a></li>
+                <li><a href="{% url 'user_images:user_image_list' %}"><span uk-icon="icon: image"></span><span>Images</span></a></li>
+                <li><a href="{% url 'files:doc_list' %}"><span uk-icon="icon: folder"></span><span>Docs</span></a></li>
+                <li><a href="{% url 'app_hub:app_list' %}"><span uk-icon="icon: grid"></span><span>Apps</span></a></li>
+                <li class="uk-nav-header app-nav-header">Account</li>
+                <li><a href="{% url 'users:user_update' %}"><span uk-icon="icon: settings"></span><span>Settings</span></a></li>
+                <li><a href="{% url 'users:password_change' %}"><span uk-icon="icon: key"></span><span>Change password</span></a></li>
+                {% if request.user.is_superuser %}
+                    <li class="uk-nav-header app-nav-header">Admin</li>
+                    <li><a href="{% url 'admin_panel:admin_panel' %}"><span uk-icon="icon: lock"></span><span>Admin Panel</span></a></li>
+                    <li><a target="_blank" rel="noopener noreferrer" href="{% url 'admin:index' %}"><span uk-icon="icon: desktop"></span><span>Admin (Django)</span></a></li>
+                {% endif %}
+                <li class="uk-nav-divider"></li>
+                <li><a href="{% url 'users:logout' %}"><span uk-icon="icon: sign-out"></span><span>Exit</span></a></li>
+            </ul>
+        {% else %}
+            <ul class="uk-nav uk-nav-default app-side-nav">
+                <li><a href="{% url 'users:login' %}"><span uk-icon="icon: sign-in"></span><span>Sign in / Sign up</span></a></li>
+            </ul>
+        {% endif %}
+    </div>
+</div>

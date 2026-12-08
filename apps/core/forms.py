@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 
 from apps.core.models.site_config import SiteConfig
 from apps.core.utils.checkers.checkers import check_phone_number
+from apps.core.utils.forms import apply_uikit_classes
 
 
 class SiteConfigForm(forms.ModelForm):
@@ -11,7 +12,7 @@ class SiteConfigForm(forms.ModelForm):
         fields = ['name', 'description', 'email', 'phone', 'telegram_bot_token', 'telegram_bot_url']
         widgets = {
             'name': forms.TextInput(
-                attrs={'class': 'form-control', 'placeholder': 'Enter the name of the application'}),
+                attrs={'placeholder': 'Enter the name of the application'}),
             'description': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Enter a description'}),
         }
         labels = {
@@ -25,10 +26,10 @@ class SiteConfigForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super(SiteConfigForm, self).__init__(*args, **kwargs)
+        apply_uikit_classes(self)
         for field_name, field in self.fields.items():
-            field.widget.attrs['class'] = 'form-control'
-            if self.fields[field_name].required:
-                self.fields[field_name].label += ' *'
+            if field.required:
+                field.label += ' *'
 
     def clean_phone(self):
         phone = self.cleaned_data.get('phone')

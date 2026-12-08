@@ -1,9 +1,24 @@
 {% if messages %}
-    {% for message in messages %}
-        <div class="alert alert-{% if message.tags == "error" %}danger{% elif message.tags == 'success' %}primary{% elif message.tags == 'warning' %}warning{% else %}success{% endif %} alert-dismissible fade show"
-             role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    {% endfor %}
+    <div id="django-messages" hidden>
+        {% for message in messages %}
+            <div data-status="{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% elif message.tags == 'info' %}primary{% else %}success{% endif %}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var container = document.getElementById('django-messages');
+            if (!container) {
+                return;
+            }
+            container.querySelectorAll('[data-status]').forEach(function (el) {
+                UIkit.notification({
+                    message: el.innerHTML,
+                    status: el.getAttribute('data-status'),
+                    pos: 'bottom-right',
+                    timeout: 6000
+                });
+            });
+            container.remove();
+        });
+    </script>
 {% endif %}

@@ -1,71 +1,131 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Profile Settings{% endblock %}
+{% block title %}Profile settings{% endblock %}
 
-{% block css %}
+{% block head %}
     <link href="{% static 'vendors/selectize/selectize.css' %}" rel="stylesheet">
 {% endblock %}
 
 {% block content %}
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">
-            <i class="bi bi-gear me-2"></i> Profile Settings:
-        </h1>
-
-        <div class="btn-group btn-group-sm">
-            <a href="{% url 'users:user_detail' profile.username %}" class="btn btn-outline-secondary d-lg-none">
-                <i class="bi bi-arrow-left"></i> {{ profile.full_name }}
-            </a>
+<div class="app-list-head">
+    <div class="app-list-head-left">
+        <span class="app-stat-icon" uk-icon="icon: settings"></span>
+        <div>
+            <h1 class="app-list-title">Profile settings</h1>
+            <div class="app-list-sub">Public information and account security</div>
         </div>
     </div>
-    <hr>
+</div>
 
-    <div class="alert alert-warning" role="alert">
-        <p>Attention! Activate two-factor authentication only if you have the correct <a target="_blank" rel="noopener noreferrer"
-                                                                                         href="https://t.me/my_id_bot">telegram
-            chat id</a> and are subscribed to the <a target="_blank" rel="noopener noreferrer" href="{% if site_config.telegram_bot_url %}{{ site_config.telegram_bot_url }}{% else %}#{% endif %}">official
-            bot.</a></p>
-        <p class="text-danger">Otherwise, you will not receive a temporary code to enter the application!</p>
-    </div>
-    <hr>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        {% if form.errors %}
-            <div class="alert alert-danger">
-                <ul>
-                    {% for field, errors in form.errors.items %}
-                        {% for error in errors %}
-                            <li>{{ field|capfirst }}: {{ error }}</li>
-                        {% endfor %}
-                    {% endfor %}
-                </ul>
+<div class="uk-grid-medium uk-child-width-1-1" uk-grid>
+    <div>
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-header">
+                <h2 class="uk-card-title uk-margin-remove-bottom">Security</h2>
             </div>
-        {% endif %}
-        <button type="submit" class="btn btn-success">Save</button>
-    </form>
-    <hr>
-    <p class="text-center lead">You can also <a href="{% url "users:user_delete" %}"
-                                                onclick="return confirm('Do you really want to delete your profile? Think carefully before deleting, as it will be impossible to restore the profile')"
-                                                class="text-danger">delete</a> your profile.</p>
+            <div class="uk-card-body uk-padding-remove-top">
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: mail"></span> Email</span>
+                    <span class="app-info-value">
+                        {{ request.user.email }}
+                        {% if request.user.is_email_verified %}
+                            <span class="uk-label uk-label-success">Confirmed</span>
+                        {% else %}
+                            <span class="uk-label uk-label-warning">Not confirmed</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: lock"></span> Two-factor authentication</span>
+                    <span class="app-info-value">
+                        {% if request.user.is_2fa_enabled %}
+                            <span class="uk-label uk-label-success">Enabled</span>
+                            <a class="uk-link uk-margin-small-left" href="{% url 'users:two_factor_manage' %}">Manage</a>
+                        {% else %}
+                            <span class="uk-label uk-label-warning">Disabled</span>
+                            <a class="uk-link uk-margin-small-left" href="{% url 'users:two_factor_setup' %}">Enable</a>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="app-info-row">
+                    <span class="app-info-label"><span uk-icon="icon: key"></span> Password</span>
+                    <span class="app-info-value">
+                        <a class="uk-link" href="{% url 'users:password_change' %}">Change password</a>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <div>
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-header">
+                <h2 class="uk-card-title uk-margin-remove-bottom">Profile</h2>
+            </div>
+            <div class="uk-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="uk-alert uk-alert-danger" uk-alert>
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="uk-grid-small uk-child-width-1-2@s" uk-grid>
+                        {% for field in form %}
+                            <div class="{% if field.name == 'about_me' %}uk-width-1-1{% endif %}">
+                                <div class="uk-margin">
+                                    <label class="uk-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}
+                                        <div class="uk-form-help">{{ field.help_text }}</div>
+                                    {% endif %}
+                                    {% for error in field.errors %}
+                                        <div class="uk-form-danger uk-margin-small-top">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="app-form-actions">
+                        <button type="submit" class="uk-button uk-button-primary">
+                            <span class="uk-margin-small-right" uk-icon="icon: check"></span>Save changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="uk-card uk-card-default">
+            <div class="uk-card-body uk-flex uk-flex-between uk-flex-middle uk-flex-wrap" uk-grid>
+                <div>
+                    <div class="uk-text-bold">Delete account</div>
+                    <div class="uk-text-muted">All data is removed permanently. This action cannot be undone.</div>
+                </div>
+                <div>
+                    <a href="{% url 'users:user_delete' %}"
+                       onclick="return confirm('Delete your profile permanently?')"
+                       class="uk-button uk-button-danger">
+                        <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Delete profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block js %}
-
 <script src="{% static 'vendors/selectize/selectize.min.js' %}"></script>
-
-
-    <script>
-        $(document).ready(function () {
-
-            $('#id_email, #id_first_name, #id_last_name, #id_phone, #id_about_me, #id_telegram_chat_id, #id_date_of_birth, #id_username').addClass('form-control');
-            $('#id_gender').addClass('form-select');
-            $('#id_city').removeClass('form-control').selectize({
-                respect_word_boundaries: false,
-            });
-        });
-    </script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.jQuery && jQuery.fn.selectize) {
+            jQuery('#id_city').selectize({respect_word_boundaries: false});
+        }
+    });
+</script>
 {% endblock %}

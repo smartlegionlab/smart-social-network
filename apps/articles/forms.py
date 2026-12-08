@@ -10,7 +10,7 @@ class ArticleForm(forms.ModelForm):
         required=False,
         widget=forms.DateTimeInput(attrs={
             'type': 'datetime-local',
-            'class': 'form-control'
+            'class': 'uk-input'
         }),
         input_formats=['%Y-%m-%dT%H:%M']
     )
@@ -27,16 +27,16 @@ class ArticleForm(forms.ModelForm):
         ]
         widgets = {
             'content': TinyMCE(attrs={'cols': 80, 'rows': 30}),
-            'style_class': forms.Select(attrs={'class': 'form-select'}),
-            'status': forms.Select(attrs={'class': 'form-select'}),
+            'style_class': forms.Select(attrs={'class': 'uk-select'}),
+            'status': forms.Select(attrs={'class': 'uk-select'}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         for field in self.fields:
-            if not isinstance(self.fields[field].widget, (forms.CheckboxInput, forms.Select)):
-                self.fields[field].widget.attrs.update({'class': 'form-control'})
+            if not isinstance(self.fields[field].widget, (forms.CheckboxInput, forms.Select, TinyMCE)):
+                self.fields[field].widget.attrs.update({'class': 'uk-input'})
             if self.fields[field].required:
                 self.fields[field].label += ' *'
 
@@ -57,7 +57,7 @@ class ArticleCommentForm(forms.ModelForm):
         fields = ['content']
         widgets = {
             'content': forms.Textarea(attrs={
-                'class': 'form-control',
+                'class': 'uk-input',
                 'rows': 3,
                 'placeholder': 'Write a comment...',
                 'maxlength': '255',

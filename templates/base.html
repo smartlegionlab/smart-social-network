@@ -1,107 +1,106 @@
-<!DOCTYPE html>
+{% load static %}
 {% load core_filters %}
 {% load user_filters %}
-{% load static %}
-<html lang="en" data-bs-theme="dark">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
-    <title>
-        {% block title %}
-            {% if site_config.name %}
-                {{ site_config.name }}
-            {% else %}
-                Smart Social Network
-            {% endif %}
-        {% endblock %}
-    </title>
-
-    <link href="{% static 'vendors/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
-    <link href="{% static 'vendors/bootstrap_icons/bootstrap-icons.css' %}" rel="stylesheet">
-    <link href="{% static "css/base.css" %}" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% if site_config.name %}{{ site_config.name }}{% else %}Smart Social Network{% endif %}{% endblock %}</title>
+    <link href="{% static 'vendors/uikit/css/uikit.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
     <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
-
-    {% block head %}
-    {% endblock %}
-
-    {% block css %}
-    {% endblock %}
-
+    {% block head %}{% endblock %}
+    {% block css %}{% endblock %}
 </head>
-
-<body>
-
+<body class="app-body">
 {% include "nav.html" %}
+{% include "messages.html" %}
 
-
-<div class="container wrapper" style="margin: 70px auto 0;">
-
-    {% include "messages.html" %}
-
-    <div class="row">
-
-        {% block main %}
+{% block main %}
+    <div class="uk-container uk-container-xlarge">
+        <div class="app-shell">
             {% if request.user.is_authenticated %}
-                <div id="blockLeft" class="col-lg-3 {% if not request|should_always_show_sidebar %}d-none d-lg-block{% endif %}">
-                <div class="sticky-top sticky-top-my">
+                <aside class="app-sidebar">
                     {% block sidebar %}
                         {% include "users/user/user_sidebar.html" %}
                     {% endblock %}
-                </div>
-            </div>
-
-                <div id="blockRight" class="col-lg-9">
-                    {% block content %}
-                    {% endblock %}
-                </div>
+                </aside>
             {% endif %}
-        {% endblock %}
-
+            <main class="app-main">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
     </div>
-
-</div>
-
+{% endblock %}
 
 {% include "footer.html" %}
 
+<div id="loadingModal" uk-modal="bg-close: false; esc-close: false">
+    <div class="uk-modal-dialog uk-modal-body app-loading-panel">
+        <div class="uk-text-center">
+            <div uk-spinner="ratio: 1.6"></div>
+            <h5 class="uk-margin-top uk-margin-remove-bottom" id="loadingMessage">Processing...</h5>
+            <p class="uk-text-muted uk-margin-small-top uk-margin-remove-bottom" id="loadingSubMessage">Please wait</p>
+            <progress class="uk-progress uk-margin-top" id="loadingProgress" value="0" max="100"></progress>
+        </div>
+    </div>
+</div>
+
 <script src="{% static 'vendors/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'vendors/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendors/uikit/js/uikit.min.js' %}"></script>
+<script src="{% static 'vendors/uikit/js/uikit-icons.min.js' %}"></script>
 
 <script>
     window.isAuthenticated = {% if request.user.is_authenticated %}true{% else %}false{% endif %};
+
+    function appNotify(message, status, timeout) {
+        UIkit.notification({
+            message: message,
+            status: status || 'success',
+            pos: 'bottom-right',
+            timeout: timeout || 5000
+        });
+    }
+
+    function showLoadingModal(message, subMessage) {
+        if (message) {
+            document.getElementById('loadingMessage').textContent = message;
+        }
+        if (subMessage) {
+            document.getElementById('loadingSubMessage').textContent = subMessage;
+        }
+        var progress = document.getElementById('loadingProgress');
+        if (progress) {
+            progress.value = 0;
+        }
+        var modal = UIkit.modal('#loadingModal');
+        modal.show();
+        var value = 0;
+        var timer = setInterval(function () {
+            value += 2;
+            if (value > 90) {
+                clearInterval(timer);
+                return;
+            }
+            if (progress) {
+                progress.value = value;
+            }
+        }, 50);
+        return modal;
+    }
+
+    function hideLoadingModal() {
+        var modal = UIkit.modal('#loadingModal');
+        if (modal) {
+            modal.hide();
+        }
+    }
 </script>
 
 <script type="module" src="{% static 'core/indicator_websocket.js' %}"></script>
 <script type="module" src="{% static 'core/notifications_websocket.js' %}"></script>
 
-<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100"></div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    function updateMargin() {
-        const navbar = document.querySelector('.navbar');
-        const wrapper = document.querySelector('.wrapper');
-
-        if (navbar && wrapper) {
-            const navbarHeight = navbar.offsetHeight + 15;
-
-            wrapper.style.marginTop = navbarHeight + 'px';
-        }
-    }
-
-    updateMargin();
-
-    window.addEventListener('resize', updateMargin);
-
-    document.querySelector('.navbar-toggler').addEventListener('click', function() {
-        setTimeout(updateMargin, 350);
-    });
-});
-</script>
-{% block js %}
-{% endblock %}
-
+{% block js %}{% endblock %}
 </body>
-
 </html>

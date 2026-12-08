@@ -9,7 +9,7 @@ class ImageCommentForm(forms.ModelForm):
         fields = ['content']
         widgets = {
             'content': forms.Textarea(attrs={
-                'class': 'form-control',
+                'class': 'uk-textarea',
                 'rows': 3,
                 'placeholder': 'Your comment...'
             }),

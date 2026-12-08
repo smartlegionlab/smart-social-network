@@ -9,7 +9,7 @@ class PostForm(forms.ModelForm):
         fields = ['content']
         widgets = {
             'content': forms.Textarea(attrs={
-                'class': 'form-control post-content',
+                'class': 'uk-textarea post-content',
                 'rows': 3,
                 'placeholder': "What's new with you?"
             }),

@@ -9,7 +9,7 @@ class PostCommentForm(forms.ModelForm):
         fields = ['content']
         widgets = {
             'content': forms.Textarea(attrs={
-                'class': 'form-control',
+                'class': 'uk-textarea',
                 'rows': 3,
                 'placeholder': 'Write a comment...',
                 'maxlength': '255',

@@ -22,13 +22,13 @@ class UserReportForm(forms.ModelForm):
         self.fields['description'].required = True
 
         for field in self.fields:
-            self.fields[field].widget.attrs.update({'class': 'form-control'})
+            self.fields[field].widget.attrs.update({'class': 'uk-input'})
             if self.fields[field].required:
                 self.fields[field].label_suffix = ''
 
         self.fields['image'].widget.attrs.update({
             'accept': 'image/*',
-            'class': 'form-control form-control-lg'
+            'class': 'uk-input'
         })
 
     def clean(self):

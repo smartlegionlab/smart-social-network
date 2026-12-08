@@ -1,29 +1,21 @@
-<hr>
-
-<div class="btn-group btn-group-sm">
-    <button data-bs-toggle="tooltip" data-bs-placement="top"
-            title="{% if profile.avatar %}Change photo{% else %}Set photo{% endif %}" id="changePhotoBtn"
-            class="btn btn-primary mt-3">
-        {% if profile.avatar %}
-            Change photo
-        {% else %}
-            Set photo
-        {% endif %}
+<div class="uk-margin-small-top">
+    <button type="button" class="uk-button uk-button-default uk-button-small" id="changePhotoBtn">
+        {% if profile.avatar %}Change photo{% else %}Set photo{% endif %}
     </button>
     {% if profile.avatar %}
-        <button data-bs-toggle="tooltip" data-bs-placement="top" title="Reset photo" id="resetPhoto"
-                class="btn btn-danger mt-3">Reset
-        </button>
+        <button type="button" class="uk-button uk-button-danger uk-button-small" id="resetPhoto">Reset</button>
     {% endif %}
 </div>
 
-<form action="{% url "users:avatar_upload" %}" id="uploadForm" method="post" enctype="multipart/form-data"
-      class="mt-3" style="display: none;">
+<form action="{% url 'users:avatar_upload' %}" id="uploadForm" method="post" enctype="multipart/form-data"
+      class="uk-margin-small-top" style="display: none;">
     {% csrf_token %}
-    <div class="input-group">
-        <input type="file" name="avatar" accept="image/*" class="form-control" required>
-        <button data-bs-toggle="tooltip" data-bs-placement="top" title="Upload" type="submit"
-                class="btn btn-success">Upload
-        </button>
+    <div class="uk-flex uk-grid-small" uk-grid>
+        <div class="uk-width-expand">
+            <input type="file" name="avatar" accept="image/*" class="uk-input" required>
+        </div>
+        <div class="uk-width-auto">
+            <button type="submit" class="uk-button uk-button-primary uk-button-small">Upload</button>
+        </div>
     </div>
 </form>
