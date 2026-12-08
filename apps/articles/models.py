@@ -175,7 +175,7 @@ class ArticleComment(LikeableMixin, models.Model):
         related_name='authored_article_comments',
         db_index=True
     )
-    content = models.CharField(max_length=255)
+    content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
     is_edit = models.BooleanField(default=False)

@@ -3,13 +3,10 @@ from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 
-from apps.core.decorators.limits import rate_limit
 from apps.user_images.services import UserImageService
-
 
 @login_required
 @require_http_methods(["POST"])
-@rate_limit(action_name='image_likes', rate='10/60s')
 def image_like_toggle_view(request):
     image_id = request.POST.get("image_id")
 

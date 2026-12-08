@@ -71,9 +71,8 @@ Full legal disclaimer: [DISCLAIMER.md](https://github.com/smartlegionlab/smart-s
 
 ### Content
 - Personal wall for user posts
-- Rich text posts with emoji support (51+ integrated emojis)
+- Rich text posts with an emoji picker (51+ emojis, search and recent list)
 - Likes, comments, editing and deletion
-- Rate limiting for posts, comments and interactions
 
 ### Messaging
 - Real-time chats over WebSocket
@@ -85,7 +84,7 @@ Full legal disclaimer: [DISCLAIMER.md](https://github.com/smartlegionlab/smart-s
 
 ### Media
 - Audio player with visualization and playlists
-- Image gallery with comments, likes and privacy controls
+- Image gallery with UIkit lightbox, comments, likes and privacy controls
 - Document storage with visibility settings
 - Cross-user media sharing
 - Like statistics and counters
@@ -124,7 +123,7 @@ Full legal disclaimer: [DISCLAIMER.md](https://github.com/smartlegionlab/smart-s
 ### Security
 - TOTP two-factor authentication
 - Email confirmation of registration and password recovery
-- Custom rate limiting for sensitive endpoints
+- Abuse protection for registration and password recovery endpoints
 - CSRF protection, session-based CSRF tokens
 - Parameterized queries through the Django ORM
 - Custom middleware protecting the admin panel at request level
@@ -326,7 +325,7 @@ Django admin is available at http://localhost:8000/admin
 - Notification center with read and delete actions
 
 ### Content
-- Rich text editor with emoji support
+- Rich text editor with emoji picker
 - Post creation, editing and deletion
 - Comment threads
 - Wall cleanup with a single action
@@ -366,7 +365,7 @@ Django admin is available at http://localhost:8000/admin
 ### Images
 - Uploads with validation
 - Comments, likes and privacy controls
-- Gallery with lightbox
+- Gallery with lightbox and inline actions
 - External sharing
 
 ### Documents

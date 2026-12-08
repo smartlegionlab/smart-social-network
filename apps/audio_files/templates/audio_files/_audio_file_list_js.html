@@ -42,10 +42,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 body: new URLSearchParams({'audio_id': button.dataset.audioId}),
                 credentials: 'same-origin'
             }).then(readJson).then(function (data) {
-                if (data.limit_reached) {
-                    appNotify(data.error, 'warning');
-                    return;
-                }
                 if (!data.success) {
                     appNotify(data.error || 'Error processing like', 'danger');
                     return;

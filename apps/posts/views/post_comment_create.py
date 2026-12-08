@@ -3,13 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 
-from apps.core.decorators.limits import rate_limit
 from apps.posts.services import PostService
-
 
 @login_required
 @require_POST
-@rate_limit(action_name='post_comments', rate='3/60s')
 def post_comment_create_view(request, post_id):
     try:
         comment = PostService.create_comment(post_id, request.user, request.POST)

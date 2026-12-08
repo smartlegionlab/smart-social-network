@@ -3,13 +3,10 @@ from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
 
-from apps.core.decorators.limits import rate_limit
 from apps.posts.services import PostService
-
 
 @login_required
 @require_http_methods(["POST"])
-@rate_limit(action_name='post_comment_likes', rate='10/60s')
 def post_comment_like_toggle_view(request):
     comment_id = request.POST.get('comment_id')
 

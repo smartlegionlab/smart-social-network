@@ -72,7 +72,7 @@ class UserImageComment(models.Model):
         related_name='user_image_comments',
         db_index=True
     )
-    content = models.CharField(max_length=255)
+    content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
     is_edit = models.BooleanField(default=False)

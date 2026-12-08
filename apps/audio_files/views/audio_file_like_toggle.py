@@ -5,13 +5,11 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 
 from apps.audio_files.services import AudioFileService
-from apps.core.decorators.limits import rate_limit
 
 logger = logging.getLogger(__name__)
 
 @login_required
 @require_http_methods(["POST"])
-@rate_limit(action_name='audio_file_comment_likes', rate='10/60s')
 def audio_file_like_toggle_view(request):
     audio_id = request.POST.get('audio_id')
 

@@ -15,7 +15,7 @@ class Post(models.Model):
     )
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
                                related_name='authored_posts', db_index=True)
-    content = models.CharField(max_length=255)
+    content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
 
@@ -64,7 +64,7 @@ class PostComment(models.Model):
         related_name='authored_post_comments',
         db_index=True
     )
-    content = models.CharField(max_length=255)
+    content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
     is_edit = models.BooleanField(default=False)

@@ -12,6 +12,5 @@ class PostCommentForm(forms.ModelForm):
                 'class': 'uk-textarea',
                 'rows': 3,
                 'placeholder': 'Write a comment...',
-                'maxlength': '255',
             }),
         }

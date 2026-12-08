@@ -60,6 +60,5 @@ class ArticleCommentForm(forms.ModelForm):
                 'class': 'uk-input',
                 'rows': 3,
                 'placeholder': 'Write a comment...',
-                'maxlength': '255',
             }),
         }

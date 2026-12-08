@@ -3,13 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 
-from apps.core.decorators.limits import rate_limit
 from apps.user_images.services import UserImageService
-
 
 @login_required
 @require_POST
-@rate_limit(action_name='image_comment_likes', rate='10/60s')
 def image_comment_like_toggle(request):
     comment_id = request.POST.get('comment_id')
     try:
