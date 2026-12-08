@@ -1,4 +1,4 @@
-# Smart Social Network <sup>v1.2.0</sup>
+# Smart Social Network <sup>v1.3.0</sup>
 
 Self-hosted social platform built with Django: profiles, friends, real-time chats, posts, media libraries, a news section and a built-in smart password manager.
 
@@ -244,6 +244,7 @@ python manage.py migrate
 
 python manage.py loaddata data/fixtures/cities.json
 python manage.py loaddata data/fixtures/emoji.json
+python manage.py loaddata data/fixtures/release_notes.json
 
 python manage.py createsuperuser
 ```
