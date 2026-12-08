@@ -3,107 +3,108 @@
 {% block title %}Create Chat{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="card">
-        <div class="card-body">
-            <h2 class="card-title">
-                {% if is_group_creation %}
-                    <i class="bi bi-people-fill"></i> Create Chat
-                {% else %}
-                    <i class="bi bi-chat-left-text"></i> Create Chat
-                {% endif %}
-            </h2>
-
-            <form method="post">
-                {% csrf_token %}
-
-                {% if is_group_creation %}
-                <div class="mb-3">
-                    <label for="chat_name" class="form-label">Chat Name (optional)</label>
-                    <input type="text" class="form-control" id="chat_name" name="name"
-                           placeholder="Enter chat name">
-                </div>
-                {% endif %}
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
-                        <div>
-                            <span class="fw-bold">Select participants</span>
-                            {% if is_group_creation %}
-                                <span class="text-muted ms-2">(select at least 1)</span>
-                            {% endif %}
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="selectAll">
-                            <label class="form-check-label small" for="selectAll">
-                                Select all
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="list-group">
-                        {% for user in users %}
-                        <label class="list-group-item d-flex align-items-center py-3">
-                            <div class="me-3 d-flex align-items-center">
-                                <input class="form-check-input flex-shrink-0 me-3 user-checkbox"
-                                       type="checkbox"
-                                       name="participants"
-                                       value="{{ user.id }}"
-                                       style="width: 1.2em; height: 1.2em;">
-                                <div class="position-relative">
-                                    <img src="{{ user.get_avatar_url }}"
-                                         class="rounded-circle object-fit-cover"
-                                         width="40" height="40"
-                                         alt="{{ user.username }}">
-                                    <span class="position-absolute bottom-0 end-0 translate-middle p-1 bg-{% if user.is_online %}success{% else %}danger{% endif %} border border-light rounded-circle"></span>
-                                </div>
-                            </div>
-                            <div class="ms-3">
-                                <div class="fw-bold">{{ user.full_name|default:user.username }}</div>
-                                <small class="text-muted d-flex align-items-center">
-                                    @{{ user.username }}
-                                    <span class="ms-2 badge bg-{% if user.is_online %}success{% else %}danger{% endif %}">
-                                        {% if user.is_online %}online{% else %}offline{% endif %}
-                                    </span>
-                                </small>
-                            </div>
-                        </label>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-between mt-4">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-lg"></i> Create
-                    </button>
-                    <a href="{% url 'chats:active_chat_list' %}" class="btn btn-secondary">
-                        <i class="bi bi-x-lg"></i> Cancel
-                    </a>
-                </div>
-            </form>
+<div class="app-list-head">
+    <div class="app-list-head-left">
+        <span class="app-stat-icon" uk-icon="icon: {% if is_group_creation %}users{% else %}comments{% endif %}"></span>
+        <div>
+            <h1 class="app-list-title">{% if is_group_creation %}Create group chat{% else %}Create chat{% endif %}</h1>
+            <div class="app-list-sub">Choose who you want to talk to</div>
         </div>
     </div>
 </div>
 
+<div class="uk-card uk-card-default app-form-card">
+    <div class="uk-card-body">
+        <form method="post">
+            {% csrf_token %}
+
+            {% if is_group_creation %}
+                <div class="uk-margin">
+                    <label class="uk-form-label" for="chat_name">Chat name (optional)</label>
+                    <input type="text" class="uk-input" id="chat_name" name="name" placeholder="Enter chat name">
+                </div>
+            {% endif %}
+
+            <div class="uk-margin">
+                <div class="uk-flex uk-flex-between uk-flex-middle uk-flex-wrap uk-margin-small-bottom">
+                    <div>
+                        <span class="uk-text-bold">Select participants</span>
+                        {% if is_group_creation %}
+                            <span class="uk-text-muted uk-margin-small-left">(select at least 1)</span>
+                        {% endif %}
+                    </div>
+                    <label class="uk-flex uk-flex-middle">
+                        <input class="uk-checkbox uk-margin-small-right" type="checkbox" id="selectAll">
+                        <span class="uk-text-small">Select all</span>
+                    </label>
+                </div>
+
+                <ul class="uk-list uk-list-divider">
+                    {% for user in users %}
+                        <li>
+                            <label class="uk-flex uk-flex-middle">
+                                <input class="uk-checkbox uk-margin-right user-checkbox"
+                                       type="checkbox"
+                                       name="participants"
+                                       value="{{ user.id }}">
+                                <img src="{{ user.get_avatar_url }}" class="app-avatar app-avatar-lg uk-margin-right" alt="{{ user.username }}">
+                                <div class="uk-width-expand">
+                                    <div class="uk-text-bold">{{ user.full_name|default:user.username }}</div>
+                                    <div class="uk-text-muted uk-text-small">@{{ user.username }}</div>
+                                </div>
+                                <span class="uk-label {% if user.is_online %}uk-label-success{% endif %}">
+                                    {% if user.is_online %}Online{% else %}Offline{% endif %}
+                                </span>
+                            </label>
+                        </li>
+                    {% empty %}
+                        <li>
+                            <div class="app-empty">
+                                <span uk-icon="icon: users; ratio: 1.6"></span>
+                                <p class="uk-margin-remove">No friends to chat with yet</p>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="app-form-actions uk-flex uk-flex-between">
+                <button type="submit" class="uk-button uk-button-primary">
+                    <span class="uk-margin-small-right" uk-icon="icon: check"></span>Create
+                </button>
+                <a href="{% url 'chats:active_chat_list' %}" class="uk-button uk-button-secondary">
+                    <span class="uk-margin-small-right" uk-icon="icon: close"></span>Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
 {% block js %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const selectAllCheckbox = document.getElementById('selectAll');
-    const userCheckboxes = document.querySelectorAll('.user-checkbox');
+document.addEventListener('DOMContentLoaded', function () {
+    var selectAllCheckbox = document.getElementById('selectAll');
+    var userCheckboxes = document.querySelectorAll('.user-checkbox');
 
-    selectAllCheckbox.addEventListener('change', function() {
-        userCheckboxes.forEach(checkbox => {
+    if (!selectAllCheckbox) {
+        return;
+    }
+
+    selectAllCheckbox.addEventListener('change', function () {
+        userCheckboxes.forEach(function (checkbox) {
             checkbox.checked = selectAllCheckbox.checked;
         });
     });
 
-    userCheckboxes.forEach(checkbox => {
-        checkbox.addEventListener('change', function() {
-            const allChecked = Array.from(userCheckboxes).every(cb => cb.checked);
+    userCheckboxes.forEach(function (checkbox) {
+        checkbox.addEventListener('change', function () {
+            var allChecked = Array.prototype.every.call(userCheckboxes, function (item) {
+                return item.checked;
+            });
             selectAllCheckbox.checked = allChecked;
         });
     });
 });
 </script>
-{% endblock %}
 {% endblock %}

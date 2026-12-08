@@ -1,31 +1,164 @@
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const messagesContent = window.messagesContent || {};
+document.addEventListener('DOMContentLoaded', function () {
+    var messagesContent = window.messagesContent || {};
+    var chatId = '{{ chat.id }}';
+    var userId = '{{ request.user.id }}';
+    var username = '{{ request.user.username }}';
 
-    const chatMessages = $('.chat-messages');
-    chatMessages.scrollTop(chatMessages[0].scrollHeight);
+    var messagesContainer = document.querySelector('.chat-messages');
+    var messageForm = document.querySelector('#message-form');
+    var messageInput = document.querySelector('#messageContent');
+    var editForm = document.querySelector('#edit-message-form');
+    var editIdInput = document.querySelector('#edit-message-id');
+    var editContentInput = document.querySelector('#edit-message-content');
+    var clearButton = document.querySelector('#clear-message');
+    var editModal = UIkit.modal('#editMessageModal');
+    var chatSocket = null;
+    var typingTimer = null;
 
-    let chatSocket;
-    const chatId = '{{ chat.id }}';
-    const userId = '{{ request.user.id }}';
-    const messagesContainer = document.querySelector('.chat-messages');
-    const messageForm = document.querySelector('#message-form');
-    const messageInput = document.querySelector('#messageContent');
-    const typingIndicator = document.createElement('div');
-    typingIndicator.id = 'typing-indicator';
-    typingIndicator.className = 'text-muted small mb-2';
-    typingIndicator.style.display = 'none';
-    messagesContainer.parentNode.insertBefore(typingIndicator, messagesContainer);
+    if (!messagesContainer) {
+        return;
+    }
+
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+    function escapeHtml(value) {
+        return String(value === null || value === undefined ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatContent(value) {
+        return escapeHtml(value).replace(/\r?\n/g, '<br>');
+    }
+
+    function formatTimeAgo(timestamp) {
+        var now = new Date();
+        var messageTime = new Date(timestamp);
+        var seconds = Math.floor((now - messageTime) / 1000);
+        var minutes = Math.floor(seconds / 60);
+        var hours = Math.floor(minutes / 60);
+        var days = Math.floor(hours / 24);
+
+        if (seconds < 60) {
+            return 'just now';
+        }
+        if (minutes < 60) {
+            return minutes + ' minute' + (minutes === 1 ? '' : 's') + ' ago';
+        }
+        if (hours < 24) {
+            return hours + ' hour' + (hours === 1 ? '' : 's') + ' ago';
+        }
+        return days + ' day' + (days === 1 ? '' : 's') + ' ago';
+    }
+
+    function buildMessageHtml(data) {
+        var isOwn = String(data.sender_id) === String(userId);
+        var avatar = escapeHtml(data.sender_avatar);
+        var senderName = escapeHtml(data.sender_name);
+        var leftAvatar = '<img src="' + avatar + '" class="app-avatar uk-margin-small-right" alt="' + senderName + '">';
+        var rightAvatar = '<img src="' + avatar + '" class="app-avatar uk-margin-small-left" alt="' + senderName + '">';
+        var html = '<div class="uk-flex uk-flex-top" id="message-' + data.message_id + '">';
+
+        if (!isOwn) {
+            html += leftAvatar;
+        }
+
+        html += '<div class="app-message message-container' + (isOwn ? ' app-message-own' : '') + '"';
+        html += ' data-sender-name="' + senderName + '">';
+        html += '<div class="app-message-head">';
+        html += '<span>' + senderName + '</span>';
+        html += '<span class="message-time">' + formatTimeAgo(data.timestamp) + '</span>';
+        html += '</div>';
+        html += '<div class="app-message-text message-text">' + formatContent(data.content) + '</div>';
+
+        if (isOwn) {
+            html += '<div class="uk-flex uk-flex-right uk-flex-middle">';
+            html += '<button type="button" class="uk-button uk-button-text edit-message-btn"';
+            html += ' data-message-id="' + data.message_id + '">';
+            html += '<span uk-icon="icon: pencil; ratio: 0.8"></span></button>';
+            html += '<button type="button" class="uk-button uk-button-text delete-message-btn uk-text-danger uk-margin-small-left"';
+            html += ' data-message-id="' + data.message_id + '">';
+            html += '<span uk-icon="icon: trash; ratio: 0.8"></span></button>';
+            html += '</div>';
+        }
+
+        html += '</div>';
+
+        if (isOwn) {
+            html += rightAvatar;
+        }
+
+        html += '</div>';
+
+        return html;
+    }
+
+    function handleNewMessage(data) {
+        messagesContent[data.message_id] = data.content;
+        messagesContainer.insertAdjacentHTML('beforeend', buildMessageHtml(data));
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function handleEditMessage(data) {
+        var messageElement = document.querySelector('#message-' + data.message_id);
+
+        if (!messageElement) {
+            return;
+        }
+
+        var textElement = messageElement.querySelector('.message-text');
+        if (textElement) {
+            textElement.innerHTML = formatContent(data.content);
+        }
+
+        messagesContent[data.message_id] = data.content;
+
+        var timeElement = messageElement.querySelector('.message-time');
+        if (timeElement) {
+            timeElement.textContent = formatTimeAgo(data.timestamp);
+        }
+
+        var headElement = messageElement.querySelector('.app-message-head');
+        if (headElement && data.edited_at) {
+            var editedElement = headElement.querySelector('.app-message-edited');
+            if (!editedElement) {
+                editedElement = document.createElement('span');
+                editedElement.className = 'app-message-edited';
+                headElement.appendChild(editedElement);
+            }
+            editedElement.textContent = 'edited ' + formatTimeAgo(data.edited_at);
+        }
+    }
+
+    function handleDeleteMessage(data) {
+        var messageElement = document.querySelector('#message-' + data.message_id);
+        if (messageElement) {
+            messageElement.remove();
+        }
+        delete messagesContent[data.message_id];
+    }
+
+    function handleTyping(data) {
+        var indicator = document.getElementById('typing-indicator-' + data.user_id);
+        if (!indicator) {
+            return;
+        }
+        indicator.textContent = data.is_typing ? data.username + ' is typing...' : '';
+        indicator.classList.toggle('app-hidden', !data.is_typing);
+    }
 
     function connectWebSocket() {
-        chatSocket = new WebSocket(
-            'ws://' + window.location.host +
-            '/ws/chat/' + chatId + '/'
-        );
+        var protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+        chatSocket = new WebSocket(protocol + window.location.host + '/ws/chat/' + chatId + '/');
 
-        chatSocket.onmessage = function(e) {
-            const data = JSON.parse(e.data);
-            switch(data.type) {
+        chatSocket.onmessage = function (event) {
+            var data = JSON.parse(event.data);
+
+            switch (data.type) {
                 case 'chat_message':
                     handleNewMessage(data);
                     break;
@@ -44,174 +177,146 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         };
 
-        chatSocket.onclose = function(e) {
-            console.log('WebSocket closed, reconnecting...');
+        chatSocket.onclose = function () {
             setTimeout(connectWebSocket, 5000);
         };
-
-        chatSocket.onerror = function(e) {
-            console.error('WebSocket error:', e);
-        };
     }
 
-    function handleNewMessage(data) {
-        const isCurrentUser = data.sender_id == userId;
-        const onlineStatus = data.is_online ? 'bg-success' : 'bg-danger';
+    function insertEmoji(textarea, emoji) {
+        if (!textarea) {
+            return;
+        }
+        var start = textarea.selectionStart;
+        var end = textarea.selectionEnd;
+        var value = textarea.value;
+        textarea.value = value.substring(0, start) + emoji + value.substring(end);
+        textarea.focus();
+        textarea.selectionStart = start + emoji.length;
+        textarea.selectionEnd = start + emoji.length;
+    }
 
-        messagesContent[data.message_id] = data.content;
+    function loadPreviousMessages(button) {
+        var url = button.getAttribute('href');
 
-        function formatTimeAgo(timestamp) {
-            const now = new Date();
-            const messageTime = new Date(timestamp);
-            const seconds = Math.floor((now - messageTime) / 1000);
-            const minutes = Math.floor(seconds / 60);
-            const hours = Math.floor(minutes / 60);
-            const days = Math.floor(hours / 24);
-
-            if (seconds < 60) return "just now";
-            if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
-            if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
-            return `${days} day${days === 1 ? '' : 's'} ago`;
+        if (!url) {
+            return;
         }
 
-        const timeAgo = formatTimeAgo(data.timestamp);
+        var wrapper = button.closest('.load-more-wrap');
+        var heightBefore = messagesContainer.scrollHeight;
 
-        const messageHtml = `
-            <div class="mb-3 ${isCurrentUser ? 'text-end' : ''}" id="message-${data.message_id}">
-                <div class="d-flex ${isCurrentUser ? 'justify-content-end' : 'justify-content-start'} align-items-start">
-                    ${!isCurrentUser ? `
-                    <div class="position-relative me-2 img-block">
-                        <img src="${data.sender_avatar}"
-                             class="rounded-circle object-fit-cover w-100 h-100"
-                             alt="${data.sender_name}">
-                        <span class="position-absolute top-0 start-100 translate-middle p-1 border-2 border-white rounded-circle ${onlineStatus}"
-                              style="transform: translate(-50%, -50%) scale(0.8); box-shadow: 0 0 3px rgba(0,0,0,0.2);"></span>
-                    </div>
-                    ` : ''}
+        button.setAttribute('disabled', 'disabled');
 
-                    <div class="position-relative message-container" data-sender-name="${data.sender_name}">
-                        <div class="p-3 rounded ${isCurrentUser ? 'bg-primary text-white' : 'bg-light'}">
-                            <span class="message-text">${data.content}</span>
+        fetch(url, {
+            credentials: 'same-origin'
+        }).then(function (response) {
+            return response.text();
+        }).then(function (html) {
+            var documentFragment = new DOMParser().parseFromString(html, 'text/html');
+            var source = documentFragment.querySelector('.chat-messages');
 
-                            ${isCurrentUser ? `
-                            <div class="message-actions position-absolute end-0 top-0 mt-1 me-1">
-                                <button class="btn btn-sm btn-link text-warning edit-message-btn"
-                                        data-message-id="${data.message_id}"
-                                        title="Edit message">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-                                <button class="btn btn-sm btn-link text-danger delete-message-btn"
-                                        data-message-id="${data.message_id}"
-                                        title="Delete message">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </div>
-                            ` : ''}
-                        </div>
-                        <small class="text-muted">
-                            ${data.sender_name}, ${timeAgo}
-                        </small>
-                    </div>
-
-                    ${isCurrentUser ? `
-                    <div class="position-relative ms-2 img-block">
-                        <img src="${data.sender_avatar}"
-                             class="rounded-circle object-fit-cover w-100 h-100"
-                             alt="${data.sender_name}">
-                        <span class="position-absolute top-0 start-100 translate-middle p-1 border-2 border-white rounded-circle bg-success"
-                              style="transform: translate(-50%, -50%) scale(0.8); box-shadow: 0 0 3px rgba(0,0,0,0.2);"></span>
-                    </div>
-                    ` : ''}
-                </div>
-            </div>
-        `;
-
-        messagesContainer.insertAdjacentHTML('beforeend', messageHtml);
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    }
-
-function handleEditMessage(data) {
-    // console.log('Edit message data:', data);
-
-    const messageElements = document.querySelectorAll(`[id^="message-"]`);
-    let messageElement = null;
-
-    for (let el of messageElements) {
-        if (el.id === `message-${data.message_id}`) {
-            messageElement = el;
-            break;
-        }
-    }
-
-    if (messageElement) {
-        // console.log('Found message element:', messageElement);
-
-        let textContainer = messageElement.querySelector('.message-text');
-        if (!textContainer) {
-            const messageContainer = messageElement.querySelector('.message-container');
-            if (messageContainer) {
-                textContainer = messageContainer.querySelector('div > span:first-child');
+            if (!source) {
+                return;
             }
-        }
 
-        if (textContainer) {
-            textContainer.textContent = data.content;
-            messagesContent[data.message_id] = data.content;
-            // console.log('Text updated successfully');
-        } else {
-            console.error('Text container not found in message element');
-            // console.log('Message element HTML:', messageElement.innerHTML);
-        }
+            var fragment = document.createDocumentFragment();
 
-        const timestampElement = messageElement.querySelector('small');
-        if (timestampElement) {
-            const senderName = messageElement.querySelector('.message-container')?.dataset?.senderName ||
-                             messageElement.dataset.senderName ||
-                             'Unknown';
-            timestampElement.innerHTML = `
-                ${senderName}, ${formatTimeAgo(data.timestamp)}
-                <span class="text-muted small">(edited ${formatTimeAgo(data.edited_at)})</span>
-            `;
-            // console.log('Timestamp updated successfully');
-        }
-    } else {
-        console.error(`Message element not found for ID: ${data.message_id}`);
-    }
-}
+            Array.prototype.forEach.call(source.children, function (node) {
+                var messageId = (node.id || '').replace('message-', '');
+                var textElement = node.querySelector('.message-text');
 
-    function formatTimeAgo(timestamp) {
-        const now = new Date();
-        const messageTime = new Date(timestamp);
-        const seconds = Math.floor((now - messageTime) / 1000);
-        const minutes = Math.floor(seconds / 60);
-        const hours = Math.floor(minutes / 60);
-        const days = Math.floor(hours / 24);
+                if (messageId && textElement) {
+                    messagesContent[messageId] = textElement.textContent;
+                }
 
-        if (seconds < 60) return "just now";
-        if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
-        if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
-        return `${days} day${days === 1 ? '' : 's'} ago`;
+                fragment.appendChild(node);
+            });
+
+            messagesContainer.insertBefore(fragment, messagesContainer.firstElementChild);
+
+            if (wrapper) {
+                wrapper.remove();
+            }
+
+            messagesContainer.scrollTop = messagesContainer.scrollHeight - heightBefore;
+        }).catch(function () {
+            appNotify('Could not load previous messages', 'danger');
+            button.removeAttribute('disabled');
+        });
     }
 
-    function handleDeleteMessage(data) {
-        const messageElement = document.querySelector(`#message-${data.message_id}`);
-        if (messageElement) {
-            messageElement.remove();
+    document.addEventListener('click', function (event) {
+        if (!event.target.closest) {
+            return;
         }
+
+        var editButton = event.target.closest('.edit-message-btn');
+        if (editButton) {
+            var messageId = editButton.getAttribute('data-message-id');
+            var storedContent = messagesContent[messageId];
+            var fallbackContent = editButton.getAttribute('data-content');
+            var content = storedContent !== undefined ? storedContent : fallbackContent;
+
+            if (content === null || content === undefined) {
+                var messageElement = document.querySelector('#message-' + messageId);
+                var textElement = messageElement ? messageElement.querySelector('.message-text') : null;
+                content = textElement ? textElement.textContent : '';
+                messagesContent[messageId] = content;
+            }
+
+            editIdInput.value = messageId;
+            editContentInput.value = content;
+            editModal.show();
+            return;
+        }
+
+        var deleteButton = event.target.closest('.delete-message-btn');
+        if (deleteButton) {
+            if (!confirm('Are you sure you want to delete this message?')) {
+                return;
+            }
+            if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+                chatSocket.send(JSON.stringify({
+                    type: 'delete_message',
+                    message_id: deleteButton.getAttribute('data-message-id')
+                }));
+            }
+            return;
+        }
+
+        var emojiOption = event.target.closest('.emoji-option');
+        if (emojiOption) {
+            event.preventDefault();
+            insertEmoji(messageInput, emojiOption.getAttribute('data-emoji'));
+            return;
+        }
+
+        var editEmojiOption = event.target.closest('.edit-emoji-option');
+        if (editEmojiOption) {
+            event.preventDefault();
+            insertEmoji(editContentInput, editEmojiOption.getAttribute('data-emoji'));
+            return;
+        }
+
+        var loadMoreButton = event.target.closest('.load-more-messages');
+        if (loadMoreButton) {
+            event.preventDefault();
+            loadPreviousMessages(loadMoreButton);
+        }
+    });
+
+    if (clearButton) {
+        clearButton.addEventListener('click', function () {
+            messageInput.value = '';
+            messageInput.focus();
+        });
     }
 
-    function handleTyping(data) {
-        const typingIndicator = document.getElementById(`typing-indicator-${data.user_id}`);
-        if (typingIndicator) {
-            typingIndicator.textContent = data.is_typing ? `${data.username} is typing...` : '';
-            typingIndicator.style.display = data.is_typing ? 'inline' : 'none';
-        }
-    }
+    messageForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var content = messageInput.value.trim();
 
-    messageForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const content = messageInput.value.trim();
-        if (content && chatSocket.readyState === WebSocket.OPEN) {
+        if (content && chatSocket && chatSocket.readyState === WebSocket.OPEN) {
             chatSocket.send(JSON.stringify({
                 type: 'chat_message',
                 content: content
@@ -220,142 +325,45 @@ function handleEditMessage(data) {
         }
     });
 
-    let typingTimeout;
-    messageInput.addEventListener('input', function() {
-        if (chatSocket.readyState === WebSocket.OPEN) {
+    messageInput.addEventListener('input', function () {
+        if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN) {
+            return;
+        }
+
+        chatSocket.send(JSON.stringify({
+            type: 'typing',
+            is_typing: true,
+            user_id: userId,
+            username: username
+        }));
+
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(function () {
             chatSocket.send(JSON.stringify({
                 type: 'typing',
-                is_typing: true,
-                user_id: userId,
-                username: '{{ request.user.username }}'
+                is_typing: false,
+                user_id: userId
             }));
-
-            clearTimeout(typingTimeout);
-            typingTimeout = setTimeout(() => {
-                chatSocket.send(JSON.stringify({
-                    type: 'typing',
-                    is_typing: false,
-                    user_id: userId
-                }));
-            }, 2000);
-        }
+        }, 2000);
     });
 
-    $(document).on('click', '.edit-message-btn', function() {
-    const messageId = $(this).data('message-id');
-    const messageContent = messagesContent[messageId] || $(this).data('content');
+    if (editForm) {
+        editForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var messageId = editIdInput.value;
+            var content = editContentInput.value.trim();
 
-    if (messageContent) {
-        $('#edit-message-id').val(messageId);
-        $('#edit-message-content').val(messageContent);
-        $('#editMessageModal').modal('show');
-    } else {
-        console.error('Message content not found for ID:', messageId);
-        const messageElement = document.querySelector(`#message-${messageId}`);
-        if (messageElement) {
-            const text = messageElement.querySelector('.message-text')?.textContent;
-            if (text) {
-                $('#edit-message-id').val(messageId);
-                $('#edit-message-content').val(text);
-                $('#editMessageModal').modal('show');
-                messagesContent[messageId] = text;
+            if (content && messageId && chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+                chatSocket.send(JSON.stringify({
+                    type: 'edit_message',
+                    message_id: messageId,
+                    content: content
+                }));
+                editModal.hide();
             }
-        }
+        });
     }
-});
-
-    $('#edit-message-form').on('submit', function(e) {
-        e.preventDefault();
-        const messageId = $('#edit-message-id').val();
-        const content = $('#edit-message-content').val().trim();
-        if (content && messageId && chatSocket.readyState === WebSocket.OPEN) {
-            chatSocket.send(JSON.stringify({
-                type: 'edit_message',
-                message_id: messageId,
-                content: content
-            }));
-            $('#editMessageModal').modal('hide');
-        }
-    });
-
-    $(document).on('click', '.delete-message-btn', function() {
-        const messageId = $(this).data('message-id');
-        if (confirm('Are you sure you want to delete this message?')) {
-            if (chatSocket.readyState === WebSocket.OPEN) {
-                chatSocket.send(JSON.stringify({
-                    type: 'delete_message',
-                    message_id: messageId
-                }));
-            }
-        }
-    });
-
-    $('.emoji-option').click(function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const emoji = $(this).data('emoji');
-        const textarea = $('#messageContent');
-        const startPos = textarea[0].selectionStart;
-        const endPos = textarea[0].selectionEnd;
-        const currentText = textarea.val();
-        textarea.val(currentText.substring(0, startPos) + emoji + currentText.substring(endPos));
-        textarea.focus();
-        textarea[0].setSelectionRange(startPos + emoji.length, startPos + emoji.length);
-    });
-
-    $('#clear-message').click(function() {
-        $('#messageContent').val('').focus();
-    });
-
-    $(document).on('click', '.edit-emoji-option', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const emoji = $(this).data('emoji');
-        const textarea = $('#edit-message-content');
-        const startPos = textarea[0].selectionStart;
-        const endPos = textarea[0].selectionEnd;
-        const currentText = textarea.val();
-        textarea.val(currentText.substring(0, startPos) + emoji + currentText.substring(endPos));
-        textarea.focus();
-        textarea[0].setSelectionRange(startPos + emoji.length, startPos + emoji.length);
-    });
-
-    document.addEventListener('click', function(e) {
-        if (!e.target.closest('#emojiDropdownContainer')) {
-            bootstrap.Dropdown.getInstance(document.getElementById('emojiDropdownBtn'))?.hide();
-        }
-        if (!e.target.closest('#editEmojiDropdownContainer')) {
-            bootstrap.Dropdown.getInstance(document.getElementById('editEmojiDropdownBtn'))?.hide();
-        }
-    });
 
     connectWebSocket();
 });
-
-$(document).on('click', '.load-more-messages', function(e) {
-    e.preventDefault();
-    let $btn = $(this);
-    let url = $btn.attr('href');
-    let $messagesContainer = $('.chat-messages');
-    let scrollHeightBefore = $messagesContainer[0].scrollHeight;
-
-    $.get(url, function(data) {
-        let $newContent = $(data).find('.chat-messages').children();
-        $btn.closest('.text-center').remove();
-
-        $messagesContainer.prepend($newContent);
-
-        $newContent.each(function() {
-            const messageId = this.id.replace('message-', '');
-            const content = $(this).find('.message-text').text();
-            if (messageId && content) {
-                messagesContent[messageId] = content;
-            }
-        });
-
-        let scrollHeightAfter = $messagesContainer[0].scrollHeight;
-        $messagesContainer.scrollTop(scrollHeightAfter - scrollHeightBefore);
-    });
-});
-
 </script>
