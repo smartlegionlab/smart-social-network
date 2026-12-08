@@ -3,75 +3,103 @@
 {% block title %}Upload image file{% endblock %}
 
 {% block content %}
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">
-            <i class="bi bi-cloud-arrow-up me-2"></i> Upload image file:
-        </h1>
-
-        <div class="btn-group btn-group-sm">
-            <a href="{% url 'user_images:user_image_list' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Images
+<div class="app-list-head">
+    <div class="app-list-head-left">
+        <span class="app-stat-icon" uk-icon="icon: cloud-upload"></span>
+        <div>
+            <h1 class="app-list-title">Upload image file</h1>
+            <div class="app-list-sub">Accepted formats: PNG, JPG, JPEG, GIF, WEBP. Maximum size 5 MB.</div>
+        </div>
+    </div>
+    <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+        <div>
+            <a href="{% url 'user_images:user_image_list' %}" class="uk-button uk-button-default">
+                <span class="uk-margin-small-right" uk-icon="icon: arrow-left"></span>Images
             </a>
         </div>
     </div>
-    <hr>
+</div>
 
-    <div class="alert alert-warning alert-dismissible fade show" role="alert">
-        <strong>WARNING!</strong> Acceptable formats: PNG, JPG, JPEG, GIF, WEBP. Maximum image size: 5mb.
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    <hr>
+<div class="uk-alert uk-alert-warning" uk-alert>
+    <a class="uk-alert-close" uk-close></a>
+    <p class="uk-margin-remove"><strong>Warning.</strong> Acceptable formats: PNG, JPG, JPEG, GIF, WEBP. Maximum image size: 5 MB.</p>
+</div>
 
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
+<div class="uk-card uk-card-default app-form-card">
+    <div class="uk-card-body">
+        <form id="imageUploadForm" method="post" enctype="multipart/form-data" class="uk-form-stacked">
+            {% csrf_token %}
+            {{ form.as_p }}
 
-        {% if form.errors %}
-            <div class="alert alert-danger">
-                <ul>
-                    {% for field, errors in form.errors.items %}
-                        {% for error in errors %}
-                            <li>{{ field|capfirst }}: {{ error }}</li>
+            {% if form.errors %}
+                <div class="uk-alert uk-alert-danger" uk-alert>
+                    <ul class="uk-margin-remove uk-list uk-list-disc">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>{{ field|capfirst }}: {{ error }}</li>
+                            {% endfor %}
                         {% endfor %}
-                    {% endfor %}
-                </ul>
+                    </ul>
+                </div>
+            {% endif %}
+
+            <div class="app-form-actions">
+                <button class="uk-button uk-button-primary" type="submit">
+                    <span class="uk-margin-small-right" uk-icon="icon: upload"></span>Upload
+                </button>
             </div>
-        {% endif %}
-
-        <div class="btn-group btn-group-sm">
-            <button class="btn btn-success" type="submit">Upload</button>
-        </div>
-    </form>
-
+        </form>
+    </div>
+</div>
 {% endblock %}
 
 {% block js %}
-    <script>
-        $(document).ready(function () {
-            function initImageUploadForm() {
-                $('#id_title, #id_image, #id_description').addClass('form-control');
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var form = document.getElementById('imageUploadForm');
+        if (!form) {
+            return;
+        }
 
-                $('#id_image').on('change', function () {
-                    if (this.files && this.files[0]) {
-                        const filename = this.files[0].name;
-                        $('#id_title').val(filename.split('.').slice(0, -1).join('.'));
-                    }
-                });
+        var fieldClasses = {
+            id_image: 'uk-input',
+            id_title: 'uk-input',
+            id_description: 'uk-textarea',
+            id_is_visible: 'uk-checkbox'
+        };
 
-                if ($('#id_image').val()) {
-                    const filename = $('#id_image').val().split('\\').pop();
-                    $('#id_title').val(filename.split('.').slice(0, -1).join('.'));
-                }
+        Object.keys(fieldClasses).forEach(function (id) {
+            var field = document.getElementById(id);
+            if (field) {
+                field.classList.add(fieldClasses[id]);
             }
-
-            initImageUploadForm();
-
-            window.addEventListener('pageshow', function (event) {
-                if (event.persisted) {
-                    initImageUploadForm();
-                }
-            });
         });
-    </script>
+
+        form.querySelectorAll('label').forEach(function (label) {
+            if (!label.querySelector('input')) {
+                label.classList.add('uk-form-label');
+            }
+        });
+
+        var imageField = document.getElementById('id_image');
+        var titleField = document.getElementById('id_title');
+
+        function fillTitle() {
+            if (!imageField || !titleField || !imageField.files || !imageField.files[0]) {
+                return;
+            }
+            titleField.value = imageField.files[0].name.split('.').slice(0, -1).join('.');
+        }
+
+        if (imageField) {
+            imageField.addEventListener('change', fillTitle);
+        }
+
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                fillTitle();
+            }
+        });
+    });
+</script>
 {% endblock %}
