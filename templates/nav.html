@@ -85,13 +85,21 @@
                         </div>
                     </div>
                 {% else %}
-                    {% if request.path != '/login/' %}
-                        <div class="uk-navbar-item uk-visible@l">
+                    <div class="uk-navbar-item uk-visible@l">
+                        {% if request.resolver_match.url_name == 'login' %}
+                            <a class="uk-button uk-button-default" href="{% url 'users:register' %}">
+                                <span class="uk-margin-small-right" uk-icon="icon: user"></span>Create account
+                            </a>
+                        {% elif request.resolver_match.url_name == 'register' %}
+                            <a class="uk-button uk-button-default" href="{% url 'users:login' %}">
+                                <span class="uk-margin-small-right" uk-icon="icon: sign-in"></span>Sign in
+                            </a>
+                        {% else %}
                             <a class="uk-button uk-button-primary" href="{% url 'users:login' %}">
                                 <span class="uk-margin-small-right" uk-icon="icon: sign-in"></span>Sign in / Sign up
                             </a>
-                        </div>
-                    {% endif %}
+                        {% endif %}
+                    </div>
                 {% endif %}
             </div>
         </nav>

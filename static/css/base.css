@@ -15,7 +15,7 @@
     --danger: #f85149;
     --radius: 14px;
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    --header-height: 64px;
+    --header-height: 80px;
     --sidebar-width: 268px;
 }
 
@@ -109,6 +109,17 @@ hr, .uk-hr, .uk-divider {
 .uk-navbar-container,
 .uk-navbar-transparent {
     background: transparent;
+}
+
+.app-header .uk-navbar,
+.app-header .uk-navbar-left,
+.app-header .uk-navbar-right {
+    min-height: var(--header-height);
+    align-items: center;
+}
+
+.app-header .uk-logo {
+    min-height: var(--header-height);
 }
 
 .uk-navbar-nav > li > a {

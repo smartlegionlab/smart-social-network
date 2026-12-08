@@ -56,6 +56,47 @@ class TemplateCompilationTests(SimpleTestCase):
         self.assertIn('vendors/uikit/js/uikit.min.js', source)
         self.assertNotIn('bootstrap', source.lower())
 
+    def test_all_used_icons_are_registered(self):
+        icon_sources = [
+            os.path.join(settings.BASE_DIR, 'static', 'vendors', 'uikit', 'js', 'uikit-icons-social.min.js'),
+            os.path.join(settings.BASE_DIR, 'static', 'vendors', 'uikit', 'js', 'uikit-icons.min.js'),
+            os.path.join(settings.BASE_DIR, 'static', 'js', 'app-icons.js'),
+        ]
+        available = set()
+        for path in icon_sources:
+            text = open(path, encoding='utf-8').read()
+            available.update(re.findall(r'([a-z0-9-]+):\s*[\'"]<svg', text))
+            available.update(re.findall(r'[\'"]?([a-z0-9-]+)[\'"]?:\s*[\'"]<svg', text))
+
+        used = set()
+        for path in iter_templates():
+            text = open(path, encoding='utf-8').read()
+            used.update(re.findall(r'icon:\s*([a-z0-9-]+)', text))
+
+        missing = sorted(used - available)
+        self.assertEqual(missing, [])
+
+    def test_no_telegram_references(self):
+        offenders = []
+        for path in iter_templates():
+            text = open(path, encoding='utf-8').read().lower()
+            if 'telegram' in text:
+                offenders.append(os.path.relpath(path, settings.BASE_DIR))
+
+        for root in ('apps', 'smart_social_network', 'templates'):
+            for dirpath, _, filenames in os.walk(os.path.join(settings.BASE_DIR, root)):
+                if 'migrations' in dirpath or '__pycache__' in dirpath or 'tests' in dirpath:
+                    continue
+                for name in filenames:
+                    if not name.endswith('.py') or name.startswith('test'):
+                        continue
+                    full = os.path.join(dirpath, name)
+                    text = open(full, encoding='utf-8').read().lower()
+                    if 'telegram' in text:
+                        offenders.append(os.path.relpath(full, settings.BASE_DIR))
+
+        self.assertEqual(sorted(set(offenders)), [])
+
     def test_email_templates_render(self):
         for name in ['emails/verification.html', 'emails/welcome.html', 'emails/password_reset.html', 'emails/notification.html']:
             template = get_template(name)

@@ -49,7 +49,9 @@
 
 <script src="{% static 'vendors/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'vendors/uikit/js/uikit.min.js' %}"></script>
+<script src="{% static 'vendors/uikit/js/uikit-icons-social.min.js' %}"></script>
 <script src="{% static 'vendors/uikit/js/uikit-icons.min.js' %}"></script>
+<script src="{% static 'js/app-icons.js' %}"></script>
 
 <script>
     window.isAuthenticated = {% if request.user.is_authenticated %}true{% else %}false{% endif %};
