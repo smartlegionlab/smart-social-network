@@ -76,6 +76,9 @@ class ProfileViewTests(TestCase):
         response = self.client.get(reverse('users:user_detail', kwargs={'username': self.other.username}))
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.context['is_owner'])
+        content = response.content.decode()
+        self.assertIn('app-composer', content)
+        self.assertIn("wall", content.lower())
 
     def test_blocked_profile_hidden(self):
         self.other.is_active = False
@@ -99,7 +102,6 @@ class ProfileViewTests(TestCase):
             'about_me': 'New bio',
             'username': self.user.username,
             'phone': '',
-            'telegram_chat_id': '',
             'city': '',
             'date_of_birth': '',
         })

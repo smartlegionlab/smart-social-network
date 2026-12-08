@@ -9,7 +9,7 @@ from apps.core.utils.forms import apply_uikit_classes
 class SiteConfigForm(forms.ModelForm):
     class Meta:
         model = SiteConfig
-        fields = ['name', 'description', 'email', 'phone', 'telegram_bot_token', 'telegram_bot_url']
+        fields = ['name', 'description', 'email', 'phone']
         widgets = {
             'name': forms.TextInput(
                 attrs={'placeholder': 'Enter the name of the application'}),
@@ -20,13 +20,11 @@ class SiteConfigForm(forms.ModelForm):
             'description': 'Description of the application',
             'email': 'Email address',
             'phone': 'Phone number',
-            'telegram_bot_token': 'Telegram bot token',
-            'telegram_bot_url': 'Telegram bot url',
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for name in ('email', 'phone', 'telegram_bot_token', 'telegram_bot_url'):
+        for name in ('email', 'phone'):
             self.fields[name].required = False
         apply_uikit_classes(self)
         for field in self.fields.values():

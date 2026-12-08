@@ -44,18 +44,6 @@
                     <span class="app-info-label"><span uk-icon="icon: receiver"></span> Phone</span>
                     <span class="app-info-value">{{ site_config.phone }}</span>
                 </div>
-                <div class="app-info-row">
-                    <span class="app-info-label"><span uk-icon="icon: lock"></span> Telegram Bot Token</span>
-                    <span class="app-info-value">{{ site_config.telegram_bot_token|obfuscate_token }}</span>
-                </div>
-                <div class="app-info-row">
-                    <span class="app-info-label"><span uk-icon="icon: link"></span> Telegram Bot Url</span>
-                    <span class="app-info-value">
-                        {% if site_config.telegram_bot_url %}
-                            <a href="{{ site_config.telegram_bot_url }}">{{ site_config.telegram_bot_url }}</a>
-                        {% endif %}
-                    </span>
-                </div>
             </div>
         </div>
     {% endif %}

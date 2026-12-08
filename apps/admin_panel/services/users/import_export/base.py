@@ -92,7 +92,6 @@ class UserImportExportBase:
             'is_2fa_enabled': cls._parse_boolean(data.get('is_2fa_enabled', False)),
             'language': cls._clean_field_value(data.get('language', 'en')),
             'about_me': cls._clean_field_value(data.get('about_me')),
-            'telegram_chat_id': cls._parse_telegram_chat_id(data.get('telegram_chat_id')),
         }
 
         if password:
@@ -100,15 +99,3 @@ class UserImportExportBase:
 
         return email, defaults
 
-    @classmethod
-    def _parse_telegram_chat_id(cls, value):
-        if not value:
-            return None
-
-        try:
-            numeric_value = int(''.join(c for c in str(value) if c.isdigit()))
-            if numeric_value < 1 or numeric_value > 9999999999999999999:
-                return None
-            return numeric_value
-        except (ValueError, TypeError):
-            return None

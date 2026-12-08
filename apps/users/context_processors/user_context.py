@@ -21,7 +21,7 @@ def user_context_processor(request):
             'id', 'username', 'first_name', 'last_name', 'avatar',
             'city_id', 'is_active', 'created_at', 'city__name',
             'last_activity', 'gender', 'about_me', 'date_of_birth',
-            'email', 'phone', 'telegram_chat_id', 'is_2fa_enabled', 'updated_at'
+            'email', 'phone', 'is_2fa_enabled', 'updated_at'
         ).filter(is_active=True)
 
     try:

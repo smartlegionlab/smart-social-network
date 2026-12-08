@@ -1,6 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxLengthValidator, MinValueValidator, MaxValueValidator
+from django.core.validators import MaxLengthValidator
 
 from apps.core.utils.checkers.checkers import check_phone_number
 from apps.core.utils.forms import apply_uikit_classes
@@ -26,16 +26,6 @@ class BaseUserForm(forms.ModelForm):
         queryset=City.objects.all(),
         label='City'
     )
-    telegram_chat_id = forms.IntegerField(
-        required=False,
-        label='Telegram Chat ID',
-        validators=[
-            MinValueValidator(1),
-            MaxValueValidator(9999999999999999999)
-        ],
-        widget=forms.TextInput(attrs={'maxlength': '18'})
-    )
-
     class Meta:
         model = User
         fields = [
@@ -46,7 +36,6 @@ class BaseUserForm(forms.ModelForm):
             'about_me',
             'date_of_birth',
             'phone',
-            'telegram_chat_id',
             'city',
         ]
         labels = {
@@ -54,7 +43,6 @@ class BaseUserForm(forms.ModelForm):
             'first_name': 'First Name',
             'last_name': 'Last Name',
             'gender': 'Gender',
-            'telegram_chat_id': 'Telegram Chat ID',
         }
 
     def __init__(self, *args, **kwargs):

@@ -101,7 +101,6 @@ class UserEditFormTests(TestCase):
             'about_me': 'Hello',
             'username': self.user.username,
             'phone': '',
-            'telegram_chat_id': '',
             'city': '',
             'date_of_birth': '',
         }, instance=self.user)
@@ -118,7 +117,6 @@ class UserEditFormTests(TestCase):
             'gender': 'O',
             'username': self.user.username,
             'phone': '123',
-            'telegram_chat_id': '',
             'city': '',
             'date_of_birth': '',
         }, instance=self.user)

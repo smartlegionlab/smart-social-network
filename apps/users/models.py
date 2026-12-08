@@ -5,7 +5,7 @@ import bcrypt
 import pyotp
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.core.cache import cache
-from django.core.validators import MinValueValidator, MaxValueValidator, RegexValidator
+from django.core.validators import RegexValidator
 from django.db import models
 from django.templatetags.static import static
 from django.utils import timezone
@@ -63,15 +63,6 @@ class User(AbstractBaseUser, PermissionsMixin):
     about_me = models.TextField(default='', blank=True)
     is_test = models.BooleanField(default=False)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, default='O', blank=True, null=True)
-    telegram_chat_id = models.BigIntegerField(
-        blank=True,
-        null=True,
-        verbose_name='Telegram Chat ID',
-        validators=[
-            MinValueValidator(1),
-            MaxValueValidator(9999999999999999999)
-        ]
-    )
     is_2fa_enabled = models.BooleanField(default=False)
     two_fa_secret = models.CharField(max_length=64, blank=True, null=True)
     backup_codes = models.JSONField(default=list, blank=True)

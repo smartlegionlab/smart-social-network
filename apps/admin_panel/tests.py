@@ -152,8 +152,6 @@ class AdminReferenceTests(TestCase):
             'description': 'Custom description',
             'email': 'contact@example.com',
             'phone': '',
-            'telegram_bot_token': '',
-            'telegram_bot_url': '',
         })
         self.assertEqual(response.status_code, 302)
         self.assertEqual(SiteConfig.load().name, 'Custom Name')

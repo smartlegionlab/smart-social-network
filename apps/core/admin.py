@@ -5,7 +5,7 @@ from apps.core.models.site_config import SiteConfig
 
 @admin.register(SiteConfig)
 class SiteConfigAdmin(admin.ModelAdmin):
-    fields = ('name', 'description', 'email', 'phone', 'telegram_bot_token', 'telegram_bot_url')
+    fields = ('name', 'description', 'email', 'phone')
 
     list_display = ('name', 'email', 'phone')
 

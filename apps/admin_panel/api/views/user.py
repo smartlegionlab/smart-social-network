@@ -24,8 +24,7 @@ class UserViewSet(viewsets.ViewSet):
                     Q(first_name__icontains=search_value) |
                     Q(last_name__icontains=search_value) |
                     Q(email__icontains=search_value) |
-                    Q(about_me__icontains=search_value) |
-                    Q(telegram_chat_id__icontains=search_value)
+                    Q(about_me__icontains=search_value)
                 )
 
             if order_column.isdigit():
@@ -39,7 +38,6 @@ class UserViewSet(viewsets.ViewSet):
                     'email',
                     'date_of_birth',
                     'date_of_birth',
-                    'telegram_chat_id',
                     'is_2fa_enabled',
                     'is_active',
                     'is_superuser',

@@ -62,21 +62,6 @@
                 <span class="app-info-value">{{ profile.email|default:"" }}</span>
             </div>
             <div class="app-info-row">
-                <span class="app-info-label"><span uk-icon="icon: comments"></span> Telegram ID</span>
-                <span class="app-info-value">
-                    {% if profile.telegram_chat_id %}
-                        {{ profile.telegram_chat_id }}
-                    {% elif is_owner %}
-                        <span class="uk-text-danger">
-                            <strong>Attention.</strong>
-                            <a href="{% url "users:user_update" %}">Add</a> your
-                            <a target="_blank" rel="noopener noreferrer" href="https://t.me/my_id_bot">Telegram chat ID</a>.
-                            It is needed to restore access to the account, as well as for two-factor authentication.
-                        </span>
-                    {% endif %}
-                </span>
-            </div>
-            <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: lock"></span> Two-factor authentication</span>
                 <span class="app-info-value">
                     {% if profile.is_2fa_enabled %}

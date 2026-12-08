@@ -3,18 +3,6 @@ import os
 from celery import shared_task
 from django.conf import settings
 
-from apps.core.models.site_config import SiteConfig
-from apps.core.utils.messengers.telegram import TelegramMessenger
-
-
-@shared_task
-def send_telegram_message(telegram_id, message):
-    site_config = SiteConfig.objects.first()
-    tg_messenger = TelegramMessenger(site_config.telegram_bot_token)
-    status = tg_messenger.send_message(chat_id=telegram_id, message=message)
-    return status
-
-
 @shared_task
 def remove_empty_folders(folder_path=''):
     media_root = getattr(settings, 'MEDIA_ROOT', None)

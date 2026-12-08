@@ -21,7 +21,7 @@ class UserExportService(UserImportExportBase):
         headers = [
             'email', 'first_name', 'last_name', 'date_of_birth',
             'phone', 'gender', 'city', 'is_active', 'is_staff',
-            'is_2fa_enabled', 'language', 'about_me', 'telegram_chat_id'
+            'is_2fa_enabled', 'language', 'about_me'
         ]
         writer.writerow(headers)
 
@@ -38,8 +38,7 @@ class UserExportService(UserImportExportBase):
                 'Yes' if user.is_staff else 'No',
                 'Yes' if user.is_2fa_enabled else 'No',
                 user.language,
-                user.about_me or '',
-                str(user.telegram_chat_id) if user.telegram_chat_id else ''
+                user.about_me or ''
             ])
 
         return response
@@ -60,7 +59,6 @@ class UserExportService(UserImportExportBase):
                 'is_2fa_enabled': user.is_2fa_enabled,
                 'language': user.language,
                 'about_me': user.about_me,
-                'telegram_chat_id': user.telegram_chat_id,
                 'is_test': user.is_test,
                 'last_activity': user.last_activity.isoformat() if user.last_activity else None
             }
