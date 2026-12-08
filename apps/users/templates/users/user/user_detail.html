@@ -19,46 +19,44 @@
 
 <div id="profile-tabs" class="uk-switcher uk-margin-top">
     <div>
-        {% if is_owner %}
-            <div class="uk-card uk-card-default app-composer">
-                <div class="uk-card-body">
-                    <form id="post-form" method="post" action="{% url 'posts:post_create' profile.username %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="user_id" value="{{ profile.id }}">
-                        <div class="app-composer-row">
-                            <img src="{{ request.user.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ request.user.full_name }}">
-                            <div class="uk-width-expand">
-                                <textarea name="content"
-                                          id="postContent"
-                                          class="uk-textarea app-composer-input"
-                                          rows="3"
-                                          placeholder="What's new, {{ request.user.first_name|default:'there' }}?"
-                                          required></textarea>
-                            </div>
+        <div class="uk-card uk-card-default app-composer">
+            <div class="uk-card-body">
+                <form id="post-form" method="post" action="{% url 'posts:post_create' profile.username %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ profile.id }}">
+                    <div class="app-composer-row">
+                        <img src="{{ request.user.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ request.user.full_name }}">
+                        <div class="uk-width-expand">
+                            <textarea name="content"
+                                      id="postContent"
+                                      class="uk-textarea app-composer-input"
+                                      rows="3"
+                                      placeholder="{% if is_owner %}What's new, {{ request.user.first_name|default:'there' }}?{% else %}Write on {{ profile.first_name }}'s wall...{% endif %}"
+                                      required></textarea>
                         </div>
-                        <div class="app-composer-toolbar">
-                            <div class="app-composer-tools">
-                                <button class="uk-button uk-button-default app-tool-btn" type="button"
-                                        data-emoji-picker data-target="#postContent"
-                                        uk-tooltip="Emoji" aria-label="Insert emoji">
-                                    <span uk-icon="icon: happy"></span>
-                                </button>
-                                <button class="uk-button uk-button-default app-tool-btn" type="button"
-                                        id="clear-post" uk-tooltip="Clear" aria-label="Clear">
-                                    <span uk-icon="icon: trash"></span>
-                                </button>
-                            </div>
-                            <div class="app-composer-actions">
-                                <span class="app-composer-hint">Ctrl + Enter</span>
-                                <button type="submit" class="uk-button uk-button-primary" id="submit-post" disabled>
-                                    <span class="uk-margin-small-right" uk-icon="icon: commenting"></span>Publish
-                                </button>
-                            </div>
+                    </div>
+                    <div class="app-composer-toolbar">
+                        <div class="app-composer-tools">
+                            <button class="uk-button uk-button-default app-tool-btn" type="button"
+                                    data-emoji-picker data-target="#postContent"
+                                    uk-tooltip="Emoji" aria-label="Insert emoji">
+                                <span uk-icon="icon: happy"></span>
+                            </button>
+                            <button class="uk-button uk-button-default app-tool-btn" type="button"
+                                    id="clear-post" uk-tooltip="Clear" aria-label="Clear">
+                                <span uk-icon="icon: trash"></span>
+                            </button>
                         </div>
-                    </form>
-                </div>
+                        <div class="app-composer-actions">
+                            <span class="app-composer-hint">Ctrl + Enter</span>
+                            <button type="submit" class="uk-button uk-button-primary" id="submit-post" disabled>
+                                <span class="uk-margin-small-right" uk-icon="icon: commenting"></span>Publish
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
-        {% endif %}
+        </div>
 
         <div class="app-section-head">
             <div>

@@ -37,6 +37,18 @@ class PostServiceTests(PostTestMixin, TestCase):
         self.assertEqual(post.user, self.owner)
         self.assertEqual(post.content, 'New post')
 
+    def test_guest_can_post_on_another_wall(self):
+        self.client.force_login(self.other)
+        response = self.client.post(
+            reverse('posts:post_create', kwargs={'username': self.owner.username}),
+            {'content': 'Guest post', 'user_id': self.owner.id},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['success'])
+        post = Post.objects.get(content='Guest post')
+        self.assertEqual(post.author, self.other)
+        self.assertEqual(post.user, self.owner)
+
     def test_create_post_own_wall(self):
         post = PostService.create_post(self.owner, {'content': 'Own wall'})
         self.assertEqual(post.user, self.owner)

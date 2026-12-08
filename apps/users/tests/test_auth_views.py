@@ -12,6 +12,16 @@ from apps.users.models import EmailVerificationToken, PasswordResetToken, User
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class PublicHeaderTests(TestCase):
+    def test_login_page_offers_registration(self):
+        response = self.client.get(reverse('users:login'))
+        self.assertContains(response, 'Create account')
+
+    def test_register_page_offers_sign_in(self):
+        response = self.client.get(reverse('users:register'))
+        self.assertContains(response, 'Sign in')
+
+
 class RegistrationTests(TestCase):
     def setUp(self):
         cache.clear()
