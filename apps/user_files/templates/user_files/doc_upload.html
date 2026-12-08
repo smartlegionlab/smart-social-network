@@ -4,36 +4,55 @@
 
 {% block content %}
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">
-            <i class="bi bi-cloud-upload me-2"></i> Upload a file:
-        </h1>
-
-        <div class="btn-group btn-group-sm">
-            <a href="{% url "files:doc_list" %}" class="btn btn-outline-secondary d-lg-none">
-                <i class="bi bi-arrow-left"></i> My Files
-            </a>
-        </div>
-    </div>
-    <hr>
-    <p class="text-center">Acceptable formats: PDF, DOC, DOCX, TXT.</p>
-    <hr>
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-        {% if form.errors %}
-            <div class="alert alert-danger">
-                <ul>
-                    {% for field, errors in form.errors.items %}
-                        {% for error in errors %}
-                            <li>{{ field|capfirst }}: {{ error }}</li>
-                        {% endfor %}
-                    {% endfor %}
-                </ul>
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: cloud-upload"></span>
+            <div>
+                <h1 class="app-list-title">Upload a file</h1>
+                <div class="app-list-sub">Acceptable formats: PDF, DOC, DOCX, TXT. Up to 30 MB</div>
             </div>
-        {% endif %}
-        <div class="btn-group btn-group-sm">
-            <button class="btn btn-success" type="submit">Upload</button>
+        </div>
+        <a href="{% url "files:doc_list" %}" class="uk-button uk-button-default uk-button-small uk-hidden@l">
+            <span class="uk-margin-small-right" uk-icon="icon: arrow-left"></span>My files
+        </a>
+    </div>
+
+    <form class="uk-card uk-card-default app-form-card" method="post" enctype="multipart/form-data">
+        <div class="uk-card-body">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="uk-margin">
+                    <label class="uk-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div class="uk-form-help">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div class="uk-text-danger uk-margin-small-top">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            {% if form.errors %}
+                <div class="uk-alert uk-alert-danger" uk-alert>
+                    <ul class="uk-list uk-margin-remove-bottom">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>{{ field|capfirst }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <div class="app-form-actions uk-flex uk-grid-small" uk-grid>
+                <div>
+                    <button class="uk-button uk-button-primary" type="submit">
+                        <span class="uk-margin-small-right" uk-icon="icon: upload"></span>Upload
+                    </button>
+                </div>
+            </div>
         </div>
     </form>
 
@@ -41,15 +60,37 @@
 
 {% block js %}
     <script>
-        $(document).ready(function () {
-            $('#id_title, #id_file, #id_description').addClass('form-control');
-
-            $('#id_file').on('change', function () {
-                var file = this.files[0];
-                if (file) {
-                    $('#id_title').val(file.name);
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('form input, form textarea, form select').forEach(function (element) {
+                if (element.type === 'hidden' || element.type === 'submit' || element.type === 'button') {
+                    return;
                 }
+                if (element.type === 'checkbox' || element.type === 'radio') {
+                    element.classList.add('uk-checkbox');
+                    return;
+                }
+                if (element.tagName === 'TEXTAREA') {
+                    element.classList.add('uk-textarea');
+                    return;
+                }
+                if (element.tagName === 'SELECT') {
+                    element.classList.add('uk-select');
+                    return;
+                }
+                element.classList.add('uk-input');
             });
+
+            var fileInput = document.getElementById('id_file');
+            var titleInput = document.getElementById('id_title');
+
+            if (fileInput && titleInput) {
+                fileInput.addEventListener('change', function () {
+                    var file = fileInput.files[0];
+                    if (file) {
+                        titleInput.value = file.name;
+                    }
+                });
+            }
         });
     </script>
 {% endblock %}

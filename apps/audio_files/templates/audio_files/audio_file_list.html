@@ -3,149 +3,161 @@
 
 {% block title %}Music by user {{ profile.full_name }}{% endblock %}
 
-{% block css %}
-<style>
-    #playlist .list-group-item.active {
-        background-color: #0d6efd !important;
-        color: white !important;
-        border-color: #0d6efd !important;
-    }
-
-    #playlist .list-group-item {
-        transition: all 0.3s ease;
-    }
-</style>
-{% endblock %}
-
-
 {% block content %}
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">
-            {% if is_owner %}
-                <i class="bi bi-music-note-list me-2"></i> Smart Audio player
-            {% else %}
-                <i class="bi bi-music-note-list me-2"></i> Music by user {{ profile.full_name }}
-            {% endif %}
-        </h1>
-
-        <div class="btn-group btn-group-sm">
-            <a href="{% url 'users:user_detail' profile.username %}" class="btn btn-outline-secondary d-lg-none">
-                <i class="bi bi-arrow-left"></i> {{ profile.full_name }}
-            </a>
+    <div class="app-list-head">
+        <div class="app-list-head-left">
+            <span class="app-stat-icon" uk-icon="icon: play-circle"></span>
+            <div>
+                <h1 class="app-list-title">
+                    {% if is_owner %}
+                        Smart Audio player
+                    {% else %}
+                        Music by user {{ profile.full_name }}
+                    {% endif %}
+                </h1>
+                <div class="app-list-sub">{{ audio_file_count }} tracks</div>
+            </div>
         </div>
+        <a href="{% url 'users:user_detail' profile.username %}" class="uk-button uk-button-default uk-button-small uk-hidden@l">
+            <span class="uk-margin-small-right" uk-icon="icon: arrow-left"></span>{{ profile.full_name }}
+        </a>
     </div>
-    <hr>
 
     {% if is_owner %}
-        <div>
-            <div class="row">
-                <div class="col-md-12">
-                    <canvas id="visualizer" width="800" height="200"></canvas>
+        <div class="uk-card uk-card-default uk-margin-bottom">
+            <div class="uk-card-body">
+                <canvas id="visualizer" width="800" height="200" class="uk-width-1-1"></canvas>
+
+                <div id="alert" class="uk-alert uk-alert-success app-hidden" uk-alert></div>
+
+                <audio id="audioPlayer" class="app-hidden">
+                    <source src="" type="audio/mpeg">
+                    Your browser does not support the audio element.
+                </audio>
+
+                <div class="uk-flex uk-flex-center uk-grid-small uk-margin-top" uk-grid>
+                    <div>
+                        <a id="addTrackBtn" class="uk-button uk-button-default" href="{% url 'audio_files:audio_file_upload' %}" uk-tooltip="Upload track">
+                            <span class="uk-margin-xsmall-right" uk-icon="icon: plus"></span>
+                            <span uk-icon="icon: cloud-upload"></span>
+                        </a>
+                    </div>
+                    <div>
+                        <button id="prevBtn" class="uk-button uk-button-default" type="button" uk-tooltip="Previous track">
+                            <span uk-icon="icon: arrow-left"></span>
+                        </button>
+                    </div>
+                    <div>
+                        <button id="playPauseBtn" class="uk-button uk-button-primary" type="button" uk-tooltip="Play">
+                            <span class="play-icon" uk-icon="icon: play"></span>
+                            <span class="pause-icon app-hidden">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <rect x="5" y="4" width="4" height="12"></rect>
+                                    <rect x="11" y="4" width="4" height="12"></rect>
+                                </svg>
+                            </span>
+                        </button>
+                    </div>
+                    <div>
+                        <button id="nextBtn" class="uk-button uk-button-default" type="button" uk-tooltip="Next track">
+                            <span uk-icon="icon: arrow-right"></span>
+                        </button>
+                    </div>
+                    <div>
+                        <button id="shuffleBtn" class="uk-button uk-button-default" type="button" uk-tooltip="Shuffle">
+                            <span uk-icon="icon: refresh"></span>
+                        </button>
+                    </div>
                 </div>
-            </div>
 
-            <hr>
-
-            <div id="alert" class="alert alert-success m-3" role="alert" style="display: none;"></div>
-
-            <audio id="audioPlayer" style="display: none;">
-                <source src="" type="audio/mpeg">
-                Your browser does not support the audio element.
-            </audio>
-
-            <div class="text-center">
-                <div class="btn-group btn-group-sm">
-                    <a id="addTrackBtn" class="btn btn-outline-success" href="{% url 'audio_files:audio_file_upload' %}">
-                        + <i class="bi bi-music-note-beamed"></i>
-                    </a>
-                    <button id="prevBtn" class="btn btn-outline-secondary">
-                        <i class="bi bi-skip-backward"></i>
-                    </button>
-                    <button id="playPauseBtn" class="btn btn-outline-primary">
-                        <i class="bi bi-play"></i>
-                    </button>
-                    <button id="nextBtn" class="btn btn-outline-secondary">
-                        <i class="bi bi-skip-forward"></i>
-                    </button>
-                    <button id="shuffleBtn" class="btn btn-outline-warning">
-                        <i class="bi bi-shuffle"></i>
-                    </button>
+                <div class="uk-flex uk-flex-middle uk-flex-wrap uk-grid-small uk-margin-top" uk-grid>
+                    <div class="uk-width-expand@m">
+                        <progress id="progressBar" class="uk-progress" value="0" max="100"></progress>
+                    </div>
+                    <div class="uk-width-auto@m">
+                        <span id="trackTime" class="uk-text-muted uk-text-small uk-text-nowrap">0:00 / 0:00</span>
+                    </div>
+                    <div class="uk-width-auto@m">
+                        <div class="uk-flex uk-flex-middle uk-grid-small" uk-grid>
+                            <div>
+                                <input type="range" id="volume" class="uk-range" min="0" max="1" step="0.1" value="1" aria-label="Volume">
+                            </div>
+                            <div>
+                                <span id="volumePercentage" class="uk-text-muted uk-text-small">100%</span>
+                            </div>
+                            <div>
+                                <button id="muteBtn" class="uk-button uk-button-default uk-button-small" type="button" uk-tooltip="Mute">
+                                    <span class="volume-on">
+                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path d="M3 8h3l4-3v10l-4-3H3z"></path>
+                                            <path d="M13 7a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+                                        </svg>
+                                    </span>
+                                    <span class="volume-off app-hidden">
+                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path d="M3 8h3l4-3v10l-4-3H3z"></path>
+                                            <path d="M13 8l4 4M17 8l-4 4" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+                                        </svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="d-flex align-items-center gap-3 mb-3">
-            <div class="progress flex-grow-1" style="height: 10px; cursor: pointer;">
-                <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0;"></div>
-            </div>
-
-            <div id="trackTime" class="text-muted" style="white-space: nowrap;">
-                0:00 / 0:00
-            </div>
-
-            <div class="d-flex align-items-center gap-2" style="width: 20%;">
-                <input type="range" id="volume" class="form-range" min="0" max="1" step="0.1" value="1">
-                <span id="volumePercentage" class="text-muted">100%</span>
-                <button id="muteBtn" class="btn btn-outline-danger btn-sm">
-                    <i class="bi bi-volume-up"></i>
-                </button>
             </div>
         </div>
     {% else %}
-        <div id="alert" class="alert alert-success m-3" role="alert" style="display: none;"></div>
+        <div id="alert" class="uk-alert uk-alert-success app-hidden" uk-alert></div>
     {% endif %}
 
     {% if has_audio_files %}
-        {% if is_owner %}
-            <ul id="playlist" class="list-group mb-3">
-                {% for audio_file in page_obj %}
-                    <li style="cursor: pointer"
-                        class="list-group-item d-flex justify-content-between align-items-center"
-                        data-src="{{ audio_file.file.url }}"
-                        data-title="{{ audio_file.title }}">
-                        {{ audio_file.title }}
-                        <div class="btn-group btn-group-sm">
-                            <button id="like-btn-{{ audio_file.id }}"
-                                    class="btn btn-like {% if audio_file.is_liked %}liked{% endif %}"
-                                    data-audio-id="{{ audio_file.id }}"
-                                    title="{% if audio_file.is_liked %}Unlike{% else %}Like{% endif %}">
-                                <i class="bi {% if audio_file.is_liked %}bi-heart-fill{% else %}bi-heart{% endif %} like-icon"></i>
-                                <sup id="like-count-{{ audio_file.id }}">{{ audio_file.like_count }}</sup>
-                            </button>
-
-                            {% if is_owner %}
-                                <button class="btn btn-danger btn-sm delete-btn" data-id="{{ audio_file.id }}">
-                                    <i class="bi bi-trash"></i>
+        <ul id="playlist" class="uk-list uk-margin-remove-bottom">
+            {% for audio_file in page_obj %}
+                <li class="app-chat-item"{% if is_owner %} style="cursor: pointer" data-src="{{ audio_file.file.url }}" data-title="{{ audio_file.title }}"{% endif %}>
+                    <span class="uk-text-break">{{ audio_file.title }}</span>
+                    <div class="uk-margin-auto-left uk-flex uk-flex-middle uk-grid-small" uk-grid>
+                        {% if is_owner %}
+                            <div>
+                                <button id="like-btn-{{ audio_file.id }}"
+                                        class="app-action btn-like {% if audio_file.is_liked %}app-action-active{% endif %}"
+                                        type="button"
+                                        data-audio-id="{{ audio_file.id }}"
+                                        uk-tooltip="{% if audio_file.is_liked %}Unlike{% else %}Like{% endif %}">
+                                    <span class="like-icon" uk-icon="icon: heart"></span>
+                                    <sup id="like-count-{{ audio_file.id }}">{{ audio_file.like_count }}</sup>
                                 </button>
-                            {% else %}
+                            </div>
+                            <div>
+                                <button class="uk-button uk-button-danger uk-button-small delete-btn"
+                                        type="button" data-id="{{ audio_file.id }}" uk-tooltip="Delete track">
+                                    <span uk-icon="icon: trash"></span>
+                                </button>
+                            </div>
+                        {% else %}
+                            <div>
                                 <button data-id="{{ audio_file.id }}"
                                         data-profile="{{ profile.id }}"
-                                        class="btn btn-success addAudioFile">
-                                    + Add
+                                        class="uk-button uk-button-primary uk-button-small addAudioFile"
+                                        type="button">
+                                    <span class="uk-margin-xsmall-right" uk-icon="icon: plus"></span>Add
                                 </button>
-                            {% endif %}
-                        </div>
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <ul class="list-group">
-                {% for audio_file in page_obj %}
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        {{ audio_file.title }}
-                        <button data-id="{{ audio_file.id }}" data-profile="{{ profile.id }}"
-                                class="btn btn-success addAudioFile">+ Add
-                        </button>
-                    </li>
-                {% endfor %}
-            </ul>
+                            </div>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if page_obj.has_other_pages %}
+            {% include "paginator.html" %}
         {% endif %}
-        {% if page_obj.has_other_pages %} {% include "paginator.html" %} {% endif %}
     {% else %}
-            <div class="alert alert-primary" role="alert">
-                Music not found...
+        <div class="uk-card uk-card-default">
+            <div class="app-empty">
+                <span uk-icon="icon: album; ratio: 1.6"></span>
+                <p class="uk-margin-remove">Music not found.</p>
             </div>
+        </div>
     {% endif %}
 
 {% endblock %}
