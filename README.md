@@ -500,7 +500,7 @@ Copyright (c) 2025, Alexander Suvorov
 
 ![Smart Social Network Visits](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/visits.png)
 
-![Smart Social Network Notifications](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/notofocations.png)
+![Smart Social Network Notifications](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/notifications.png)
 
 ![Smart Social Network Search](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/search.png)
 
