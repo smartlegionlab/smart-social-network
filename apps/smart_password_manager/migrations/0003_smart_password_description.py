@@ -8,6 +8,18 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        migrations.RemoveIndex(
+            model_name='smartpassword',
+            name='smart_passw_user_id_4dadb3_idx',
+        ),
+        migrations.RemoveIndex(
+            model_name='smartpassword',
+            name='smart_passw_public__129289_idx',
+        ),
+        migrations.RemoveIndex(
+            model_name='smartpassword',
+            name='smart_passw_login_9cfeb5_idx',
+        ),
         migrations.RenameField(
             model_name='smartpassword',
             old_name='login',
@@ -22,5 +34,17 @@ class Migration(migrations.Migration):
             model_name='smartpassword',
             name='length',
             field=models.PositiveSmallIntegerField(default=16),
+        ),
+        migrations.AddIndex(
+            model_name='smartpassword',
+            index=models.Index(fields=['user', 'created_at'], name='smart_pass_user_created_idx'),
+        ),
+        migrations.AddIndex(
+            model_name='smartpassword',
+            index=models.Index(fields=['public_key'], name='smart_pass_public_key_idx'),
+        ),
+        migrations.AddIndex(
+            model_name='smartpassword',
+            index=models.Index(fields=['description'], name='smart_pass_descr_idx'),
         ),
     ]

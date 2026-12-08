@@ -26,9 +26,9 @@ class SmartPassword(models.Model):
     class Meta:
         ordering = ['-created_at']
         indexes = [
-            models.Index(fields=['user', 'created_at']),
-            models.Index(fields=['public_key']),
-            models.Index(fields=['description']),
+            models.Index(fields=['user', 'created_at'], name='smart_pass_user_created_idx'),
+            models.Index(fields=['public_key'], name='smart_pass_public_key_idx'),
+            models.Index(fields=['description'], name='smart_pass_descr_idx'),
         ]
 
     def __str__(self):
