@@ -10,10 +10,7 @@ from apps.smart_password_manager.services import SmartPasswordService
 def smart_password_delete_view(request, smart_pass_id):
     try:
         SmartPasswordService.delete_smart_password(smart_pass_id, request.user)
-        messages.success(request, 'Smart Password deleted successfully!')
-    except ValidationError as e:
-        messages.error(request, e.messages[0])
-    except Exception as e:
-        print(e)
-        messages.error(request, 'Error deleting smart password')
+        messages.success(request, 'Smart password deleted.')
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
     return redirect('app_hub:smart_password_manager:smart_password_list')

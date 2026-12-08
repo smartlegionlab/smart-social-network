@@ -3,43 +3,42 @@
 {% block title %}Apps{% endblock %}
 
 {% block content %}
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">
-            <i class="bi bi-terminal me-2"></i> Apps:
-        </h1>
-
-        <div class="btn-group btn-group-sm">
-            <a href="{% url 'users:user_detail' profile.username %}" class="btn btn-outline-secondary d-lg-none">
-                <i class="bi bi-arrow-left"></i> {{ profile.full_name }}
-            </a>
+<div class="app-list-head">
+    <div class="app-list-head-left">
+        <span class="app-stat-icon" uk-icon="icon: grid"></span>
+        <div>
+            <h1 class="app-list-title">Apps</h1>
+            <div class="app-list-sub">Built-in tools available for your account</div>
         </div>
     </div>
-    <hr>
+</div>
 
-    <ul class="list-group">
-        <li class="list-group-item d-flex justify-content-between align-items-center">
-
-            <a class="text-decoration-none" href="{% url "app_hub:smart_password_manager:smart_password_list" %}">
-                <span class="text-primary">
-                    <i class="bi bi-google-play"></i>
-                    <i class="bi bi-window-sidebar"></i>
-                    Smart Password Manager
-                    <sup>Web Application</sup>
-                </span>
-            </a>
-
-            <div class="btn-group btn-group-sm">
-                <a class="btn btn-secondary" href="{% url "app_hub:smart_password_manager:smart_password_list" %}">
-                    <i class="bi bi-arrow-bar-right"></i>
-                    Start
-                </a>
-                <a target="_blank" rel="noopener noreferrer" class="btn btn-info" href="https://github.com/smartlegionlab/smartpasslib/">
-                    <i class="bi bi-git"></i>
-                    Help
-                </a>
+<div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@m" uk-grid>
+    <div>
+        <div class="uk-card uk-card-default uk-card-body">
+            <div class="uk-flex uk-flex-middle uk-grid-small" uk-grid>
+                <div class="uk-width-auto">
+                    <span class="app-feature-icon" uk-icon="icon: lock"></span>
+                </div>
+                <div class="uk-width-expand">
+                    <h2 class="uk-card-title uk-margin-remove-bottom">Smart Password Manager</h2>
+                    <div class="uk-text-muted">Passwords generated from a secret phrase, stored as metadata only</div>
+                </div>
             </div>
-        </li>
-    </ul>
-
+            <div class="uk-flex uk-grid-small uk-margin-top" uk-grid>
+                <div>
+                    <a class="uk-button uk-button-primary" href="{% url 'app_hub:smart_password_manager:smart_password_list' %}">
+                        <span class="uk-margin-small-right" uk-icon="icon: arrow-right"></span>Open
+                    </a>
+                </div>
+                <div>
+                    <a class="uk-button uk-button-default" target="_blank" rel="noopener noreferrer"
+                       href="https://github.com/smartlegionlab/smartpasslib/">
+                        <span class="uk-margin-small-right" uk-icon="icon: github"></span>Library
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

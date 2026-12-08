@@ -11,8 +11,7 @@ def smart_password_list_view(request):
     smart_passwords = SmartPasswordService.get_user_smart_passwords(request.user)
     password_count = smart_passwords.count()
     paginator = CachedCountPaginator(smart_passwords, 10, password_count)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+    page_obj = paginator.get_page(request.GET.get('page'))
 
     context = {
         'password': password,
