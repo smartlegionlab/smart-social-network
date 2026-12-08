@@ -53,24 +53,20 @@ router = DefaultRouter()
 router.register(r'api/users', UserViewSet, basename='profiles-api')
 router.register(r'api/profile-auth-logs', UserAuthLogViewSet, basename='profile-auth-logs-api')
 
-# Admin panel
 urlpatterns = [
     path('', admin_panel_view, name='admin_panel'),
 ]
 
-# System info
 urlpatterns += [
     path('system-info/', system_info_detail_view, name='system_info'),
     path('system-info/update/', system_info_update_view, name='system_info_update'),
 ]
 
-# Site Config
 urlpatterns += [
     path('site-config/', site_config_detail_view, name='site_config'),
     path('site-config/update/', site_config_update_view, name='site_config_update'),
 ]
 
-# References
 urlpatterns += [
     path('references/', reference_list_view, name='reference_list'),
     path('references/emoji/', emoji_list_view, name='emoji_list'),
@@ -86,7 +82,6 @@ urlpatterns += [
 ]
 
 
-# Articles
 urlpatterns += [
     path('articles/', article_list_view, name='article_list'),
     path('articles/create/', article_create_view, name='article_create'),
@@ -95,7 +90,6 @@ urlpatterns += [
     path('articles/<int:pk>/update/', article_update_view, name='article_edit'),
 ]
 
-# Users
 urlpatterns += [
     path('users/', user_list_view, name='admin_user_list'),
     path('users/<int:pk>/detail/', user_detail_view, name='admin_user_detail'),
@@ -109,7 +103,6 @@ urlpatterns += [
     path('users/import/', users_import_view, name='admin_import_users'),
 ]
 
-# User auth logs
 urlpatterns += [
     path('auth-logs/<int:pk>/history/', auth_log_list_view, name='admin_user_auth_logs'),
     path('auth-logs/<int:pk>/clear/', auth_logs_clear_view, name='admin_user_auth_log_all_delete'),
@@ -120,7 +113,6 @@ urlpatterns += [
          name='admin_user_auth_refresh_ip_info'),
 ]
 
-# User reports
 urlpatterns += [
     path('reports/', user_report_list_view, name='user_reports'),
     path('reports/<int:report_id>/detail/',
@@ -135,7 +127,6 @@ urlpatterns += [
     path('reports/status/update/', user_report_status_update_view, name='admin_user_report_status_update'),
 ]
 
-# API
 urlpatterns += [
 
     path('', include(router.urls)),

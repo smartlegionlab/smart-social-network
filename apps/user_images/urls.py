@@ -14,7 +14,6 @@ from apps.user_images.views.image_visibility import image_visibility_toggle_view
 
 app_name = 'user_images'
 
-# Audio
 urlpatterns = [
     path('', image_list_view, name='user_image_list'),
     path('upload/', image_upload_view, name='image_upload'),

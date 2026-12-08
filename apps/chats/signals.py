@@ -13,7 +13,6 @@ def message_created_handler(sender, instance, created, **kwargs):
         chat.save()
         participants = chat.participants.exclude(id=instance.sender.id)
 
-        # Idea: use celery!
         for participant in participants:
             status, created = ChatStatus.objects.get_or_create(
                 chat=chat,

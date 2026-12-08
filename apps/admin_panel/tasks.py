@@ -1,5 +1,4 @@
 import json
-# import time
 from celery import shared_task
 from django.core.cache import cache
 from io import StringIO
@@ -28,7 +27,6 @@ def import_profiles_task(self, file_content, file_format, task_id):
             'errors': errors[:20]
         }
         cache.set(f'import_task_{task_id}', current_data, timeout=3600)
-        # time.sleep(0.1)
 
     try:
         if file_format == 'csv':

@@ -8,7 +8,6 @@ from apps.audio_files.views.audio_file_upload import audio_file_upload_view
 
 app_name = 'audio_files'
 
-# Audio
 urlpatterns = [
     path('', audio_file_list_view, name='audio_file_list'),
     path('upload/', audio_file_upload_view, name='audio_file_upload'),

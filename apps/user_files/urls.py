@@ -8,7 +8,6 @@ from apps.user_files.views.document.doc_upload import doc_upload_view
 
 app_name = 'files'
 
-# Audio
 urlpatterns = [
     path('documents/@<str:username>/', doc_list_view, name='user_doc_list'),
     path('documents/', doc_list_view, name='doc_list'),
