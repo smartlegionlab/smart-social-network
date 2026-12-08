@@ -1,21 +1,181 @@
-<div class="uk-margin-small-top">
-    <button type="button" class="uk-button uk-button-default uk-button-small" id="changePhotoBtn">
-        {% if profile.avatar %}Change photo{% else %}Set photo{% endif %}
-    </button>
-    {% if profile.avatar %}
-        <button type="button" class="uk-button uk-button-danger uk-button-small" id="resetPhoto">Reset</button>
-    {% endif %}
-</div>
+<input type="file" id="avatarInput" class="app-hidden"
+       accept="image/png,image/jpeg,image/gif,image/webp">
 
-<form action="{% url 'users:avatar_upload' %}" id="uploadForm" method="post" enctype="multipart/form-data"
-      class="uk-margin-small-top" style="display: none;">
-    {% csrf_token %}
-    <div class="uk-flex uk-grid-small" uk-grid>
-        <div class="uk-width-expand">
-            <input type="file" name="avatar" accept="image/*" class="uk-input" required>
-        </div>
-        <div class="uk-width-auto">
-            <button type="submit" class="uk-button uk-button-primary uk-button-small">Upload</button>
-        </div>
-    </div>
-</form>
+<progress id="avatarProgress" class="uk-progress app-hidden" value="0" max="100"></progress>
+
+<div class="app-avatar-actions">
+    <button type="button" class="uk-button uk-button-default uk-button-small" id="avatarPickBtnSide">
+        <span class="uk-margin-small-right" uk-icon="icon: image"></span>Choose file
+    </button>
+    <button type="button" class="uk-button uk-button-danger uk-button-small" id="resetPhoto"
+            {% if not profile.avatar %}hidden{% endif %}>
+        <span class="uk-margin-small-right" uk-icon="icon: refresh"></span>Reset
+    </button>
+</div>
+<div class="app-avatar-hint">PNG, JPEG, GIF or WebP, up to 5 MB. Drag and drop works too.</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var uploader = document.getElementById('avatarUploader');
+        var input = document.getElementById('avatarInput');
+        var progress = document.getElementById('avatarProgress');
+        var resetButton = document.getElementById('resetPhoto');
+        var pickButtons = [
+            document.getElementById('avatarPickBtn'),
+            document.getElementById('avatarPickBtnSide')
+        ].filter(Boolean);
+
+        if (!uploader || !input) {
+            return;
+        }
+
+        var maxSize = 5 * 1024 * 1024;
+        var allowed = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+        var images = document.querySelectorAll('.js-user-avatar');
+
+        function applyAvatar(url) {
+            var busted = url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now();
+            images.forEach(function (image) {
+                image.src = busted;
+            });
+        }
+
+        function errorText(file) {
+            if (!allowed.includes(file.type)) {
+                return 'Use PNG, JPEG, GIF or WebP.';
+            }
+            if (file.size > maxSize) {
+                return 'Image is larger than 5 MB.';
+            }
+            return '';
+        }
+
+        function upload(file) {
+            var problem = errorText(file);
+            if (problem) {
+                appNotify(problem, 'danger');
+                return;
+            }
+
+            var preview = document.getElementById('profileAvatarImage');
+            var original = preview ? preview.src : '';
+            if (preview) {
+                preview.src = URL.createObjectURL(file);
+            }
+
+            var body = new FormData();
+            body.append('avatar', file);
+            body.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+            progress.hidden = false;
+            progress.classList.remove('app-hidden');
+            progress.value = 0;
+
+            var request = new XMLHttpRequest();
+            request.open('POST', '{% url "users:avatar_upload" %}');
+            request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            request.setRequestHeader('X-CSRFToken', '{{ csrf_token }}');
+            request.upload.addEventListener('progress', function (event) {
+                if (event.lengthComputable) {
+                    progress.value = Math.round((event.loaded / event.total) * 100);
+                }
+            });
+            request.addEventListener('load', function () {
+                progress.classList.add('app-hidden');
+                progress.hidden = true;
+                var data = {};
+                try {
+                    data = JSON.parse(request.responseText);
+                } catch (error) {
+                    data = {status: 'error', message: 'Unexpected server response.'};
+                }
+                if (request.status === 200 && data.status === 'success') {
+                    applyAvatar(data.avatar_url);
+                    if (resetButton) {
+                        resetButton.hidden = false;
+                    }
+                    appNotify(data.message, 'success');
+                    return;
+                }
+                if (preview) {
+                    preview.src = original;
+                }
+                appNotify(data.message || 'Upload failed.', 'danger');
+            });
+            request.addEventListener('error', function () {
+                progress.classList.add('app-hidden');
+                progress.hidden = true;
+                if (preview) {
+                    preview.src = original;
+                }
+                appNotify('Network error while uploading.', 'danger');
+            });
+            request.send(body);
+        }
+
+        pickButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                input.click();
+            });
+        });
+
+        input.addEventListener('change', function () {
+            if (input.files && input.files[0]) {
+                upload(input.files[0]);
+            }
+            input.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach(function (name) {
+            uploader.addEventListener(name, function (event) {
+                event.preventDefault();
+                uploader.classList.add('app-avatar-drop-active');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(function (name) {
+            uploader.addEventListener(name, function (event) {
+                event.preventDefault();
+                uploader.classList.remove('app-avatar-drop-active');
+            });
+        });
+
+        uploader.addEventListener('drop', function (event) {
+            var file = event.dataTransfer && event.dataTransfer.files[0];
+            if (file) {
+                upload(file);
+            }
+        });
+
+        if (resetButton) {
+            resetButton.addEventListener('click', function () {
+                if (!confirm('Restore the default avatar?')) {
+                    return;
+                }
+                var body = new URLSearchParams();
+                body.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+                fetch('{% url "users:avatar_reset" %}', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: body,
+                    credentials: 'same-origin'
+                }).then(function (response) {
+                    return response.json();
+                }).then(function (data) {
+                    if (data.status !== 'success') {
+                        appNotify(data.message || 'Reset failed.', 'danger');
+                        return;
+                    }
+                    applyAvatar(data.avatar_url);
+                    resetButton.hidden = true;
+                    appNotify(data.message, 'success');
+                }).catch(function () {
+                    appNotify('Network error.', 'danger');
+                });
+            });
+        }
+    });
+</script>

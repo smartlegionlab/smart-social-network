@@ -186,33 +186,5 @@
             });
         });
 
-        var changePhotoBtn = document.getElementById('changePhotoBtn');
-        if (changePhotoBtn) {
-            changePhotoBtn.addEventListener('click', function () {
-                var form = document.getElementById('uploadForm');
-                if (form) {
-                    form.style.display = form.style.display === 'none' ? 'block' : 'none';
-                }
-            });
-        }
-
-        var resetPhoto = document.getElementById('resetPhoto');
-        if (resetPhoto) {
-            resetPhoto.addEventListener('click', function () {
-                if (!confirm('Remove the profile photo and use the default avatar?')) {
-                    return;
-                }
-                var body = new URLSearchParams();
-                body.append('csrfmiddlewaretoken', csrfToken);
-                fetch("{% url 'users:avatar_reset' %}", {
-                    method: 'POST',
-                    headers: {'X-CSRFToken': csrfToken},
-                    body: body,
-                    credentials: 'same-origin'
-                }).then(function () {
-                    location.reload();
-                });
-            });
-        }
     });
 </script>
