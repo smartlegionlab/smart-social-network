@@ -1,10 +1,4 @@
-# Smart Social Network <sup>v1.3.1</sup>
-
-Self-hosted social platform built with Django: profiles, friends, real-time chats, posts, media libraries, a news section and a built-in smart password manager.
-
-The project is a solo experiment: one developer, about six months of work a few hours a day, no team and no external funding. The goal was to check how far a single person can take a full-featured social platform without cutting corners on architecture, security or UI.
-
-![Smart Social Network](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/smart_social_network.png)
+# Smart Social Network
 
 ---
 
@@ -24,6 +18,14 @@ The project is a solo experiment: one developer, about six months of work a few 
 [![GitHub stars](https://img.shields.io/github/stars/smartlegionlab/smart-social-network?style=social)](https://github.com/smartlegionlab/smart-social-network/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/smartlegionlab/smart-social-network?style=social)](https://github.com/smartlegionlab/smart-social-network/network/members)
 ![GitHub top language](https://img.shields.io/github/languages/top/smartlegionlab/smart-social-network)
+
+---
+
+Self-hosted social platform built with Django: profiles, friends, real-time chats, posts, media libraries, a news section and a built-in smart password manager.
+
+The project is a solo experiment: one developer, about six months of work a few hours a day, no team and no external funding. The goal was to check how far a single person can take a full-featured social platform without cutting corners on architecture, security or UI.
+
+![Smart Social Network](https://github.com/smartlegionlab/smart-social-network/raw/master/data/images/smart_social_network.png)
 
 ---
 
