@@ -451,13 +451,26 @@ img.app-avatar {
 }
 
 .uk-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
     border-radius: 10px;
     text-transform: none;
     font-weight: 600;
-    line-height: 40px;
+    font-size: 0.9rem;
+    line-height: 1.2;
     min-height: 40px;
     padding: 0 20px;
+    vertical-align: middle;
+    text-align: center;
+    white-space: normal;
     transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.uk-button .uk-icon {
+    flex: 0 0 auto;
 }
 
 .uk-button-default {
@@ -511,8 +524,13 @@ img.app-avatar {
 }
 
 .uk-button-text {
-    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    min-height: 0;
     padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--primary);
 }
 
 .uk-button-text:hover {
@@ -521,13 +539,22 @@ img.app-avatar {
 
 .uk-button-small {
     padding: 0 14px;
-    line-height: 34px;
+    line-height: 1.2;
     min-height: 34px;
     font-size: 0.85rem;
     font-weight: 600;
 }
 
+.uk-button-large {
+    min-height: 48px;
+    padding: 0 28px;
+    font-size: 1rem;
+}
+
 .uk-button-link {
+    display: inline;
+    min-height: 0;
+    padding: 0;
     color: var(--muted);
     font-weight: 500;
 }
@@ -1349,6 +1376,7 @@ code {
 
 .app-danger-action .uk-button {
     white-space: nowrap;
+    flex: 0 0 auto;
 }
 
 .app-code {
@@ -1761,7 +1789,8 @@ code {
     height: 24px;
     min-width: 24px;
     padding: 0 4px;
-    line-height: 24px;
+    line-height: 1;
+    gap: 0;
     color: var(--muted);
 }
 
@@ -2706,8 +2735,10 @@ table.dataTable.no-footer {
     width: 32px;
     min-width: 32px;
     height: 32px;
+    min-height: 32px;
     padding: 0;
-    line-height: 32px;
+    line-height: 1;
+    gap: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3025,12 +3056,6 @@ table.dataTable.no-footer {
 
 .uk-button {
     max-width: 100%;
-    white-space: normal;
-    line-height: 1.35;
-}
-
-.uk-button-small {
-    white-space: nowrap;
 }
 
 .uk-label,

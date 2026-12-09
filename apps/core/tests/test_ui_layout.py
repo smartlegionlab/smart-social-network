@@ -93,7 +93,23 @@ class LayoutGuardStyleTests(SimpleTestCase):
 
     def test_buttons_keep_comfortable_height(self):
         self.assertRegex(self.css, r'\.uk-button \{\s*[^}]*min-height: 40px')
-        self.assertRegex(self.css, r'\.uk-button-small \{\s*[^}]*line-height: 34px')
+        self.assertRegex(self.css, r'\.uk-button-small \{\s*[^}]*min-height: 34px')
+
+    def test_buttons_center_content_with_flexbox(self):
+        block = self.css.split('.uk-button {', 1)[1].split('}', 1)[0]
+        self.assertIn('display: inline-flex', block)
+        self.assertIn('align-items: center', block)
+        self.assertIn('justify-content: center', block)
+        self.assertIn('line-height: 1.2', block)
+        self.assertNotIn('line-height: 40px', block)
+
+    def test_no_line_height_override_breaks_buttons(self):
+        self.assertNotRegex(self.css, r'\.uk-button \{\s*[^}]*line-height: (?:1\.35|40px)')
+
+    def test_small_buttons_keep_centered_line_height(self):
+        block = self.css.split('.uk-button-small {', 1)[1].split('}', 1)[0]
+        self.assertIn('line-height: 1.2', block)
+        self.assertNotIn('line-height: 34px', block)
 
     def test_danger_button_is_soft_not_solid(self):
         self.assertRegex(self.css, r'\.uk-button-danger \{\s*[^}]*background: rgba\(248, 81, 73, 0\.12\)')
