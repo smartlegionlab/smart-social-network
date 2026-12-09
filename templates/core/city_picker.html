@@ -1,0 +1,37 @@
+{% load static %}
+<div class="app-city-picker" data-city-picker>
+    <div class="app-city-picker-input" data-city-input>
+        <span class="app-city-picker-icon" uk-icon="icon: location"></span>
+        <input type="text"
+               class="uk-input app-city-picker-field"
+               placeholder="Start typing a city name"
+               autocomplete="off"
+               role="combobox"
+               aria-autocomplete="list"
+               aria-expanded="false"
+               aria-controls="cityPickerList"
+               data-city-field>
+        <button type="button"
+                class="app-city-picker-clear"
+                aria-label="Clear city"
+                data-city-clear
+                hidden>
+            <span uk-icon="icon: close"></span>
+        </button>
+    </div>
+    <ul class="app-city-picker-list"
+        id="cityPickerList"
+        role="listbox"
+        data-city-list
+        hidden></ul>
+</div>
+<select name="city"
+        id="id_city"
+        class="app-city-picker-native"
+        data-city-native
+        aria-hidden="true"
+        tabindex="-1">
+    {% for value, label in city_choices %}
+        <option value="{{ value }}"{% if value == current_city %} selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+</select>

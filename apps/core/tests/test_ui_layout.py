@@ -27,11 +27,13 @@ class NotificationCenterMarkupTests(SimpleTestCase):
         self.assertIn('uk-dropdown', source)
         self.assertNotIn('<li', source)
 
-    def test_navigation_embeds_bell_once(self):
+    def test_navigation_embeds_bell_in_mobile_and_desktop_header(self):
         template = get_template('nav.html')
         with open(template.origin.name, encoding='utf-8') as handle:
             source = handle.read()
-        self.assertEqual(source.count('core/notification_panel.html'), 1)
+        self.assertEqual(source.count('core/notification_panel.html'), 2)
+        self.assertIn('app-navbar-mobile', source)
+        self.assertIn('uk-hidden@l', source)
         self.assertIn('app-bell-nav-item', source)
         self.assertNotIn('notification_icon', source)
 
@@ -83,7 +85,27 @@ class LayoutGuardStyleTests(SimpleTestCase):
     def test_selectize_is_themed_for_dark_mode(self):
         self.assertIn('.selectize-control.single .selectize-input', self.css)
         self.assertIn('.selectize-dropdown', self.css)
-        self.assertIn('z-index: 1200 !important', self.css)
+
+    def test_city_picker_styles(self):
+        self.assertIn('.app-city-picker-field.uk-input', self.css)
+        self.assertIn('.app-city-picker-list', self.css)
+        self.assertIn('.app-city-picker-native', self.css)
+
+    def test_buttons_keep_comfortable_height(self):
+        self.assertRegex(self.css, r'\.uk-button \{\s*[^}]*min-height: 40px')
+        self.assertRegex(self.css, r'\.uk-button-small \{\s*[^}]*line-height: 34px')
+
+    def test_danger_button_is_soft_not_solid(self):
+        self.assertRegex(self.css, r'\.uk-button-danger \{\s*[^}]*background: rgba\(248, 81, 73, 0\.12\)')
+
+    def test_badge_adapts_to_button(self):
+        self.assertIn('.uk-button .uk-badge', self.css)
+        self.assertIn('.uk-button-primary .uk-badge', self.css)
+        self.assertIn('.uk-button-danger .uk-badge', self.css)
+
+    def test_mobile_header_has_bell(self):
+        self.assertIn('.app-navbar-mobile', self.css)
+        self.assertIn('@media (min-width: 1200px)', self.css)
 
     def test_global_overflow_guards(self):
         self.assertIn('.app-body {\n    overflow-x: hidden;\n}', self.css)
@@ -112,16 +134,44 @@ class SettingsPageMarkupTests(TestCase):
         City.objects.create(name='Testville', region='Test region')
         self.client.force_login(self.user)
 
-    def test_city_field_has_selectize_hook(self):
+    def test_city_picker_markup(self):
         response = self.client.get(reverse('users:user_update'))
         self.assertEqual(response.status_code, 200)
         content = response.content.decode()
-        self.assertIn('vendors/selectize/selectize.min.js', content)
-        self.assertIn('vendors/selectize/selectize.css', content)
-        self.assertIn("getElementById('id_city')", content)
-        self.assertIn('dropdownParent', content)
+        self.assertIn('data-city-picker', content)
+        self.assertIn('data-city-field', content)
+        self.assertIn('data-city-list', content)
+        self.assertIn('data-city-native', content)
+        self.assertIn('core/city_picker.js', content)
         self.assertIn('id="id_city"', content)
         self.assertIn('Testville', content)
+        self.assertNotIn('selectize.min.js', content)
+        self.assertNotIn('vendors/selectize/selectize.css', content)
+
+    def test_city_picker_keeps_selected_city(self):
+        city = City.objects.get(name='Testville')
+        self.user.city = city
+        self.user.save(update_fields=['city'])
+        response = self.client.get(reverse('users:user_update'))
+        self.assertEqual(response.context['current_city'], str(city.pk))
+        self.assertIn('selected', response.content.decode())
+
+    def test_city_can_be_saved_from_picker(self):
+        city = City.objects.get(name='Testville')
+        response = self.client.post(reverse('users:user_update'), {
+            'email': self.user.email,
+            'first_name': self.user.first_name,
+            'last_name': self.user.last_name,
+            'gender': 'F',
+            'about_me': '',
+            'username': self.user.username,
+            'phone': '',
+            'city': str(city.pk),
+            'date_of_birth': '',
+        })
+        self.assertRedirects(response, reverse('users:current_user'))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.city_id, city.pk)
 
     def test_delete_block_uses_danger_row(self):
         response = self.client.get(reverse('users:user_update'))

@@ -18,6 +18,9 @@
             </div>
             <div class="uk-navbar-right">
                 {% if request.user.is_authenticated %}
+                    <ul class="uk-navbar-nav uk-hidden@l app-navbar-mobile">
+                        <li class="app-bell-nav-item">{% include "core/notification_panel.html" %}</li>
+                    </ul>
                     <ul class="uk-navbar-nav uk-visible@l app-navbar-actions">
                         <li data-counter-host>
                             <a class="app-icon-link" href="{% url 'users:current_user' %}" uk-tooltip="Profile">
