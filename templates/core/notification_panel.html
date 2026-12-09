@@ -1,0 +1,25 @@
+{% load static %}
+<div class="app-bell-shell">
+    <button type="button"
+            class="app-bell"
+            data-notification-center
+            uk-toggle="target: #appNotifications"
+            aria-label="Notifications">
+        <span class="app-bell-icon" uk-icon="icon: bell"></span>
+        <span class="uk-badge app-bell-badge" data-notification-total hidden></span>
+    </button>
+    <div id="appNotifications" class="app-bell-panel uk-dropdown" data-notification-panel uk-dropdown="mode: click; pos: bottom-right; offset: 12">
+        <div class="app-bell-head">
+            <span class="app-bell-title">Notifications</span>
+            <a class="uk-link-text app-bell-all" href="{% url 'notices:notice_list' %}">Open all</a>
+        </div>
+        <div class="app-bell-empty" data-notification-empty>
+            <span uk-icon="icon: bell"></span>
+            <p class="uk-margin-remove">Nothing new right now</p>
+        </div>
+        <ul class="uk-list uk-list-divider app-bell-list" data-notification-list></ul>
+        <div class="app-bell-foot">
+            <a class="uk-button uk-button-primary uk-button-small uk-width-1-1" href="{% url 'notices:notice_list' %}">View notifications</a>
+        </div>
+    </div>
+</div>

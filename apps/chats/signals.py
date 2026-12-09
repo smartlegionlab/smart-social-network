@@ -3,7 +3,7 @@ from django.dispatch import receiver
 
 from apps.chats.models.chat import ChatStatus
 from apps.chats.models.message import ChatMessage
-from apps.core.utils.websocket import send_group_message
+from apps.core.utils.websocket import push_counters
 
 
 @receiver(post_save, sender=ChatMessage)
@@ -30,4 +30,4 @@ def message_created_handler(sender, instance, created, **kwargs):
         ).values_list('user_id', flat=True)
 
         for participant_id in set(notified_ids):
-            send_group_message(f'counters_{participant_id}', 'refresh_indicators')
+            push_counters(participant_id)

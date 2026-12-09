@@ -120,7 +120,14 @@
             }
 
             if (window.jQuery && jQuery.fn.selectize) {
-                jQuery('#id_city').selectize({respect_word_boundaries: false});
+                jQuery('#id_city').selectize({
+                    respect_word_boundaries: false,
+                    allowEmptyOption: true,
+                    openOnFocus: true,
+                    closeAfterSelect: true,
+                    dropdownParent: 'body',
+                    create: false
+                });
             }
         });
     </script>

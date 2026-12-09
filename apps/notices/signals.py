@@ -1,7 +1,7 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-from apps.core.utils.websocket import send_websocket_notification, send_group_message
+from apps.core.utils.websocket import push_counters, send_websocket_notification
 from apps.notices.models import UserNotice
 
 
@@ -9,4 +9,4 @@ from apps.notices.models import UserNotice
 def send_notification(sender, instance, created, **kwargs):
     if created:
         send_websocket_notification(instance)
-        send_group_message(f'counters_{instance.recipient_id}', 'refresh_indicators')
+        push_counters(instance.recipient_id)

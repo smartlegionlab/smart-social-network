@@ -6,7 +6,7 @@
 {% if profile %}
     <div class="app-widget app-profile-card">
         <div class="app-profile-avatar-wrap" id="avatarUploader">
-            {% if is_owner %}
+                {% if is_owner %}
                 <img id="profileAvatarImage" src="{{ profile.get_avatar_url }}" class="app-avatar app-avatar-xl js-user-avatar" alt="{{ profile.full_name }}">
                 {% if avatar_setting %}
                     <button type="button" class="app-avatar-edit" id="avatarPickBtn" uk-tooltip="Change photo" aria-label="Change photo">
@@ -77,19 +77,19 @@
             {% if is_owner %}
                 <li class="uk-nav-header app-nav-header">Main</li>
                 <li class="{% if active_page == 'profile' %}uk-active{% endif %}">
-                    <a href="{% url 'users:current_user' %}"><span uk-icon="icon: home"></span><span>Profile</span></a>
+                    <a href="{% url 'users:current_user' %}"><span uk-icon="icon: home"></span><span>Profile</span><span class="uk-badge uk-margin-small-left" data-badge="new_posts" hidden></span></a>
                 </li>
                 <li class="{% if active_page == 'chats' %}uk-active{% endif %}">
-                    <a href="{% url 'chats:active_chat_list' %}"><span uk-icon="icon: mail"></span><span>Chats</span></a>
+                    <a href="{% url 'chats:active_chat_list' %}"><span uk-icon="icon: mail"></span><span>Chats</span><span class="uk-badge uk-margin-small-left" data-badge="messages" hidden></span></a>
                 </li>
                 <li class="{% if active_page == 'friends' %}uk-active{% endif %}">
-                    <a href="{% url 'friends:friend_list' %}"><span uk-icon="icon: users"></span><span>Friends</span></a>
+                    <a href="{% url 'friends:friend_list' %}"><span uk-icon="icon: users"></span><span>Friends</span><span class="uk-badge uk-margin-small-left" data-badge="friend_requests" hidden></span></a>
                 </li>
                 <li class="{% if active_page == 'visits' %}uk-active{% endif %}">
-                    <a href="{% url 'visits:guest_visits' %}"><span uk-icon="icon: eye"></span><span>Visits</span></a>
+                    <a href="{% url 'visits:guest_visits' %}"><span uk-icon="icon: eye"></span><span>Visits</span><span class="uk-badge uk-margin-small-left" data-badge="new_views" hidden></span></a>
                 </li>
                 <li class="{% if active_page == 'notices' %}uk-active{% endif %}">
-                    <a href="{% url 'notices:notice_list' %}"><span uk-icon="icon: bell"></span><span>Notifications</span></a>
+                    <a href="{% url 'notices:notice_list' %}"><span uk-icon="icon: bell"></span><span>Notifications</span><span class="uk-badge uk-margin-small-left" data-badge="notifications" hidden></span></a>
                 </li>
                 <li class="{% if active_page == 'search' %}uk-active{% endif %}">
                     <a href="{% url 'users:users_search' %}"><span uk-icon="icon: search"></span><span>Search users</span></a>

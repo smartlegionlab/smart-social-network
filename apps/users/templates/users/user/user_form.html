@@ -3,7 +3,7 @@
 
 {% block title %}Profile settings{% endblock %}
 
-{% block head %}
+{% block css %}
     <link href="{% static 'vendors/selectize/selectize.css' %}" rel="stylesheet">
 {% endblock %}
 
@@ -25,35 +25,37 @@
                 <h2 class="uk-card-title uk-margin-remove-bottom">Security</h2>
             </div>
             <div class="uk-card-body uk-padding-remove-top">
-                <div class="app-info-row">
-                    <span class="app-info-label"><span uk-icon="icon: mail"></span> Email</span>
-                    <span class="app-info-value">
-                        {{ request.user.email }}
-                        {% if request.user.is_email_verified %}
-                            <span class="uk-label uk-label-success">Confirmed</span>
-                        {% else %}
-                            <span class="uk-label uk-label-warning">Not confirmed</span>
-                        {% endif %}
-                    </span>
-                </div>
-                <div class="app-info-row">
-                    <span class="app-info-label"><span uk-icon="icon: lock"></span> Two-factor authentication</span>
-                    <span class="app-info-value">
-                        {% if request.user.is_2fa_enabled %}
-                            <span class="uk-label uk-label-success">Enabled</span>
-                            <a class="uk-link uk-margin-small-left" href="{% url 'users:two_factor_manage' %}">Manage</a>
-                        {% else %}
-                            <span class="uk-label uk-label-warning">Disabled</span>
-                            <a class="uk-link uk-margin-small-left" href="{% url 'users:two_factor_setup' %}">Enable</a>
-                        {% endif %}
-                    </span>
-                </div>
-                <div class="app-info-row">
-                    <span class="app-info-label"><span uk-icon="icon: key"></span> Password</span>
-                    <span class="app-info-value">
-                        <a class="uk-link" href="{% url 'users:password_change' %}">Change password</a>
-                    </span>
-                </div>
+                <dl class="app-info-list">
+                    <div class="app-info-row">
+                        <dt class="app-info-label"><span uk-icon="icon: mail"></span> Email</dt>
+                        <dd class="app-info-value">
+                            <span class="app-info-text">{{ request.user.email }}</span>
+                            {% if request.user.is_email_verified %}
+                                <span class="uk-label uk-label-success">Confirmed</span>
+                            {% else %}
+                                <span class="uk-label uk-label-warning">Not confirmed</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="app-info-row">
+                        <dt class="app-info-label"><span uk-icon="icon: lock"></span> Two-factor authentication</dt>
+                        <dd class="app-info-value">
+                            {% if request.user.is_2fa_enabled %}
+                                <span class="uk-label uk-label-success">Enabled</span>
+                                <a class="uk-link" href="{% url 'users:two_factor_manage' %}">Manage</a>
+                            {% else %}
+                                <span class="uk-label uk-label-warning">Disabled</span>
+                                <a class="uk-link" href="{% url 'users:two_factor_setup' %}">Enable</a>
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="app-info-row">
+                        <dt class="app-info-label"><span uk-icon="icon: key"></span> Password</dt>
+                        <dd class="app-info-value">
+                            <a class="uk-link" href="{% url 'users:password_change' %}">Change password</a>
+                        </dd>
+                    </div>
+                </dl>
             </div>
         </div>
     </div>
@@ -64,7 +66,7 @@
                 <h2 class="uk-card-title uk-margin-remove-bottom">Profile</h2>
             </div>
             <div class="uk-card-body">
-                <form method="post" novalidate>
+                <form method="post" novalidate class="app-form">
                     {% csrf_token %}
                     {% if form.non_field_errors %}
                         <div class="uk-alert uk-alert-danger" uk-alert>
@@ -73,9 +75,9 @@
                             {% endfor %}
                         </div>
                     {% endif %}
-                    <div class="uk-grid-small uk-child-width-1-2@s" uk-grid>
+                    <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@s" uk-grid>
                         {% for field in form %}
-                            <div class="{% if field.name == 'about_me' %}uk-width-1-1{% endif %}">
+                            <div class="{% if field.field.widget.input_type == 'textarea' %}uk-width-1-1{% endif %}">
                                 <div class="uk-margin">
                                     <label class="uk-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
                                     {{ field }}
@@ -83,7 +85,7 @@
                                         <div class="uk-form-help">{{ field.help_text }}</div>
                                     {% endif %}
                                     {% for error in field.errors %}
-                                        <div class="uk-form-danger uk-margin-small-top">{{ error }}</div>
+                                        <div class="uk-form-help uk-text-danger">{{ error }}</div>
                                     {% endfor %}
                                 </div>
                             </div>
@@ -100,18 +102,20 @@
     </div>
 
     <div>
-        <div class="uk-card uk-card-default">
-            <div class="uk-card-body uk-flex uk-flex-between uk-flex-middle uk-flex-wrap" uk-grid>
-                <div>
-                    <div class="uk-text-bold">Delete account</div>
-                    <div class="uk-text-muted">All data is removed permanently. This action cannot be undone.</div>
-                </div>
-                <div>
-                    <a href="{% url 'users:user_delete' %}"
-                       onclick="return confirm('Delete your profile permanently?')"
-                       class="uk-button uk-button-danger">
-                        <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Delete profile
-                    </a>
+        <div class="uk-card uk-card-default app-danger-zone">
+            <div class="uk-card-body">
+                <div class="app-danger-row">
+                    <div class="app-danger-text">
+                        <div class="uk-text-bold">Delete account</div>
+                        <div class="uk-text-muted uk-text-small">All data is removed permanently. This action cannot be undone.</div>
+                    </div>
+                    <div class="app-danger-action">
+                        <a href="{% url 'users:user_delete' %}"
+                           onclick="return confirm('Delete your profile permanently?')"
+                           class="uk-button uk-button-danger">
+                            <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Delete profile
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -122,10 +126,39 @@
 {% block js %}
 <script src="{% static 'vendors/selectize/selectize.min.js' %}"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        if (window.jQuery && jQuery.fn.selectize) {
-            jQuery('#id_city').selectize({respect_word_boundaries: false});
+    (function () {
+        function initCitySelect() {
+            var select = document.getElementById('id_city');
+            if (!select || !window.jQuery || !jQuery.fn || !jQuery.fn.selectize) {
+                return;
+            }
+            var host = select.closest('[uk-grid]') || select.parentNode;
+            if (host && !host.style.position) {
+                host.style.position = 'relative';
+            }
+            jQuery(select).selectize({
+                respect_word_boundaries: false,
+                allowEmptyOption: true,
+                openOnFocus: true,
+                closeAfterSelect: true,
+                dropdownParent: 'body',
+                create: false,
+                render: {
+                    option: function (data, escape) {
+                        return '<div class="app-city-option"><span>' + escape(data.text) + '</span></div>';
+                    },
+                    option_create: function (data, escape) {
+                        return '<div class="create">' + escape(data.input) + '</div>';
+                    }
+                }
+            });
         }
-    });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCitySelect);
+        } else {
+            initCitySelect();
+        }
+    }());
 </script>
 {% endblock %}

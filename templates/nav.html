@@ -18,39 +18,34 @@
             </div>
             <div class="uk-navbar-right">
                 {% if request.user.is_authenticated %}
-                    <ul class="uk-navbar-nav uk-visible@l">
-                        <li>
+                    <ul class="uk-navbar-nav uk-visible@l app-navbar-actions">
+                        <li data-counter-host>
                             <a class="app-icon-link" href="{% url 'users:current_user' %}" uk-tooltip="Profile">
                                 <span id="new_post_icon" uk-icon="icon: home"></span>
-                                <span class="app-icon-badge" id="new_post_count"></span>
+                                <span class="uk-badge app-icon-badge" id="new_post_count" hidden></span>
                             </a>
                         </li>
-                        <li>
+                        <li data-counter-host>
                             <a class="app-icon-link" href="{% url 'chats:active_chat_list' %}" uk-tooltip="Messages">
                                 <span id="new_msg_icon" uk-icon="icon: mail"></span>
-                                <span class="app-icon-badge" id="message_count"></span>
+                                <span class="uk-badge app-icon-badge" id="message_count" hidden></span>
                             </a>
                         </li>
-                        <li>
+                        <li data-counter-host>
                             <a class="app-icon-link" href="{% url 'friends:incoming_request_list' %}" uk-tooltip="Friends">
                                 <span id="new_friend_icon" uk-icon="icon: users"></span>
-                                <span class="app-icon-badge" id="new_friend_count"></span>
+                                <span class="uk-badge app-icon-badge" id="new_friend_count" hidden></span>
                             </a>
                         </li>
-                        <li>
+                        <li data-counter-host>
                             <a class="app-icon-link" href="{% url 'visits:guest_visits' %}" uk-tooltip="Profile visits">
                                 <span id="view_icon" uk-icon="icon: eye"></span>
-                                <span class="app-icon-badge" id="profile_view_count"></span>
+                                <span class="uk-badge app-icon-badge" id="profile_view_count" hidden></span>
                             </a>
                         </li>
+                        <li class="app-bell-nav-item">{% include "core/notification_panel.html" %}</li>
                         <li>
-                            <a class="app-icon-link" href="{% url 'notices:notice_list' %}" uk-tooltip="Notifications">
-                                <span id="notification_icon" uk-icon="icon: bell"></span>
-                                <span class="app-icon-badge" id="profile_notification_count"></span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="app-icon-link" href="{% url 'users:users_search' %}" uk-tooltip="Search users">
+                            <a class="app-icon-link app-icon-link-plain" href="{% url 'users:users_search' %}" uk-tooltip="Search users">
                                 <span uk-icon="icon: search"></span>
                             </a>
                         </li>
@@ -137,11 +132,11 @@
             </div>
             <ul class="uk-nav uk-nav-default app-side-nav">
                 <li class="uk-nav-header app-nav-header">Main</li>
-                <li><a href="{% url 'users:current_user' %}"><span uk-icon="icon: home"></span><span>Profile</span></a></li>
-                <li><a href="{% url 'chats:active_chat_list' %}"><span uk-icon="icon: mail"></span><span>Chats</span></a></li>
-                <li><a href="{% url 'friends:friend_list' %}"><span uk-icon="icon: users"></span><span>Friends</span></a></li>
-                <li><a href="{% url 'visits:guest_visits' %}"><span uk-icon="icon: eye"></span><span>Visits</span></a></li>
-                <li><a href="{% url 'notices:notice_list' %}"><span uk-icon="icon: bell"></span><span>Notifications</span></a></li>
+                <li><a href="{% url 'users:current_user' %}"><span uk-icon="icon: home"></span><span>Profile</span><span class="uk-badge uk-margin-small-left" data-badge="new_posts" hidden></span></a></li>
+                <li><a href="{% url 'chats:active_chat_list' %}"><span uk-icon="icon: mail"></span><span>Chats</span><span class="uk-badge uk-margin-small-left" data-badge="messages" hidden></span></a></li>
+                <li><a href="{% url 'friends:friend_list' %}"><span uk-icon="icon: users"></span><span>Friends</span><span class="uk-badge uk-margin-small-left" data-badge="friend_requests" hidden></span></a></li>
+                <li><a href="{% url 'visits:guest_visits' %}"><span uk-icon="icon: eye"></span><span>Visits</span><span class="uk-badge uk-margin-small-left" data-badge="new_views" hidden></span></a></li>
+                <li><a href="{% url 'notices:notice_list' %}"><span uk-icon="icon: bell"></span><span>Notifications</span><span class="uk-badge uk-margin-small-left" data-badge="notifications" hidden></span></a></li>
                 <li><a href="{% url 'users:users_search' %}"><span uk-icon="icon: search"></span><span>Search users</span></a></li>
                 <li><a href="{% url 'articles:article_list' %}"><span uk-icon="icon: file-text"></span><span>News</span></a></li>
                 <li class="uk-nav-header app-nav-header">Media</li>

@@ -2,14 +2,14 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 from apps.posts.models import Post
-from apps.core.utils.websocket import send_group_message
+from apps.core.utils.websocket import push_counters
 from apps.notices.models import UserNotice
 
 
 @receiver(post_save, sender=Post)
 def post_created_handler(sender, instance, created, **kwargs):
     if created:
-        send_group_message(f'counters_{instance.user_id}', 'refresh_indicators')
+        push_counters(instance.user_id)
 
 
 @receiver(post_save, sender=Post)
