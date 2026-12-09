@@ -9,7 +9,6 @@ from apps.user_images.models import UserImage
 from apps.user_images.services import UserImageService
 from apps.users.models import User
 
-
 @login_required
 def image_detail_view(request, username, image_id):
     user = request.user if username is None else User.objects.get(username=username)
@@ -35,6 +34,5 @@ def image_detail_view(request, username, image_id):
         messages.error(request, 'You are not allowed to see this image.')
         return redirect('users:current_user')
     except Exception as e:
-        print(e)
         messages.error(request, 'Error loading image.')
         return redirect('users:current_user')

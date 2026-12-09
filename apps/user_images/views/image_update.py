@@ -4,7 +4,6 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from apps.user_images.services import UserImageService
 
-
 @require_POST
 @login_required
 def image_update_view(request):
@@ -26,5 +25,4 @@ def image_update_view(request):
     except ValidationError as e:
         return JsonResponse({'success': False, 'error': e.messages[0]}, status=403)
     except Exception as e:
-        print(e)
         return JsonResponse({'success': False, 'error': 'Internal error'}, status=500)

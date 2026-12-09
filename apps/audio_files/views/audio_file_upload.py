@@ -10,7 +10,6 @@ from apps.audio_files.services import AudioFileService
 
 logger = logging.getLogger(__name__)
 
-
 @require_http_methods(["GET", "POST"])
 @login_required
 def audio_file_upload_view(request):
@@ -37,7 +36,7 @@ def audio_file_upload_view(request):
                     for error in errors:
                         form.add_error(field, error)
             except Exception as e:
-                logger.error(f"Error uploading audio file by user {request.user.id}: {e}")
+                logger.error('Error uploading audio file by user %s: %s', request.user.id, e)
                 messages.error(request, 'Error uploading file. Please try again.')
     else:
         form = AudioFileForm()

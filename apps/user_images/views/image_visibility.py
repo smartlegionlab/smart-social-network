@@ -6,7 +6,6 @@ from django.views.decorators.http import require_POST
 
 from apps.user_images.services import UserImageService
 
-
 @require_POST
 @login_required
 def image_visibility_toggle_view(request):
@@ -32,7 +31,6 @@ def image_visibility_toggle_view(request):
             'message': e.messages[0]
         }, status=403)
     except Exception as e:
-        print(e)
         return JsonResponse({
             'success': False,
             'message': 'Internal error'

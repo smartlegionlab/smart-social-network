@@ -4,6 +4,10 @@ from django.shortcuts import redirect, get_object_or_404
 from apps.admin_panel.decorators.superuser import superuser_required
 from apps.auth_logs.models import UserAuthLog
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 @superuser_required
 def auth_log_get_ip_info_view(request, log_id):
@@ -14,7 +18,6 @@ def auth_log_get_ip_info_view(request, log_id):
         messages.success(request, 'IP information updated successfully!')
 
     except Exception as e:
-        print(e)
         messages.error(
             request,
             f'Update error: {str(e)}.'

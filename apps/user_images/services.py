@@ -11,7 +11,6 @@ from .models import UserImage, UserImageLike, UserImageComment, UserImageComment
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
-
 class UserImageService:
 
     @staticmethod
@@ -33,7 +32,7 @@ class UserImageService:
 
             return images
         except DatabaseError as e:
-            logger.error(f"Database error getting images for user {user_id}: {e}")
+            logger.error('Database error getting images for user %s: %s', user_id, e)
             return UserImage.objects.none()
 
     @staticmethod
@@ -48,10 +47,10 @@ class UserImageService:
 
             return image
         except UserImage.DoesNotExist:
-            logger.warning(f"Image {image_id} not found for user {user_id}")
+            logger.warning('Image %s not found for user %s', image_id, user_id)
             raise
         except DatabaseError as e:
-            logger.error(f"Database error getting image {image_id}: {e}")
+            logger.error('Database error getting image %s: %s', image_id, e)
             raise
 
     @staticmethod
@@ -66,7 +65,7 @@ class UserImageService:
                 like_count=Count("likes", distinct=True)
             ).order_by('-created_at')
         except DatabaseError as e:
-            logger.error(f"Database error getting comments for image {image.id}: {e}")
+            logger.error('Database error getting comments for image %s: %s', image.id, e)
             return UserImageComment.objects.none()
 
     @staticmethod
@@ -84,10 +83,10 @@ class UserImageService:
                 'likes_count': image.likes.count()
             }
         except UserImage.DoesNotExist:
-            logger.warning(f"Image {image_id} not found for like by user {user.id}")
+            logger.warning('Image %s not found for like by user %s', image_id, user.id)
             raise ValidationError("Image not found")
         except DatabaseError as e:
-            logger.error(f"Database error toggling like for image {image_id}: {e}")
+            logger.error('Database error toggling like for image %s: %s', image_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -105,10 +104,10 @@ class UserImageService:
                 'likes_count': comment.likes.count()
             }
         except UserImageComment.DoesNotExist:
-            logger.warning(f"Comment {comment_id} not found for like by user {user.id}")
+            logger.warning('Comment %s not found for like by user %s', comment_id, user.id)
             raise ValidationError("Comment not found")
         except DatabaseError as e:
-            logger.error(f"Database error toggling like for comment {comment_id}: {e}")
+            logger.error('Database error toggling like for comment %s: %s', comment_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -128,10 +127,10 @@ class UserImageService:
 
             return comment
         except UserImage.DoesNotExist:
-            logger.warning(f"Image {image_id} not found for comment by user {user.id}")
+            logger.warning('Image %s not found for comment by user %s', image_id, user.id)
             raise ValidationError("Image not found")
         except DatabaseError as e:
-            logger.error(f"Database error creating comment for image {image_id}: {e}")
+            logger.error('Database error creating comment for image %s: %s', image_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -150,10 +149,10 @@ class UserImageService:
 
             return comment
         except UserImageComment.DoesNotExist:
-            logger.warning(f"Comment {comment_id} not found for update by user {user.id}")
+            logger.warning('Comment %s not found for update by user %s', comment_id, user.id)
             raise ValidationError("Comment not found or permission denied")
         except DatabaseError as e:
-            logger.error(f"Database error updating comment {comment_id}: {e}")
+            logger.error('Database error updating comment %s: %s', comment_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -168,10 +167,10 @@ class UserImageService:
             comment.delete()
             return True
         except UserImageComment.DoesNotExist:
-            logger.warning(f"Comment {comment_id} not found for deletion by user {user.id}")
+            logger.warning('Comment %s not found for deletion by user %s', comment_id, user.id)
             raise ValidationError("Comment not found")
         except DatabaseError as e:
-            logger.error(f"Database error deleting comment {comment_id}: {e}")
+            logger.error('Database error deleting comment %s: %s', comment_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -182,10 +181,10 @@ class UserImageService:
             image.delete()
             return True
         except UserImage.DoesNotExist:
-            logger.warning(f"Image {image_id} not found for deletion by user {user.id}")
+            logger.warning('Image %s not found for deletion by user %s', image_id, user.id)
             raise ValidationError("Image not found or permission denied")
         except DatabaseError as e:
-            logger.error(f"Database error deleting image {image_id}: {e}")
+            logger.error('Database error deleting image %s: %s', image_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -204,10 +203,10 @@ class UserImageService:
             image.save()
             return image
         except UserImage.DoesNotExist:
-            logger.warning(f"Image {image_id} not found for update by user {user.id}")
+            logger.warning('Image %s not found for update by user %s', image_id, user.id)
             raise ValidationError("Image not found or permission denied")
         except DatabaseError as e:
-            logger.error(f"Database error updating image {image_id}: {e}")
+            logger.error('Database error updating image %s: %s', image_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -220,10 +219,10 @@ class UserImageService:
 
             return image.is_visible
         except UserImage.DoesNotExist:
-            logger.warning(f"Image {image_id} not found for visibility toggle by user {user.id}")
+            logger.warning('Image %s not found for visibility toggle by user %s', image_id, user.id)
             raise ValidationError("Image not found or permission denied")
         except DatabaseError as e:
-            logger.error(f"Database error toggling visibility for image {image_id}: {e}")
+            logger.error('Database error toggling visibility for image %s: %s', image_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -241,5 +240,5 @@ class UserImageService:
 
             return image
         except DatabaseError as e:
-            logger.error(f"Database error uploading image for user {user.id}: {e}")
+            logger.error('Database error uploading image for user %s: %s', user.id, e)
             raise ValidationError("Database error occurred")

@@ -6,7 +6,6 @@ from .models import UserNotice
 
 logger = logging.getLogger(__name__)
 
-
 class NoticeService:
 
     @staticmethod
@@ -14,7 +13,7 @@ class NoticeService:
         try:
             return UserNotice.objects.filter(recipient=user).select_related('sender')
         except DatabaseError as e:
-            logger.error(f"Database error getting notices for user {user.id}: {e}")
+            logger.error('Database error getting notices for user %s: %s', user.id, e)
             return UserNotice.objects.none()
 
     @staticmethod
@@ -22,7 +21,7 @@ class NoticeService:
         try:
             return UserNotice.objects.filter(recipient=user, is_read=False).count()
         except DatabaseError as e:
-            logger.error(f"Database error getting unread count for user {user.id}: {e}")
+            logger.error('Database error getting unread count for user %s: %s', user.id, e)
             return 0
 
     @staticmethod
@@ -35,7 +34,7 @@ class NoticeService:
         except UserNotice.DoesNotExist:
             return False
         except DatabaseError as e:
-            logger.error(f"Database error marking notice {notice_id} as read: {e}")
+            logger.error('Database error marking notice %s as read: %s', notice_id, e)
             return False
 
     @staticmethod
@@ -45,7 +44,7 @@ class NoticeService:
             updated = UserNotice.objects.filter(recipient=user, is_read=False).update(is_read=True)
             return updated
         except DatabaseError as e:
-            logger.error(f"Database error marking all notices as read for user {user.id}: {e}")
+            logger.error('Database error marking all notices as read for user %s: %s', user.id, e)
             return 0
 
     @staticmethod
@@ -55,7 +54,7 @@ class NoticeService:
             deleted, _ = UserNotice.objects.filter(id=notice_id, recipient=user).delete()
             return deleted > 0
         except DatabaseError as e:
-            logger.error(f"Database error deleting notice {notice_id}: {e}")
+            logger.error('Database error deleting notice %s: %s', notice_id, e)
             return False
 
     @staticmethod
@@ -65,7 +64,7 @@ class NoticeService:
             deleted, _ = UserNotice.objects.filter(recipient=user).delete()
             return deleted
         except DatabaseError as e:
-            logger.error(f"Database error deleting all notices for user {user.id}: {e}")
+            logger.error('Database error deleting all notices for user %s: %s', user.id, e)
             return 0
 
     @staticmethod
@@ -87,5 +86,5 @@ class NoticeService:
             notice.save()
             return notice
         except DatabaseError as e:
-            logger.error(f"Database error creating notice for user {recipient.id}: {e}")
+            logger.error('Database error creating notice for user %s: %s', recipient.id, e)
             return None

@@ -1,211 +1,127 @@
 {% extends 'base.html' %}
 
-{% block title %}Active Chats{% endblock %}
+{% block title %}Chats{% endblock %}
 
 {% block content %}
 <div class="app-list-head">
     <div class="app-list-head-left">
         <span class="app-stat-icon" uk-icon="icon: comments"></span>
         <div>
-            <h1 class="app-list-title">Active chats</h1>
-            <div class="app-list-sub">{{ active_chats_count }} conversations</div>
+            <h1 class="app-list-title">Chats</h1>
+            <div class="app-list-sub">{{ active_chats_count }} active conversation{{ active_chats_count|pluralize }}</div>
         </div>
     </div>
-    <div>
-        <a class="uk-button uk-button-primary" href="{% url 'chats:chat_create' %}">
-            <span class="uk-margin-small-right" uk-icon="icon: plus"></span>New chat
-        </a>
-    </div>
+    <a class="uk-button uk-button-primary" href="{% url 'chats:chat_create' %}">
+        <span class="uk-margin-small-right" uk-icon="icon: plus"></span>New chat
+    </a>
 </div>
 
-<ul class="uk-subnav uk-subnav-pill">
-    <li class="uk-active">
-        <a href="{% url 'chats:active_chat_list' %}">
-            <span class="uk-margin-small-right" uk-icon="icon: comments"></span>Active
-            <span class="uk-badge uk-margin-small-left">{{ active_chats_count }}</span>
-        </a>
-    </li>
-    <li>
-        <a href="{% url 'chats:archived_chat_list' %}">
-            <span class="uk-margin-small-right" uk-icon="icon: folder"></span>Archived
-            <span class="uk-badge uk-badge-warning uk-margin-small-left">{{ archived_chats_count }}</span>
-        </a>
-    </li>
-    <li>
-        <a href="{% url 'chats:deleted_chat_list' %}">
-            <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Deleted
-            <span class="uk-badge uk-badge-danger uk-margin-small-left">{{ deleted_chats_count }}</span>
-        </a>
-    </li>
-</ul>
+{% include "chats/_chat_list_tabs.html" with active_tab='active' %}
 
-<div class="app-feed uk-margin-top">
-    {% for chat in page_obj %}
-        <div class="uk-card uk-card-default">
-            <div class="uk-card-body">
-                <div class="uk-flex uk-flex-top">
-                    <div class="uk-margin-right">
+<div class="uk-card uk-card-default uk-margin-top">
+    <ul class="uk-list uk-list-divider uk-margin-remove app-chat-list-items">
+        {% for chat in page_obj %}
+            <li class="app-chat-list-item {% if chat.has_unread_messages %}app-chat-list-item-unread{% endif %}">
+                <div class="app-chat-list-row">
+                    <div class="app-chat-avatars">
                         {% if chat.is_group %}
-                            <div class="uk-flex">
-                                {% for user in chat.prefetched_participants|slice:":3" %}
-                                    <a class="uk-position-relative uk-display-inline-block {% if not forloop.first %}uk-margin-xsmall-left{% endif %}"
-                                       href="{% url 'users:user_detail' user.username %}" uk-tooltip="{{ user.full_name }}">
-                                        <img src="{{ user.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ user.username }}">
-                                        <span class="uk-position-absolute uk-position-bottom-right app-presence {% if user.is_online %}app-presence-online{% endif %}" style="margin-top: 0;">
-                                            <span class="app-presence-dot"></span>
-                                        </span>
-                                    </a>
-                                {% endfor %}
-                            </div>
+                            {% for user in chat.prefetched_participants|slice:":2" %}
+                                <img src="{{ user.get_avatar_url }}" class="app-avatar" alt="{{ user.username }}">
+                            {% endfor %}
                         {% else %}
                             {% for user in chat.prefetched_participants %}
                                 {% if user != request.user %}
-                                    <a class="uk-position-relative uk-display-inline-block"
-                                       href="{% url 'users:user_detail' user.username %}">
+                                    <span class="app-avatar-wrap">
                                         <img src="{{ user.get_avatar_url }}" class="app-avatar app-avatar-lg" alt="{{ user.username }}">
-                                        <span class="uk-position-absolute uk-position-bottom-right app-presence {% if user.is_online %}app-presence-online{% endif %}" style="margin-top: 0;">
-                                            <span class="app-presence-dot"></span>
-                                        </span>
-                                    </a>
+                                        <span class="app-presence-dot {% if user.is_online %}app-presence-dot-online{% endif %}"></span>
+                                    </span>
                                 {% endif %}
                             {% endfor %}
                         {% endif %}
                     </div>
 
-                    <div class="uk-width-expand">
-                        <div class="uk-flex uk-flex-between uk-flex-top uk-flex-wrap">
-                            <div>
-                                <h3 class="uk-card-title uk-margin-remove">
-                                    {% if chat.is_group %}
-                                        {{ chat.name|default:"Group chat" }}
-                                    {% else %}
-                                        {% for user in chat.prefetched_participants %}
-                                            {% if user != request.user %}
-                                                <a class="uk-link-text" href="{% url 'users:user_detail' user.username %}">
-                                                    {{ user.full_name|default:user.username }}
-                                                </a>
-                                            {% endif %}
-                                        {% endfor %}
-                                    {% endif %}
-                                </h3>
-                                <div class="uk-text-muted uk-text-small">
-                                    {% if chat.is_group %}
-                                        <span class="uk-margin-small-right" uk-icon="icon: users"></span>
-                                        {{ chat.participants.count }} members
-                                        <span class="uk-margin-small-left">Created {{ chat.created_at|date:"M d, Y" }}</span>
-                                    {% else %}
-                                        {% for user in chat.prefetched_participants %}
-                                            {% if user != request.user %}
-                                                <a class="uk-link-text" href="{% url 'users:user_detail' user.username %}">
-                                                    {{ user.full_name }} <span class="uk-text-primary">@{{ user.username }}</span>
-                                                </a>
-                                                {% if user.is_online %}
-                                                    <span class="uk-label uk-label-success uk-margin-small-left">Online</span>
-                                                {% endif %}
-                                            {% endif %}
-                                        {% endfor %}
-                                    {% endif %}
-                                </div>
-                            </div>
-
-                            <div class="uk-flex uk-flex-middle uk-flex-right uk-flex-wrap">
-                                <span class="uk-text-muted uk-text-small">{{ chat.updated_at|timesince }} ago</span>
-                                {% if chat.is_muted %}
-                                    <span class="uk-text-warning uk-margin-small-left" uk-icon="icon: bell" uk-tooltip="Muted"></span>
-                                {% endif %}
-                                <div class="uk-margin-small-left">
-                                    <button type="button" class="uk-button uk-button-text" uk-icon="icon: more-vertical" uk-tooltip="Actions"></button>
-                                    <div uk-dropdown="mode: click; pos: bottom-right">
-                                        <ul class="uk-nav uk-dropdown-nav">
-                                            <li>
-                                                <a onclick="return confirm('Are you sure?')"
-                                                   href="{% url 'chats:toggle_archive' chat.id %}">
-                                                    <span class="uk-text-warning" uk-icon="icon: folder"></span>
-                                                    <span class="uk-text-warning">{% if chat.is_archived %}Unarchive{% else %}Archive{% endif %}</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a onclick="return confirm('Are you sure?')"
-                                                   href="{% url 'chats:toggle_mute' chat.id %}">
-                                                    <span uk-icon="icon: bell"></span>
-                                                    <span>{% if chat.is_muted %}Unmute{% else %}Mute{% endif %}</span>
-                                                </a>
-                                            </li>
-                                            <li class="uk-nav-divider"></li>
-                                            {% if chat.has_visible_messages %}
-                                                <li>
-                                                    <a onclick="return confirm('Are you sure?')"
-                                                       class="uk-text-danger"
-                                                       href="{% url 'chats:clear_chat' chat.id %}">
-                                                        <span uk-icon="icon: eye"></span>
-                                                        <span class="uk-text-danger">Clear</span>
-                                                    </a>
-                                                </li>
-                                            {% endif %}
-                                            <li>
-                                                <a onclick="return confirm('Are you sure?')"
-                                                   class="uk-text-danger"
-                                                   href="{% url 'chats:delete_chat' chat.id %}">
-                                                    <span uk-icon="icon: trash"></span>
-                                                    <span class="uk-text-danger">Delete</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {% with message=chat.last_message.0 %}
-                            {% if message and not message.is_read and message.sender != request.user %}
-                                <div class="uk-alert uk-alert-primary uk-margin-small-top uk-margin-remove-bottom">
+                    <a class="app-chat-list-main" href="{% url 'chats:chat_detail' chat.id %}">
+                        <span class="app-chat-list-title">
+                            {% if chat.is_group %}
+                                {{ chat.name|default:"Group chat" }}
                             {% else %}
-                                <div class="app-widget uk-padding-small uk-margin-small-top uk-margin-remove-bottom">
+                                {% for user in chat.prefetched_participants %}
+                                    {% if user != request.user %}{{ user.full_name|default:user.username }}{% endif %}
+                                {% endfor %}
                             {% endif %}
+                            {% if chat.is_muted %}
+                                <span class="app-chat-badge" uk-icon="icon: bell" uk-tooltip="Muted"></span>
+                            {% endif %}
+                        </span>
+                        {% with message=chat.last_message.0 %}
+                            <span class="app-chat-list-preview">
                                 {% if message %}
-                                    <div class="uk-flex uk-flex-middle">
-                                        <a class="uk-margin-small-right" href="{% url 'users:user_detail' message.sender.username %}">
-                                            <img src="{{ message.sender.get_avatar_url }}" class="app-avatar app-avatar-sm" alt="{{ message.sender.username }}">
-                                        </a>
-                                        <span class="uk-text-small uk-width-expand">{{ message.sender.full_name|default:message.sender.username }}</span>
-                                        <span class="uk-text-muted uk-text-small">{{ message.timestamp|date:"H:i" }}</span>
-                                        {% if not message.is_read and message.sender != request.user %}
-                                            <span class="uk-badge uk-margin-small-left">New</span>
-                                        {% endif %}
-                                    </div>
-                                    <div class="uk-text-break uk-margin-small-top">
-                                        {% if message.is_deleted %}
-                                            <em class="uk-text-muted">Message deleted</em>
-                                        {% else %}
-                                            {{ message.content }}
-                                        {% endif %}
-                                    </div>
+                                    <span class="app-chat-list-author">{% if message.sender == request.user %}You:{% else %}{{ message.sender.first_name|default:message.sender.username }}:{% endif %}</span>
+                                    {{ message.content|truncatechars:90 }}
                                 {% else %}
-                                    <p class="uk-text-muted uk-text-small uk-margin-remove">No messages yet</p>
+                                    No messages yet
                                 {% endif %}
-                            </div>
+                            </span>
                         {% endwith %}
+                    </a>
 
-                        <div class="uk-margin-top">
-                            <a class="uk-button uk-button-default uk-button-small" href="{% url 'chats:chat_detail' chat.id %}">
-                                <span class="uk-margin-small-right" uk-icon="icon: comments"></span>Open chat
-                            </a>
+                    <div class="app-chat-list-meta">
+                        {% with message=chat.last_message.0 %}
+                            {% if message %}
+                                <span class="app-chat-list-time">{{ message.timestamp|date:"H:i" }}</span>
+                            {% endif %}
+                        {% endwith %}
+                        <div class="uk-inline">
+                            <button type="button" class="uk-button uk-button-text app-chat-list-more"
+                                    aria-label="Chat actions" uk-icon="icon: more-vertical"></button>
+                            <div uk-dropdown="mode: click; pos: bottom-right">
+                                <ul class="uk-nav uk-dropdown-nav">
+                                    <li>
+                                        <a href="{% url 'chats:chat_detail' chat.id %}">
+                                            <span uk-icon="icon: comments"></span><span>Open chat</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a onclick="return confirm('Are you sure?')" href="{% url 'chats:toggle_archive' chat.id %}">
+                                            <span uk-icon="icon: folder"></span><span>{% if chat.is_archived %}Unarchive{% else %}Archive{% endif %}</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a onclick="return confirm('Are you sure?')" href="{% url 'chats:toggle_mute' chat.id %}">
+                                            <span uk-icon="icon: bell"></span><span>{% if chat.is_muted %}Unmute{% else %}Mute{% endif %}</span>
+                                        </a>
+                                    </li>
+                                    {% if chat.has_visible_messages %}
+                                        <li>
+                                            <a onclick="return confirm('Are you sure?')" href="{% url 'chats:clear_chat' chat.id %}">
+                                                <span uk-icon="icon: eye"></span><span>Clear</span>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                    <li class="uk-nav-divider"></li>
+                                    <li>
+                                        <a onclick="return confirm('Are you sure?')" class="uk-text-danger" href="{% url 'chats:delete_chat' chat.id %}">
+                                            <span uk-icon="icon: trash"></span><span>Delete</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    {% empty %}
-        <div class="uk-card uk-card-default">
-            <div class="app-empty">
-                <span uk-icon="icon: comments; ratio: 1.6"></span>
-                <p class="uk-margin-remove">No active chats</p>
-                <a class="uk-button uk-button-primary uk-margin-top" href="{% url 'chats:chat_create' %}">
-                    <span class="uk-margin-small-right" uk-icon="icon: plus"></span>Start a chat
-                </a>
-            </div>
-        </div>
-    {% endfor %}
+            </li>
+        {% empty %}
+            <li>
+                <div class="app-empty">
+                    <span uk-icon="icon: comments; ratio: 1.6"></span>
+                    <p class="uk-margin-remove">No active chats</p>
+                    <a class="uk-button uk-button-primary uk-margin-top" href="{% url 'chats:chat_create' %}">
+                        <span class="uk-margin-small-right" uk-icon="icon: plus"></span>Start a chat
+                    </a>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
 </div>
 
 {% include "paginator.html" %}

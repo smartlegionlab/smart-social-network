@@ -6,7 +6,6 @@ from django.shortcuts import render, redirect
 from apps.user_files.forms.doc_form import DocFileForm
 from apps.user_files.services import DocumentFileService
 
-
 @login_required
 def doc_upload_view(request):
     if request.method == 'POST':
@@ -19,7 +18,6 @@ def doc_upload_view(request):
             for error in e.messages:
                 form.add_error(None, error)
         except Exception as e:
-            print(e)
             messages.error(request, 'Error uploading file.')
     else:
         form = DocFileForm()

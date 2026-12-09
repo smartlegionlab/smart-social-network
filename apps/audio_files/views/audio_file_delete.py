@@ -7,7 +7,6 @@ from apps.audio_files.services import AudioFileService
 
 logger = logging.getLogger(__name__)
 
-
 @require_http_methods(["DELETE"])
 @login_required
 def audio_file_delete_view(request, audio_id):
@@ -15,8 +14,7 @@ def audio_file_delete_view(request, audio_id):
         AudioFileService.remove_user_from_audio_file(audio_id, request.user)
         return JsonResponse({'status': 'success'})
     except ValueError as e:
-        print(e)
         return JsonResponse({'status': 'error', 'message': str(e)}, status=404)
     except Exception as e:
-        logger.error(f"Error deleting audio {audio_id} for user {request.user.id}: {e}")
+        logger.error('Error deleting audio %s for user %s: %s', audio_id, request.user.id, e)
         return JsonResponse({'status': 'error', 'message': 'Internal server error'}, status=500)

@@ -4,8 +4,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var chatId = '{{ chat.id }}';
     var userId = '{{ request.user.id }}';
     var username = '{{ request.user.username }}';
+    var currentAvatar = '{{ request.user.get_avatar_url|escapejs }}';
 
     var messagesContainer = document.querySelector('.chat-messages');
+    var typingRow = document.getElementById('typing-row');
     var messageForm = document.querySelector('#message-form');
     var messageInput = document.querySelector('#messageContent');
     var editForm = document.querySelector('#edit-message-form');
@@ -15,12 +17,19 @@ document.addEventListener('DOMContentLoaded', function () {
     var editModal = UIkit.modal('#editMessageModal');
     var chatSocket = null;
     var typingTimer = null;
+    var reconnectTimer = null;
+    var typingUsers = {};
+    var typingRenderTimer = null;
 
     if (!messagesContainer) {
         return;
     }
 
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    function scrollToBottom() {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    scrollToBottom();
 
     function escapeHtml(value) {
         return String(value === null || value === undefined ? '' : value)
@@ -35,77 +44,76 @@ document.addEventListener('DOMContentLoaded', function () {
         return escapeHtml(value).replace(/\r?\n/g, '<br>');
     }
 
-    function formatTimeAgo(timestamp) {
-        var now = new Date();
-        var messageTime = new Date(timestamp);
-        var seconds = Math.floor((now - messageTime) / 1000);
-        var minutes = Math.floor(seconds / 60);
-        var hours = Math.floor(minutes / 60);
-        var days = Math.floor(hours / 24);
+    function formatTime(timestamp) {
+        var date = new Date(timestamp);
+        if (isNaN(date.getTime())) {
+            return '';
+        }
+        return date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
+    }
 
-        if (seconds < 60) {
-            return 'just now';
+    function renderTyping() {
+        if (!typingRow) {
+            return;
         }
-        if (minutes < 60) {
-            return minutes + ' minute' + (minutes === 1 ? '' : 's') + ' ago';
+        var names = Object.keys(typingUsers).filter(function (key) {
+            return typingUsers[key] && String(key) !== String(userId);
+        }).map(function (key) {
+            return typingUsers[key];
+        });
+
+        if (!names.length) {
+            typingRow.textContent = '';
+            return;
         }
-        if (hours < 24) {
-            return hours + ' hour' + (hours === 1 ? '' : 's') + ' ago';
+
+        if (names.length === 1) {
+            typingRow.textContent = names[0] + ' is typing...';
+            return;
         }
-        return days + ' day' + (days === 1 ? '' : 's') + ' ago';
+
+        typingRow.textContent = names.length + ' people are typing...';
     }
 
     function buildMessageHtml(data) {
         var isOwn = String(data.sender_id) === String(userId);
-        var avatar = escapeHtml(data.sender_avatar);
         var senderName = escapeHtml(data.sender_name);
-        var leftAvatar = '<img src="' + avatar + '" class="app-avatar uk-margin-small-right" alt="' + senderName + '">';
-        var rightAvatar = '<img src="' + avatar + '" class="app-avatar uk-margin-small-left" alt="' + senderName + '">';
-        var html = '<div class="uk-flex uk-flex-top" id="message-' + data.message_id + '">';
+        var avatar = escapeHtml(data.sender_avatar || currentAvatar);
+        var label = isOwn ? 'You' : senderName;
 
-        if (!isOwn) {
-            html += leftAvatar;
-        }
-
-        html += '<div class="app-message message-container' + (isOwn ? ' app-message-own' : '') + '"';
-        html += ' data-sender-name="' + senderName + '">';
+        var html = '<div class="app-message-row' + (isOwn ? ' app-message-row-own' : '') + '"';
+        html += ' id="message-' + data.message_id + '" data-sender-name="' + senderName + '">';
+        html += '<img src="' + avatar + '" class="app-avatar" alt="' + senderName + '">';
+        html += '<div class="app-message' + (isOwn ? ' app-message-own' : '') + '">';
         html += '<div class="app-message-head">';
-        html += '<span>' + senderName + '</span>';
-        html += '<span class="message-time">' + formatTimeAgo(data.timestamp) + '</span>';
+        html += '<span class="app-message-author">' + label + '</span>';
+        html += '<span class="message-time">' + formatTime(data.timestamp) + '</span>';
         html += '</div>';
         html += '<div class="app-message-text message-text">' + formatContent(data.content) + '</div>';
 
         if (isOwn) {
-            html += '<div class="uk-flex uk-flex-right uk-flex-middle">';
+            html += '<div class="app-message-actions">';
             html += '<button type="button" class="uk-button uk-button-text edit-message-btn"';
-            html += ' data-message-id="' + data.message_id + '">';
+            html += ' data-message-id="' + data.message_id + '" aria-label="Edit message">';
             html += '<span uk-icon="icon: pencil; ratio: 0.8"></span></button>';
-            html += '<button type="button" class="uk-button uk-button-text delete-message-btn uk-text-danger uk-margin-small-left"';
-            html += ' data-message-id="' + data.message_id + '">';
+            html += '<button type="button" class="uk-button uk-button-text uk-text-danger delete-message-btn"';
+            html += ' data-message-id="' + data.message_id + '" aria-label="Delete message">';
             html += '<span uk-icon="icon: trash; ratio: 0.8"></span></button>';
             html += '</div>';
         }
 
-        html += '</div>';
-
-        if (isOwn) {
-            html += rightAvatar;
-        }
-
-        html += '</div>';
-
+        html += '</div></div>';
         return html;
     }
 
     function handleNewMessage(data) {
         messagesContent[data.message_id] = data.content;
         messagesContainer.insertAdjacentHTML('beforeend', buildMessageHtml(data));
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        scrollToBottom();
     }
 
     function handleEditMessage(data) {
         var messageElement = document.querySelector('#message-' + data.message_id);
-
         if (!messageElement) {
             return;
         }
@@ -114,23 +122,14 @@ document.addEventListener('DOMContentLoaded', function () {
         if (textElement) {
             textElement.innerHTML = formatContent(data.content);
         }
-
         messagesContent[data.message_id] = data.content;
 
-        var timeElement = messageElement.querySelector('.message-time');
-        if (timeElement) {
-            timeElement.textContent = formatTimeAgo(data.timestamp);
-        }
-
         var headElement = messageElement.querySelector('.app-message-head');
-        if (headElement && data.edited_at) {
-            var editedElement = headElement.querySelector('.app-message-edited');
-            if (!editedElement) {
-                editedElement = document.createElement('span');
-                editedElement.className = 'app-message-edited';
-                headElement.appendChild(editedElement);
-            }
-            editedElement.textContent = 'edited ' + formatTimeAgo(data.edited_at);
+        if (headElement && data.edited_at && !headElement.querySelector('.app-message-edited')) {
+            var editedElement = document.createElement('span');
+            editedElement.className = 'app-message-edited';
+            editedElement.textContent = 'edited';
+            headElement.appendChild(editedElement);
         }
     }
 
@@ -142,21 +141,36 @@ document.addEventListener('DOMContentLoaded', function () {
         delete messagesContent[data.message_id];
     }
 
-    function handleTyping(data) {
-        var indicator = document.getElementById('typing-indicator-' + data.user_id);
-        if (!indicator) {
-            return;
-        }
-        indicator.textContent = data.is_typing ? data.username + ' is typing...' : '';
-        indicator.classList.toggle('app-hidden', !data.is_typing);
+    function handleTypingEvent(data) {
+        typingUsers[data.user_id] = data.is_typing ? data.username : null;
+        clearTimeout(typingRenderTimer);
+        typingRenderTimer = setTimeout(renderTyping, 120);
+    }
+
+    function scheduleReconnect() {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connectWebSocket, 3000);
     }
 
     function connectWebSocket() {
+        if (chatSocket && (chatSocket.readyState === WebSocket.OPEN || chatSocket.readyState === WebSocket.CONNECTING)) {
+            return;
+        }
+        if (document.hidden && reconnectTimer === null && chatSocket) {
+            scheduleReconnect();
+            return;
+        }
+
         var protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
         chatSocket = new WebSocket(protocol + window.location.host + '/ws/chat/' + chatId + '/');
 
         chatSocket.onmessage = function (event) {
-            var data = JSON.parse(event.data);
+            var data;
+            try {
+                data = JSON.parse(event.data);
+            } catch (error) {
+                return;
+            }
 
             switch (data.type) {
                 case 'chat_message':
@@ -169,22 +183,24 @@ document.addEventListener('DOMContentLoaded', function () {
                     handleDeleteMessage(data);
                     break;
                 case 'typing':
-                    handleTyping(data);
+                    handleTypingEvent(data);
                     break;
                 case 'error':
-                    console.error('WebSocket error:', data.error);
+                    appNotify(data.error || 'Chat error', 'danger');
                     break;
             }
         };
 
-        chatSocket.onclose = function () {
-            setTimeout(connectWebSocket, 5000);
+        chatSocket.onclose = scheduleReconnect;
+        chatSocket.onerror = function () {
+            if (chatSocket) {
+                chatSocket.close();
+            }
         };
     }
 
     function loadPreviousMessages(button) {
         var url = button.getAttribute('href');
-
         if (!url) {
             return;
         }
@@ -194,37 +210,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
         button.setAttribute('disabled', 'disabled');
 
-        fetch(url, {
-            credentials: 'same-origin'
-        }).then(function (response) {
+        fetch(url, {credentials: 'same-origin'}).then(function (response) {
             return response.text();
         }).then(function (html) {
-            var documentFragment = new DOMParser().parseFromString(html, 'text/html');
-            var source = documentFragment.querySelector('.chat-messages');
-
+            var parsed = new DOMParser().parseFromString(html, 'text/html');
+            var source = parsed.querySelector('.chat-messages');
             if (!source) {
                 return;
             }
 
             var fragment = document.createDocumentFragment();
-
             Array.prototype.forEach.call(source.children, function (node) {
                 var messageId = (node.id || '').replace('message-', '');
                 var textElement = node.querySelector('.message-text');
-
                 if (messageId && textElement) {
                     messagesContent[messageId] = textElement.textContent;
                 }
-
                 fragment.appendChild(node);
             });
 
             messagesContainer.insertBefore(fragment, messagesContainer.firstElementChild);
-
             if (wrapper) {
                 wrapper.remove();
             }
-
             messagesContainer.scrollTop = messagesContainer.scrollHeight - heightBefore;
         }).catch(function () {
             appNotify('Could not load previous messages', 'danger');
@@ -240,26 +248,22 @@ document.addEventListener('DOMContentLoaded', function () {
         var editButton = event.target.closest('.edit-message-btn');
         if (editButton) {
             var messageId = editButton.getAttribute('data-message-id');
-            var storedContent = messagesContent[messageId];
-            var fallbackContent = editButton.getAttribute('data-content');
-            var content = storedContent !== undefined ? storedContent : fallbackContent;
-
-            if (content === null || content === undefined) {
+            var content = messagesContent[messageId];
+            if (content === undefined) {
                 var messageElement = document.querySelector('#message-' + messageId);
                 var textElement = messageElement ? messageElement.querySelector('.message-text') : null;
                 content = textElement ? textElement.textContent : '';
-                messagesContent[messageId] = content;
             }
-
             editIdInput.value = messageId;
             editContentInput.value = content;
             editModal.show();
+            setTimeout(function () { editContentInput.focus(); }, 150);
             return;
         }
 
         var deleteButton = event.target.closest('.delete-message-btn');
         if (deleteButton) {
-            if (!confirm('Are you sure you want to delete this message?')) {
+            if (!confirm('Delete this message?')) {
                 return;
             }
             if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
@@ -267,6 +271,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     type: 'delete_message',
                     message_id: deleteButton.getAttribute('data-message-id')
                 }));
+            } else {
+                appNotify('Connection lost, try again', 'warning');
             }
             return;
         }
@@ -281,43 +287,53 @@ document.addEventListener('DOMContentLoaded', function () {
     if (clearButton) {
         clearButton.addEventListener('click', function () {
             messageInput.value = '';
+            messageInput.style.height = '';
             messageInput.focus();
         });
     }
 
+    function sendMessage() {
+        var content = messageInput.value.trim();
+        if (!content) {
+            return;
+        }
+        if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN) {
+            appNotify('Connection lost, message not sent', 'danger');
+            return;
+        }
+        chatSocket.send(JSON.stringify({type: 'chat_message', content: content}));
+        messageInput.value = '';
+        messageInput.style.height = '';
+        messageInput.focus();
+    }
+
     messageForm.addEventListener('submit', function (event) {
         event.preventDefault();
-        var content = messageInput.value.trim();
+        sendMessage();
+    });
 
-        if (content && chatSocket && chatSocket.readyState === WebSocket.OPEN) {
-            chatSocket.send(JSON.stringify({
-                type: 'chat_message',
-                content: content
-            }));
-            messageInput.value = '';
+    messageInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage();
         }
     });
 
     messageInput.addEventListener('input', function () {
+        messageInput.style.height = 'auto';
+        messageInput.style.height = Math.min(messageInput.scrollHeight, 160) + 'px';
+
         if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN) {
             return;
         }
 
-        chatSocket.send(JSON.stringify({
-            type: 'typing',
-            is_typing: true,
-            user_id: userId,
-            username: username
-        }));
-
+        chatSocket.send(JSON.stringify({type: 'typing', is_typing: true}));
         clearTimeout(typingTimer);
         typingTimer = setTimeout(function () {
-            chatSocket.send(JSON.stringify({
-                type: 'typing',
-                is_typing: false,
-                user_id: userId
-            }));
-        }, 2000);
+            if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+                chatSocket.send(JSON.stringify({type: 'typing', is_typing: false}));
+            }
+        }, 1500);
     });
 
     if (editForm) {
@@ -325,17 +341,23 @@ document.addEventListener('DOMContentLoaded', function () {
             event.preventDefault();
             var messageId = editIdInput.value;
             var content = editContentInput.value.trim();
-
-            if (content && messageId && chatSocket && chatSocket.readyState === WebSocket.OPEN) {
-                chatSocket.send(JSON.stringify({
-                    type: 'edit_message',
-                    message_id: messageId,
-                    content: content
-                }));
-                editModal.hide();
+            if (!content || !messageId) {
+                return;
             }
+            if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN) {
+                appNotify('Connection lost, try again', 'danger');
+                return;
+            }
+            chatSocket.send(JSON.stringify({type: 'edit_message', message_id: messageId, content: content}));
+            editModal.hide();
         });
     }
+
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+            connectWebSocket();
+        }
+    });
 
     connectWebSocket();
 });

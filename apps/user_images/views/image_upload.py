@@ -6,7 +6,6 @@ from django.shortcuts import render, redirect
 from apps.user_images.forms.image_upload_form import UserImageForm
 from apps.user_images.services import UserImageService
 
-
 @login_required
 def image_upload_view(request):
     if request.method == 'POST':
@@ -19,7 +18,6 @@ def image_upload_view(request):
             for error in e.messages:
                 form.add_error(None, error)
         except Exception as e:
-            print(e)
             messages.error(request, 'Error uploading image.')
     else:
         form = UserImageForm()

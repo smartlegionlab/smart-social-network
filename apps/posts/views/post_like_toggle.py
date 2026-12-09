@@ -23,5 +23,4 @@ def post_like_toggle_view(request):
     except ValidationError as e:
         return JsonResponse({'success': False, 'error': e.messages[0]}, status=404)
     except Exception as e:
-        print(e)
         return JsonResponse({'success': False, 'error': 'Internal error'}, status=500)

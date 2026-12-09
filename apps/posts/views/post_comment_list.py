@@ -10,7 +10,6 @@ from apps.posts.services import PostService
 from apps.references.services.emoji_service import EmojiService
 from apps.users.models import User
 
-
 @login_required
 @require_http_methods(["GET"])
 def post_comment_list_view(request, username, post_id):
@@ -36,6 +35,5 @@ def post_comment_list_view(request, username, post_id):
         messages.error(request, e.messages[0])
         return redirect('users:current_user')
     except Exception as e:
-        print(e)
         messages.error(request, 'Error loading comments')
         return redirect('users:current_user')

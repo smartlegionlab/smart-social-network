@@ -6,7 +6,6 @@ from django.shortcuts import redirect
 
 from apps.user_files.services import DocumentFileService
 
-
 @login_required
 def doc_download_view(request, doc_id):
     try:
@@ -25,6 +24,5 @@ def doc_download_view(request, doc_id):
         messages.error(request, e.messages[0] if hasattr(e, 'messages') else str(e))
         return redirect('files:doc_list')
     except Exception as e:
-        print(e)
         messages.error(request, 'Error downloading file')
         return redirect('files:doc_list')

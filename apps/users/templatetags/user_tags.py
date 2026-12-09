@@ -22,5 +22,5 @@ def get_profile_count():
 
 @register.simple_tag
 def get_profile_online_count():
-    online_threshold = timezone.now() - timedelta(minutes=5)
-    return User.objects.filter(last_activity__gte=online_threshold).count()
+    threshold = timezone.now() - timedelta(minutes=5)
+    return User.objects.filter(last_activity__gte=threshold).count()

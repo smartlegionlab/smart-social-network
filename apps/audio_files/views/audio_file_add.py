@@ -7,7 +7,6 @@ from apps.audio_files.services import AudioFileService
 
 logger = logging.getLogger(__name__)
 
-
 @require_http_methods(["POST"])
 @login_required
 def audio_file_add_view(request):
@@ -18,5 +17,5 @@ def audio_file_add_view(request):
     except ValueError as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=404)
     except Exception as e:
-        logger.error(f"Error adding audio file {audio_file_id} for user {request.user.id}: {e}")
+        logger.error('Error adding audio file %s for user %s: %s', audio_file_id, request.user.id, e)
         return JsonResponse({'status': 'error', 'message': 'Internal server error'}, status=500)

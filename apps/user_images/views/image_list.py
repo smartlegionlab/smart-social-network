@@ -6,7 +6,6 @@ from apps.core.utils.paginator import CachedCountPaginator
 from apps.user_images.services import UserImageService
 from apps.users.models import User
 
-
 @login_required
 def image_list_view(request, username=None):
     user = request.user if username is None else get_object_or_404(User, username=username)
@@ -30,6 +29,5 @@ def image_list_view(request, username=None):
         return render(request, 'user_images/image_list.html', context)
 
     except Exception as e:
-        print(e)
         messages.error(request, 'Error loading images.')
         return redirect('users:current_user')

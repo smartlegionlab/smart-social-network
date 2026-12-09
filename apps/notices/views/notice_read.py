@@ -6,7 +6,6 @@ from django.views.decorators.http import require_http_methods
 
 from apps.notices.services import NoticeService
 
-
 @require_http_methods(["POST"])
 @login_required
 def notice_read_view(request):
@@ -25,5 +24,4 @@ def notice_read_view(request):
     except json.JSONDecodeError:
         return JsonResponse({'success': False, 'error': 'Invalid JSON'}, status=400)
     except Exception as e:
-        print(e)
         return JsonResponse({'success': False, 'error': 'Server error'}, status=500)

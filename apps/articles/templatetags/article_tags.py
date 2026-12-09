@@ -4,7 +4,6 @@ from apps.articles.models import ArticleCommentLike
 
 register = template.Library()
 
-
 @register.simple_tag
 def check_article_reader_status(user, article):
     return user in article.readers.all()
@@ -21,5 +20,4 @@ def check_article_comment_like(user_id, comment_id):
             comment_id=comment_id
         ).exists()
     except Exception as e:
-        print(e)
         return False

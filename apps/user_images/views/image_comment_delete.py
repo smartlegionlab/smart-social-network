@@ -5,7 +5,6 @@ from django.http import JsonResponse
 
 from apps.user_images.services import UserImageService
 
-
 @login_required
 @require_POST
 def image_comment_delete_view(request, comment_id):
@@ -15,5 +14,4 @@ def image_comment_delete_view(request, comment_id):
     except (ValidationError, PermissionDenied) as e:
         return JsonResponse({'success': False, 'error': e.messages[0]}, status=403)
     except Exception as e:
-        print(e)
         return JsonResponse({'success': False, 'error': 'Internal error'}, status=500)

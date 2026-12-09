@@ -11,7 +11,6 @@ logger = logging.getLogger(__name__)
 MIN_LENGTH = 12
 MAX_LENGTH = 100
 
-
 class SmartPasswordService:
 
     @staticmethod

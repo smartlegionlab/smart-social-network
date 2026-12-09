@@ -10,7 +10,6 @@ from apps.user_files.models.doc import DocumentFile
 
 logger = logging.getLogger(__name__)
 
-
 class DocumentFileService:
 
     @staticmethod
@@ -25,7 +24,7 @@ class DocumentFileService:
                     uploaded_by_id=user_id, is_visible=True
                 ).select_related('uploaded_by').order_by('-uploaded_at')
         except DatabaseError as e:
-            logger.error(f"Database error getting documents for user {user_id}: {e}")
+            logger.error('Database error getting documents for user %s: %s', user_id, e)
             return DocumentFile.objects.none()
 
     @staticmethod
@@ -36,7 +35,7 @@ class DocumentFileService:
             else:
                 return DocumentFile.objects.filter(uploaded_by_id=user_id, is_visible=True).count()
         except DatabaseError as e:
-            logger.error(f"Database error counting documents for user {user_id}: {e}")
+            logger.error('Database error counting documents for user %s: %s', user_id, e)
             return 0
 
     @staticmethod
@@ -54,7 +53,7 @@ class DocumentFileService:
 
             return document
         except DatabaseError as e:
-            logger.error(f"Database error uploading document for user {user.id}: {e}")
+            logger.error('Database error uploading document for user %s: %s', user.id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -72,10 +71,10 @@ class DocumentFileService:
 
             return document
         except DocumentFile.DoesNotExist:
-            logger.warning(f"Document {document_id} not found for update by user {user.id}")
+            logger.warning('Document %s not found for update by user %s', document_id, user.id)
             raise ValidationError("Document not found or permission denied")
         except DatabaseError as e:
-            logger.error(f"Database error updating document {document_id}: {e}")
+            logger.error('Database error updating document %s: %s', document_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -86,10 +85,10 @@ class DocumentFileService:
             document.delete()
             return True
         except DocumentFile.DoesNotExist:
-            logger.warning(f"Document {document_id} not found for deletion by user {user.id}")
+            logger.warning('Document %s not found for deletion by user %s', document_id, user.id)
             raise ValidationError("Document not found or permission denied")
         except DatabaseError as e:
-            logger.error(f"Database error deleting document {document_id}: {e}")
+            logger.error('Database error deleting document %s: %s', document_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -107,8 +106,8 @@ class DocumentFileService:
             return document, encoded_file_name, file_type
 
         except DocumentFile.DoesNotExist:
-            logger.warning(f"Document {document_id} not found for download by user {user.id}")
+            logger.warning('Document %s not found for download by user %s', document_id, user.id)
             raise ValidationError("Document not found")
         except DatabaseError as e:
-            logger.error(f"Database error preparing download for document {document_id}: {e}")
+            logger.error('Database error preparing download for document %s: %s', document_id, e)
             raise ValidationError("Database error occurred")

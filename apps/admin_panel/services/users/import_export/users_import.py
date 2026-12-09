@@ -7,7 +7,6 @@ from apps.users.models import User
 
 logger = logging.getLogger(__name__)
 
-
 class UserImportService(UserImportExportBase):
     @classmethod
     def _process_import_item(cls, data, item_number=None):
@@ -27,7 +26,7 @@ class UserImportService(UserImportExportBase):
                 'email': data.get('email', ''),
                 'error': str(e)
             }
-            logger.error(f"Error importing item {item_number}: {str(e)}")
+            logger.error('Error importing item %s: %s', item_number, str(e))
             return False, error_info
 
     @classmethod

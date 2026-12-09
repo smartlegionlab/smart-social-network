@@ -10,7 +10,6 @@ from .utils.file_hash import calculate_file_hash
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
-
 class AudioFileService:
 
     @staticmethod
@@ -20,10 +19,10 @@ class AudioFileService:
             audio_file.users.add(user)
             return audio_file
         except AudioFile.DoesNotExist:
-            logger.warning(f"Audio file not found: {audio_file_id} for user {user.id}")
+            logger.warning('Audio file not found: %s for user %s', audio_file_id, user.id)
             raise ValueError('Audio file not found')
         except DatabaseError as e:
-            logger.error(f"Database error adding user to audio {audio_file_id}: {e}")
+            logger.error('Database error adding user to audio %s: %s', audio_file_id, e)
             raise ValueError('Database error occurred')
 
     @staticmethod
@@ -38,10 +37,10 @@ class AudioFileService:
 
             return True
         except AudioFile.DoesNotExist:
-            logger.warning(f"Audio file not found for deletion: {audio_id} by user {user.id}")
+            logger.warning('Audio file not found for deletion: %s by user %s', audio_id, user.id)
             raise ValueError('Audio file not found')
         except DatabaseError as e:
-            logger.error(f"Database error removing user from audio {audio_id}: {e}")
+            logger.error('Database error removing user from audio %s: %s', audio_id, e)
             raise ValueError('Database error occurred')
 
     @staticmethod
@@ -49,18 +48,18 @@ class AudioFileService:
         try:
             audio = AudioFile.objects.get(id=audio_id)
         except AudioFile.DoesNotExist:
-            logger.warning(f"Audio not found for like: {audio_id} by user {user.id}")
+            logger.warning('Audio not found for like: %s by user %s', audio_id, user.id)
             raise ValueError('Audio not found')
 
         try:
             like = AudioFileLike.objects.get(user=user, audio=audio)
             like.delete()
             liked = False
-            logger.info(f"User {user.id} unliked audio {audio_id}")
+            logger.info('User %s unliked audio %s', user.id, audio_id)
         except AudioFileLike.DoesNotExist:
             AudioFileLike.objects.create(user=user, audio=audio)
             liked = True
-            logger.info(f"User {user.id} liked audio {audio_id}")
+            logger.info('User %s liked audio %s', user.id, audio_id)
 
         likes_count = audio.likes.count()
 
@@ -76,7 +75,7 @@ class AudioFileService:
             form = AudioFileForm(form_data, files)
 
             if not form.is_valid():
-                logger.warning(f"Audio form validation failed for user {user.id}: {form.errors}")
+                logger.warning('Audio form validation failed for user %s: %s', user.id, form.errors)
                 raise ValueError(form.errors.as_json())
 
             audio_file = form.save(commit=False)
@@ -87,19 +86,19 @@ class AudioFileService:
 
             if existing_file:
                 existing_file.users.add(user)
-                logger.info(f"User {user.id} added to existing audio file {existing_file.id}")
+                logger.info('User %s added to existing audio file %s', user.id, existing_file.id)
                 return {'action': 'added_to_existing', 'audio_file': existing_file}
             else:
                 audio_file.save()
                 audio_file.users.add(user)
-                logger.info(f"User {user.id} uploaded new audio file {audio_file.id}")
+                logger.info('User %s uploaded new audio file %s', user.id, audio_file.id)
                 return {'action': 'created', 'audio_file': audio_file}
 
         except DatabaseError as e:
-            logger.error(f"Database error uploading audio for user {user.id}: {e}")
+            logger.error('Database error uploading audio for user %s: %s', user.id, e)
             raise ValueError('Database error occurred')
         except Exception as e:
-            logger.error(f"Unexpected error uploading audio for user {user.id}: {e}")
+            logger.error('Unexpected error uploading audio for user %s: %s', user.id, e)
             raise ValueError('Unexpected error occurred')
 
     @staticmethod
@@ -115,7 +114,7 @@ class AudioFileService:
                 )
             ).select_related('uploaded_by').order_by('-uploaded_at')
         except DatabaseError as e:
-            logger.error(f"Database error getting audio files for user {user_id}: {e}")
+            logger.error('Database error getting audio files for user %s: %s', user_id, e)
             return AudioFile.objects.none()
 
     @staticmethod
@@ -123,5 +122,5 @@ class AudioFileService:
         try:
             return AudioFile.objects.filter(users__id=user_id).count()
         except DatabaseError as e:
-            logger.error(f"Database error counting audio files for user {user_id}: {e}")
+            logger.error('Database error counting audio files for user %s: %s', user_id, e)
             return 0

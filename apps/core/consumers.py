@@ -11,10 +11,11 @@ from apps.visits.models import ProfileVisit
 
 logger = logging.getLogger(__name__)
 
-
 class ActivityIndicatorConsumer(AsyncWebsocketConsumer):
+    group_name = None
+
     async def connect(self):
-        if self.scope["user"].is_authenticated:
+        if self.scope['user'].is_authenticated:
             self.group_name = f'counters_{self.scope["user"].id}'
             await self.channel_layer.group_add(self.group_name, self.channel_name)
             await self.accept()
@@ -25,9 +26,10 @@ class ActivityIndicatorConsumer(AsyncWebsocketConsumer):
             logger.warning('Unauthenticated user tried to connect.')
 
     async def disconnect(self, close_code):
-        if hasattr(self, 'group_name'):
-            await self.channel_layer.group_discard(self.group_name, self.channel_name)
-            logger.info(f'User {self.scope["user"].id} disconnected from {self.group_name}')
+        if not getattr(self, 'group_name', None):
+            return
+        await self.channel_layer.group_discard(self.group_name, self.channel_name)
+        logger.info('User %s disconnected from %s', self.scope['user'].id, self.group_name)
 
     async def send_initial_status(self):
         flags = {
@@ -62,209 +64,26 @@ class ActivityIndicatorConsumer(AsyncWebsocketConsumer):
     async def refresh_indicators(self, event):
         await self.send_initial_status()
 
-
 class NotificationConsumer(AsyncWebsocketConsumer):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.group_name = None
+    group_name = None
 
     async def connect(self):
-        if self.scope["user"].is_authenticated:
-            self.group_name = f'notifications_{self.scope["user"].id}'
-            await self.channel_layer.group_add(
-                self.group_name,
-                self.channel_name
-            )
-            await self.accept()
-        else:
+        user = self.scope['user']
+        if not user.is_authenticated:
             await self.close()
+            return
+
+        self.group_name = f'notifications_{user.id}'
+        await self.channel_layer.group_add(self.group_name, self.channel_name)
+        await self.accept()
 
     async def disconnect(self, close_code):
-        await self.channel_layer.group_discard(
-            self.group_name,
-            self.channel_name
-        )
+        if not self.group_name:
+            return
+        await self.channel_layer.group_discard(self.group_name, self.channel_name)
 
     async def receive(self, text_data=None, bytes_data=None):
         pass
 
     async def send_notification(self, event):
         await self.send(text_data=json.dumps(event["notification"]))
-
-
-class ChatConsumer(AsyncWebsocketConsumer):
-    async def connect(self):
-        self.chat_id = self.scope['url_route']['kwargs']['chat_id']
-        self.chat_group_name = f'chat_{self.chat_id}'
-        self.user = self.scope["user"]
-
-        if isinstance(self.user, AnonymousUser):
-            await self.close()
-            return
-
-        if not await self.is_user_in_chat():
-            await self.close()
-            return
-
-        await self.channel_layer.group_add(
-            self.chat_group_name,
-            self.channel_name
-        )
-
-        await self.accept()
-
-    async def disconnect(self, close_code):
-        await self.channel_layer.group_discard(
-            self.chat_group_name,
-            self.channel_name
-        )
-
-    async def receive(self, text_data):
-        try:
-            data = json.loads(text_data)
-            message_type = data.get('type')
-
-            if message_type == 'chat_message':
-                await self.handle_chat_message(data)
-            elif message_type == 'edit_message':
-                await self.handle_edit_message(data)
-            elif message_type == 'delete_message':
-                await self.handle_delete_message(data)
-            elif message_type == 'typing':
-                await self.handle_typing(data)
-
-        except Exception as e:
-            await self.send(json.dumps({
-                'type': 'error',
-                'error': str(e)
-            }))
-
-    async def handle_chat_message(self, data):
-        content = data.get('content', '').strip()
-        if not content:
-            return
-
-        message = await self.create_message(content)
-
-        await self.channel_layer.group_send(
-            self.chat_group_name,
-            {
-                'type': 'chat_message',
-                'message_id': message.id,
-                'content': message.content,
-                'sender_id': self.user.id,
-                'sender_name': self.user.username,
-                'sender_avatar': self.user.get_avatar_url(),
-                'timestamp': message.timestamp.isoformat(),
-                'is_online': await self.is_user_online(self.user)
-            }
-        )
-
-    async def handle_edit_message(self, data):
-        message_id = data.get('message_id')
-        new_content = data.get('content', '').strip()
-
-        if not message_id or not new_content:
-            return
-
-        message = await self.edit_message_from_db(message_id, new_content)
-
-        await self.channel_layer.group_send(
-            self.chat_group_name,
-            {
-                'type': 'edit_message',
-                'message_id': message.id,
-                'content': message.content,
-                'timestamp': message.timestamp.isoformat(),
-                'edited_at': message.edited_at.isoformat()
-            }
-        )
-
-    async def handle_delete_message(self, data):
-        message_id = data.get('message_id')
-        if not message_id:
-            return
-
-        await self.delete_message_from_db(message_id)
-
-        await self.channel_layer.group_send(
-            self.chat_group_name,
-            {
-                'type': 'delete_message',
-                'message_id': message_id
-            }
-        )
-
-    async def handle_typing(self, data):
-        await self.channel_layer.group_send(
-            self.chat_group_name,
-            {
-                'type': 'typing',
-                'user_id': self.user.id,
-                'username': self.user.username,
-                'is_typing': data.get('is_typing', False)
-            }
-        )
-
-    async def chat_message(self, event):
-        await self.send(text_data=json.dumps(event))
-
-    async def edit_message(self, event):
-        await self.send(text_data=json.dumps(event))
-
-    async def delete_message(self, event):
-        await self.send(text_data=json.dumps(event))
-
-    async def typing(self, event):
-        await self.send(text_data=json.dumps(event))
-
-    @database_sync_to_async
-    def is_user_in_chat(self):
-        return Chat.objects.filter(
-            id=self.chat_id,
-            participants=self.user
-        ).exists()
-
-    @database_sync_to_async
-    def is_user_online(self, user):
-        return user.is_online
-
-    @database_sync_to_async
-    def create_message(self, content):
-        chat = Chat.objects.get(id=self.chat_id)
-        return ChatMessage.objects.create(
-            chat=chat,
-            sender=self.user,
-            content=content
-        )
-
-    @database_sync_to_async
-    def edit_message_from_db(self, message_id, new_content):
-        message = ChatMessage.objects.get(
-            id=message_id,
-            sender=self.user,
-            is_deleted=False
-        )
-        message.content = new_content
-        message.edited_at = timezone.now()
-        message.save()
-        return message
-
-    @database_sync_to_async
-    def delete_message_from_db(self, message_id):
-        try:
-            message = ChatMessage.objects.get(
-                id=message_id,
-                sender=self.user,
-                is_deleted=False
-            )
-            message.is_deleted = True
-            message.is_read = True
-            message.save()
-
-            ChatMessageStatus.objects.filter(message=message).exclude(user=self.user).update(
-                is_deleted_for_me=True,
-                deleted_at=timezone.now()
-            )
-        except Exception as e:
-            print(e)

@@ -10,7 +10,6 @@ from .forms import ArticleCommentForm
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
-
 class ArticleService:
 
     @staticmethod
@@ -30,7 +29,7 @@ class ArticleService:
             )
             return articles
         except DatabaseError as e:
-            logger.error(f"Database error getting articles: {e}")
+            logger.error('Database error getting articles: %s', e)
             return Article.objects.none()
 
     @staticmethod
@@ -56,10 +55,10 @@ class ArticleService:
             return article, comments
 
         except Article.DoesNotExist:
-            logger.warning(f"Article {slug} not found")
+            logger.warning('Article %s not found', slug)
             raise ValidationError("Article not found")
         except DatabaseError as e:
-            logger.error(f"Database error getting article {slug}: {e}")
+            logger.error('Database error getting article %s: %s', slug, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -79,7 +78,7 @@ class ArticleService:
                 article.refresh_from_db()
 
         except DatabaseError as e:
-            logger.error(f"Database error incrementing views for article {article.id}: {e}")
+            logger.error('Database error incrementing views for article %s: %s', article.id, e)
 
     @staticmethod
     @transaction.atomic
@@ -96,10 +95,10 @@ class ArticleService:
                 'likes_count': article.likes.count()
             }
         except Article.DoesNotExist:
-            logger.warning(f"Article {article_id} not found for like by user {user.id}")
+            logger.warning('Article %s not found for like by user %s', article_id, user.id)
             raise ValidationError("Article not found")
         except DatabaseError as e:
-            logger.error(f"Database error toggling like for article {article_id}: {e}")
+            logger.error('Database error toggling like for article %s: %s', article_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -119,10 +118,10 @@ class ArticleService:
 
             return comment
         except Article.DoesNotExist:
-            logger.warning(f"Article {article_id} not found for comment by user {user.id}")
+            logger.warning('Article %s not found for comment by user %s', article_id, user.id)
             raise ValidationError("Article not found")
         except DatabaseError as e:
-            logger.error(f"Database error creating comment for article {article_id}: {e}")
+            logger.error('Database error creating comment for article %s: %s', article_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -141,10 +140,10 @@ class ArticleService:
 
             return comment
         except ArticleComment.DoesNotExist:
-            logger.warning(f"Comment {comment_id} not found for update by user {user.id}")
+            logger.warning('Comment %s not found for update by user %s', comment_id, user.id)
             raise ValidationError("Comment not found or permission denied")
         except DatabaseError as e:
-            logger.error(f"Database error updating comment {comment_id}: {e}")
+            logger.error('Database error updating comment %s: %s', comment_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -159,10 +158,10 @@ class ArticleService:
             comment.delete()
             return True
         except ArticleComment.DoesNotExist:
-            logger.warning(f"Comment {comment_id} not found for deletion by user {user.id}")
+            logger.warning('Comment %s not found for deletion by user %s', comment_id, user.id)
             raise ValidationError("Comment not found")
         except DatabaseError as e:
-            logger.error(f"Database error deleting comment {comment_id}: {e}")
+            logger.error('Database error deleting comment %s: %s', comment_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -180,8 +179,8 @@ class ArticleService:
                 'likes_count': comment.likes.count()
             }
         except ArticleComment.DoesNotExist:
-            logger.warning(f"Comment {comment_id} not found for like by user {user.id}")
+            logger.warning('Comment %s not found for like by user %s', comment_id, user.id)
             raise ValidationError("Comment not found")
         except DatabaseError as e:
-            logger.error(f"Database error toggling like for comment {comment_id}: {e}")
+            logger.error('Database error toggling like for comment %s: %s', comment_id, e)
             raise ValidationError("Database error occurred")

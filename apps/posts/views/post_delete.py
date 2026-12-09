@@ -6,7 +6,6 @@ from django.views.decorators.http import require_POST
 
 from apps.posts.services import PostService
 
-
 @require_POST
 @login_required
 def post_delete_view(request):
@@ -20,5 +19,4 @@ def post_delete_view(request):
     except PermissionDenied as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=403)
     except Exception as e:
-        print(e)
         return JsonResponse({'success': False, 'error': 'Internal error'}, status=500)

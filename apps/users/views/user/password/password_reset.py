@@ -1,16 +1,11 @@
 from django.contrib import messages
-from django.core.cache import cache
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from apps.core.services.email_service import Email
 from apps.users.forms.auth.password_forms import PasswordForgotForm, ResetPasswordForm
-from apps.users.models import PasswordResetToken, User
-
-RESET_LIMIT = 3
-RESET_WINDOW = 3600
+from apps.users.models import PasswordResetToken
+from apps.users.services.password_service import PasswordResetService
 
 
 @never_cache
@@ -23,30 +18,10 @@ def password_forgot_view(request):
         form = PasswordForgotForm(request.POST)
         if form.is_valid():
             email = form.cleaned_data['email']
-            cache_key = f'password_reset_attempts_{email.lower()}'
-            attempts = cache.get(cache_key, 0)
-
-            if attempts >= RESET_LIMIT:
+            if PasswordResetService.request_reset(request, email):
+                messages.info(request, 'If an account with this address exists, a recovery link has been sent.')
+            else:
                 messages.error(request, 'Too many requests. Try again in an hour.')
-                return redirect('users:login')
-
-            user = User.objects.filter(email__iexact=email, is_active=True).first()
-            if user is not None:
-                token = PasswordResetToken.create_token(user)
-                reset_url = request.build_absolute_uri(
-                    reverse('users:password_reset', kwargs={'token': token.token})
-                )
-                Email.reset_password(
-                    to=user.email,
-                    username=user.first_name or user.email,
-                    url=reset_url,
-                )
-
-            cache.set(cache_key, attempts + 1, RESET_WINDOW)
-            messages.info(
-                request,
-                'If an account with this address exists, a recovery link has been sent.'
-            )
             return redirect('users:login')
     else:
         form = PasswordForgotForm()
@@ -70,10 +45,7 @@ def password_reset_view(request, token):
     if request.method == 'POST':
         form = ResetPasswordForm(request.POST)
         if form.is_valid():
-            user = token_obj.user
-            user.set_password(form.cleaned_data['new_password1'])
-            user.save(update_fields=['password', 'updated_at'])
-            token_obj.use_token()
+            PasswordResetService.apply_new_password(token_obj, form.cleaned_data['new_password1'])
             messages.success(request, 'Password updated. Sign in with the new password.')
             return redirect('users:login')
     else:

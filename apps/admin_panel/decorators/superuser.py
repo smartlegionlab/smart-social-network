@@ -3,11 +3,15 @@ from django.shortcuts import render
 from rest_framework import permissions
 
 
+def _forbid(request):
+    return render(request, 'admin_panel/403.html', status=403)
+
+
 def superuser_required(view_func):
     @login_required
     def _wrapped_view(request, *args, **kwargs):
         if not request.user.is_superuser:
-            return render(request, 'admin_panel/403.html', status=403)
+            return _forbid(request)
         return view_func(request, *args, **kwargs)
     return _wrapped_view
 
@@ -15,4 +19,4 @@ def superuser_required(view_func):
 class IsSuperUser(permissions.BasePermission):
 
     def has_permission(self, request, view):
-        return request.user and request.user.is_superuser
+        return bool(request.user and request.user.is_superuser)

@@ -1,9 +1,9 @@
+import logging
+
 from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
-
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,6 @@ class EmailService:
         except Exception as error:
             logger.error('Failed to send email "%s" to %s: %s', subject, recipients, error)
             return False
-
 
 class Email:
 

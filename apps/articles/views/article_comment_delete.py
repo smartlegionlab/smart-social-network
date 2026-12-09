@@ -6,7 +6,6 @@ from django.http import JsonResponse
 
 from apps.articles.services import ArticleService
 
-
 @login_required
 @require_POST
 def article_comment_delete_view(request, comment_id):
@@ -17,5 +16,4 @@ def article_comment_delete_view(request, comment_id):
     except (ValidationError, PermissionDenied) as e:
         return JsonResponse({'success': False, 'error': e.messages[0]}, status=403)
     except Exception as e:
-        print(e)
         return JsonResponse({'success': False, 'error': 'Internal error'}, status=500)

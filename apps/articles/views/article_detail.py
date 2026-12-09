@@ -7,7 +7,6 @@ from django.shortcuts import render, redirect
 from apps.articles.services import ArticleService
 from apps.references.services.emoji_service import EmojiService
 
-
 @login_required
 def article_detail_view(request, slug):
     try:
@@ -32,6 +31,5 @@ def article_detail_view(request, slug):
         messages.error(request, e.messages[0] if hasattr(e, 'messages') else str(e))
         return redirect('articles:article_list')
     except Exception as e:
-        print(e)
         messages.error(request, 'Error loading article')
         return redirect('articles:article_list')

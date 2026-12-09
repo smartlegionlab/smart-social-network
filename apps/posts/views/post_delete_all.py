@@ -5,7 +5,6 @@ from django.shortcuts import redirect
 
 from apps.posts.services import PostService
 
-
 @login_required
 def post_delete_all_view(request):
     try:
@@ -14,6 +13,5 @@ def post_delete_all_view(request):
     except ValidationError as e:
         messages.error(request, e.messages[0])
     except Exception as e:
-        print(e)
         messages.error(request, 'Something went wrong.')
     return redirect('users:current_user')

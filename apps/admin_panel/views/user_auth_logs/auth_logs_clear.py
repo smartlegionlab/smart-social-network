@@ -4,6 +4,10 @@ from django.shortcuts import redirect
 from apps.admin_panel.decorators.superuser import superuser_required
 from apps.auth_logs.models import UserAuthLog
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 @superuser_required
 def auth_logs_clear_view(request, pk):
@@ -11,7 +15,6 @@ def auth_logs_clear_view(request, pk):
     try:
         auth_log_list.delete()
     except Exception as e:
-        print(e)
         messages.error(request, 'An error occurred while deleting user authentication history.')
     else:
         messages.success(request, 'Successfully deleted user authentication history.')

@@ -17,5 +17,4 @@ def post_create_view(request, username=None):
     except ValidationError as e:
         return JsonResponse({'success': False, 'errors': e.messages[0]}, status=400)
     except Exception as e:
-        print(e)
         return JsonResponse({'success': False, 'error': 'Internal error'}, status=500)

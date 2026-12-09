@@ -26,5 +26,5 @@ def audio_file_like_toggle_view(request):
     except ValueError as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=404)
     except Exception as e:
-        logger.error(f"Error toggling like for audio {audio_id} by user {request.user.id}: {e}")
+        logger.error('Error toggling like for audio %s by user %s: %s', audio_id, request.user.id, e)
         return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)

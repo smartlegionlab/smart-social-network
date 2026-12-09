@@ -4,6 +4,7 @@ from django.urls import reverse
 
 from apps.chats.models.chat import Chat, ChatStatus
 from apps.chats.models.message import ChatMessage
+from apps.chats.services.chat_list_service import ChatListService
 from apps.chats.services.chat_service import ChatService
 from apps.chats.services.message_service import MessageService
 from apps.chats.services.status_service import StatusService
@@ -198,3 +199,56 @@ class ChatViewTests(ChatTestMixin, TestCase):
         response = self.client.get(reverse('chats:toggle_mute', kwargs={'chat_id': self.chat.id}))
         self.assertEqual(response.status_code, 302)
         self.assertTrue(ChatStatus.objects.get(chat=self.chat, user=self.first).is_muted)
+
+
+class ChatListServiceTests(ChatTestMixin, TestCase):
+    def test_counts(self):
+        ChatStatus.objects.create(chat=self.chat, user=self.first, is_visible=True)
+        counts = ChatListService.get_counts(self.first)
+        self.assertEqual(counts['active'], 1)
+        self.assertEqual(counts['archived'], 0)
+        self.assertEqual(counts['deleted'], 0)
+
+    def test_page_and_counts(self):
+        ChatStatus.objects.create(chat=self.chat, user=self.first, is_visible=True)
+        page_obj, counts = ChatListService.get_page(self.first, kind='active', page_number=1)
+        self.assertEqual(len(list(page_obj)), 1)
+        self.assertEqual(counts['active'], 1)
+
+    def test_archived_kind(self):
+        ChatStatus.objects.create(chat=self.chat, user=self.first, is_visible=True, is_archived=True)
+        page_obj, _ = ChatListService.get_page(self.first, kind='archived', page_number=1)
+        self.assertEqual(len(list(page_obj)), 1)
+
+    def test_clear_chat_and_delete_chat(self):
+        ChatStatus.objects.create(chat=self.chat, user=self.first, is_visible=True)
+        ChatStatus.objects.create(chat=self.chat, user=self.second, is_visible=True)
+        MessageService.create_message(self.chat, self.second, 'hello')
+        StatusService.clear_chat(self.chat, self.first)
+        deleted, removed = StatusService.delete_chat(self.chat, self.first)
+        self.assertTrue(deleted)
+        self.assertFalse(removed)
+        self.assertTrue(ChatStatus.objects.filter(chat=self.chat, user=self.first, is_deleted=True).exists())
+
+    def test_delete_chat_removes_empty_chat(self):
+        ChatStatus.objects.create(chat=self.chat, user=self.first, is_visible=True)
+        deleted, removed = StatusService.delete_chat(self.chat, self.first)
+        self.assertTrue(deleted)
+        self.assertTrue(removed)
+        self.assertFalse(Chat.objects.filter(pk=self.chat.pk).exists())
+
+    def test_create_chat_from_form(self):
+        chat, error = ChatService.create_chat_from_form(self.first, [self.second.id])
+        self.assertIsNone(error)
+        self.assertFalse(chat.is_group)
+
+    def test_create_chat_from_form_without_participants(self):
+        chat, error = ChatService.create_chat_from_form(self.first, [])
+        self.assertIsNone(chat)
+        self.assertIn('select', error.lower())
+
+    def test_group_chat_from_form(self):
+        chat, error = ChatService.create_chat_from_form(self.first, [self.second.id, self.third.id], name='Team')
+        self.assertIsNone(error)
+        self.assertTrue(chat.is_group)
+        self.assertEqual(chat.participants.count(), 3)

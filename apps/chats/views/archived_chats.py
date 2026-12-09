@@ -1,43 +1,21 @@
-from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
 from django.utils import timezone
 
-from apps.chats.models.chat import Chat
-from apps.core.utils.paginator import CachedCountPaginator
+from apps.chats.services.chat_list_service import ChatListService
 
 
 @login_required
 def archived_chat_list_view(request):
-    chat_list = Chat.objects.filter(
-            participants=request.user,
-            user_statuses__user=request.user,
-            user_statuses__is_deleted=False,
-            user_statuses__is_archived=True
-        ).prefetch_related(
-            "participants"
-        )
-    archived_chats_count = chat_list.count()
-    page = request.GET.get('page', 1)
-    paginator = CachedCountPaginator(chat_list, 40, archived_chats_count)
-    page_obj = paginator.get_page(page)
-    active_chats_count = Chat.objects.filter(
-        participants=request.user,
-        user_statuses__user=request.user,
-        user_statuses__is_visible=True,
-        user_statuses__is_deleted=False,
-        user_statuses__is_archived=False,
-    ).count()
-    deleted_chats_count = Chat.objects.filter(
-        participants=request.user,
-        user_statuses__user=request.user,
-        user_statuses__is_deleted=True,
-    ).count()
-    context = {
+    page_obj, counts = ChatListService.get_page(
+        request.user, kind='archived', per_page=40, page_number=request.GET.get('page', 1)
+    )
+
+    return render(request, 'chats/archived_chat_list.html', {
         'page_obj': page_obj,
-        'archived_chats_count':archived_chats_count,
-        'active_chats_count': active_chats_count,
-        'deleted_chats_count': deleted_chats_count,
+        'archived_chats_count': counts['archived'],
+        'active_chats_count': counts['active'],
+        'deleted_chats_count': counts['deleted'],
         'now': timezone.now(),
         'active_page': 'chats',
-    }
-    return render(request, 'chats/archived_chat_list.html', context)
+    })

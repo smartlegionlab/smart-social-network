@@ -1,18 +1,18 @@
-import shutil
+import functools
 import time
-from functools import wraps
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def timing_decorator(func):
-    @wraps(func)
+    @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        start_time = time.time()
-        result = func(*args, **kwargs)
-        end_time = time.time()
-        console_width = shutil.get_terminal_size().columns
-        separator = '-' * console_width
-        print(separator)
-        print(f"'{func.__name__}' - Execution time: {end_time - start_time:.6f} seconds")
-        print(separator)
-        return result
+        started_at = time.perf_counter()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            logger.debug('%s took %.3fs', func.__qualname__, time.perf_counter() - started_at)
+
     return wrapper

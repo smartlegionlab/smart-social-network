@@ -1,9 +1,13 @@
+import logging
+
 from rest_framework import viewsets
 from rest_framework.response import Response
 from django.db.models import Q
 
 from apps.admin_panel.api.serializers.user import UserSerializer
 from apps.users.models import User
+
+logger = logging.getLogger(__name__)
 
 
 class UserViewSet(viewsets.ViewSet):
@@ -67,9 +71,7 @@ class UserViewSet(viewsets.ViewSet):
             })
 
         except Exception as e:
-            import logging
-            logger = logging.getLogger(__name__)
-            logger.error(f"API Error: {str(e)}", exc_info=True)
+            logger.exception("API Error")
             return Response({
                 'error': 'Server error',
                 'draw': 1,

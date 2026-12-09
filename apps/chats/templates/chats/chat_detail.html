@@ -7,6 +7,9 @@
 {% block content %}
 <div class="app-list-head">
     <div class="app-list-head-left">
+        <a class="uk-button uk-button-default uk-button-small uk-hidden@l" href="{% url 'chats:active_chat_list' %}" aria-label="Back to chats">
+            <span uk-icon="icon: arrow-left"></span>
+        </a>
         <span class="app-stat-icon" uk-icon="icon: {% if chat.is_group %}users{% else %}comments{% endif %}"></span>
         <div>
             <h1 class="app-list-title">
@@ -29,100 +32,91 @@
             </div>
         </div>
     </div>
-</div>
-
-<div class="app-widget">
-    <h2 class="app-widget-title">Participants</h2>
-    <div class="uk-grid-small uk-child-width-auto" uk-grid>
-        {% for participant in chat.participants.all %}
-            <div>
-                <a class="app-chat-item" href="{% url 'users:user_detail' participant.username %}">
-                    <img src="{{ participant.get_avatar_url }}" class="app-avatar" alt="{{ participant.full_name }}">
-                    <span>{{ participant.full_name }}</span>
-                    <span id="typing-indicator-{{ participant.id }}" class="uk-text-muted uk-text-small app-hidden"></span>
-                </a>
-            </div>
-        {% endfor %}
-    </div>
-</div>
-
-<div class="uk-card uk-card-default">
-    <div class="uk-card-header">
-        <div class="uk-flex uk-flex-wrap">
-            <a class="uk-button uk-button-default uk-button-small uk-margin-small-right uk-margin-small-bottom"
+    <div class="uk-flex uk-flex-wrap uk-grid-small" uk-grid>
+        <div>
+            <a class="uk-button uk-button-default uk-button-small"
                onclick="return confirm('Are you sure?')"
                href="{% url 'chats:toggle_archive' chat.id %}">
-                <span class="uk-margin-small-right" uk-icon="icon: folder"></span>
-                {% if status.is_archived %}Unarchive{% else %}Archive{% endif %}
+                <span class="uk-margin-small-right" uk-icon="icon: folder"></span>{% if status.is_archived %}Unarchive{% else %}Archive{% endif %}
             </a>
-            <a class="uk-button uk-button-default uk-button-small uk-margin-small-right uk-margin-small-bottom"
+        </div>
+        <div>
+            <a class="uk-button uk-button-default uk-button-small"
                onclick="return confirm('Are you sure?')"
                href="{% url 'chats:toggle_mute' chat.id %}?page_type=chat">
-                <span class="uk-margin-small-right" uk-icon="icon: bell"></span>
-                {% if status.is_muted %}Unmute{% else %}Mute{% endif %}
+                <span class="uk-margin-small-right" uk-icon="icon: bell"></span>{% if status.is_muted %}Unmute{% else %}Mute{% endif %}
             </a>
-            {% checking_for_message_existence chat request.user as message_exists_flag %}
-            {% if message_exists_flag %}
-                <a class="uk-button uk-button-default uk-button-small uk-text-danger uk-margin-small-right uk-margin-small-bottom"
-                   onclick="return confirm('Are you sure?')"
-                   href="{% url 'chats:clear_chat' chat.id %}">
-                    <span class="uk-margin-small-right" uk-icon="icon: eye"></span>Clear
-                </a>
-            {% endif %}
-            <a class="uk-button uk-button-danger uk-button-small uk-margin-small-bottom"
-               onclick="return confirm('Are you sure?')"
+        </div>
+        <div>
+            <a class="uk-button uk-button-danger uk-button-small"
+               onclick="return confirm('Delete this chat?')"
                href="{% url 'chats:delete_chat' chat.id %}">
                 <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Delete
             </a>
         </div>
     </div>
+</div>
 
-    <div class="uk-card-body uk-padding-remove-top">
+{% if chat.is_group %}
+    <div class="app-widget">
+        <h2 class="app-widget-title">Participants</h2>
+        <div class="app-chat-participants">
+            {% for participant in chat.participants.all %}
+                <a class="app-chat-participant" href="{% url 'users:user_detail' participant.username %}">
+                    <img src="{{ participant.get_avatar_url }}" class="app-avatar" alt="{{ participant.full_name }}">
+                    <span>{{ participant.full_name }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+<div class="uk-card uk-card-default app-chat-window">
+    <div class="uk-card-body">
         <div class="chat-messages app-chat-messages">
             {% if page_obj.has_previous %}
                 <div class="uk-text-center load-more-wrap">
                     <a href="?page={{ page_obj.previous_page_number }}"
                        class="uk-button uk-button-default uk-button-small load-more-messages">
                         <span class="uk-margin-small-right" uk-icon="icon: refresh"></span>
-                        Show previous ({{ page_obj.paginator.per_page }} more)
+                        Show earlier messages
                     </a>
                 </div>
             {% endif %}
 
             {% for message in page_obj %}
-                <div class="uk-flex uk-flex-top" id="message-{{ message.id }}">
-                    {% if message.sender != request.user %}
-                        <img src="{{ message.sender.get_avatar_url }}" class="app-avatar uk-margin-small-right" alt="{{ message.sender.username }}">
-                    {% endif %}
-                    <div class="app-message message-container {% if message.sender == request.user %}app-message-own{% endif %}"
-                         data-sender-name="{{ message.sender.username }}">
+                {% ifchanged message.timestamp|date:"d.m.Y" %}
+                    <div class="app-chat-day">{{ message.timestamp|date:"d M Y" }}</div>
+                {% endifchanged %}
+                <div class="app-message-row {% if message.sender == request.user %}app-message-row-own{% endif %}"
+                     id="message-{{ message.id }}"
+                     data-sender-name="{{ message.sender.username }}">
+                    <img src="{{ message.sender.get_avatar_url }}" class="app-avatar" alt="{{ message.sender.username }}">
+                    <div class="app-message {% if message.sender == request.user %}app-message-own{% endif %}">
                         <div class="app-message-head">
-                            <span>{{ message.sender.username }}</span>
-                            <span class="message-time">{{ message.timestamp|timesince }} ago</span>
+                            <span class="app-message-author">{% if message.sender == request.user %}You{% else %}{{ message.sender.first_name|default:message.sender.username }}{% endif %}</span>
+                            <span class="message-time">{{ message.timestamp|date:"H:i" }}</span>
                             {% if message.edited_at %}
-                                <span class="app-message-edited">edited {{ message.edited_at|timesince }} ago</span>
+                                <span class="app-message-edited">edited</span>
                             {% endif %}
                         </div>
                         <div class="app-message-text message-text">{{ message.content|urlize|linebreaksbr }}</div>
                         {% if message.sender == request.user %}
-                            <div class="uk-flex uk-flex-right uk-flex-middle">
+                            <div class="app-message-actions">
                                 <button type="button" class="uk-button uk-button-text edit-message-btn"
                                         data-message-id="{{ message.id }}"
                                         data-content="{{ message.content }}"
-                                        uk-tooltip="Edit message">
+                                        uk-tooltip="Edit message" aria-label="Edit message">
                                     <span uk-icon="icon: pencil; ratio: 0.8"></span>
                                 </button>
-                                <button type="button" class="uk-button uk-button-text delete-message-btn uk-text-danger uk-margin-small-left"
+                                <button type="button" class="uk-button uk-button-text uk-text-danger delete-message-btn"
                                         data-message-id="{{ message.id }}"
-                                        uk-tooltip="Delete message">
+                                        uk-tooltip="Delete message" aria-label="Delete message">
                                     <span uk-icon="icon: trash; ratio: 0.8"></span>
                                 </button>
                             </div>
                         {% endif %}
                     </div>
-                    {% if message.sender == request.user %}
-                        <img src="{{ message.sender.get_avatar_url }}" class="app-avatar uk-margin-small-left" alt="{{ message.sender.username }}">
-                    {% endif %}
                 </div>
             {% empty %}
                 <div class="app-empty">
@@ -132,18 +126,17 @@
                 </div>
             {% endfor %}
         </div>
+        <div class="app-typing-row" id="typing-row"></div>
     </div>
 
-    <div class="uk-card-footer">
+    <div class="uk-card-footer app-chat-composer">
         <form id="message-form" class="message-form-container">
             {% csrf_token %}
-            <div class="uk-margin-small-bottom">
-                <label class="uk-form-label" for="messageContent">Message</label>
-                <textarea name="content" class="uk-textarea app-composer-input message-content"
-                          placeholder="Type your message..."
-                          id="messageContent" rows="3" required></textarea>
-            </div>
-
+            <label class="uk-form-label uk-hidden" for="messageContent">Message</label>
+            <textarea name="content"
+                      class="uk-textarea app-composer-input message-content"
+                      placeholder="Write a message..."
+                      id="messageContent" rows="2" required></textarea>
             <div class="app-composer-toolbar">
                 <div class="app-composer-tools">
                     <button class="uk-button uk-button-default app-tool-btn" type="button"
@@ -157,6 +150,7 @@
                     </button>
                 </div>
                 <div class="app-composer-actions">
+                    <span class="app-composer-hint uk-visible@m">Enter to send, Shift + Enter for a new line</span>
                     <button type="submit" class="uk-button uk-button-primary" id="submit-message">
                         <span class="uk-margin-small-right" uk-icon="icon: commenting"></span>Send
                     </button>
@@ -176,12 +170,10 @@
             <div class="uk-modal-body">
                 {% csrf_token %}
                 <input type="hidden" id="edit-message-id" name="message_id">
-
                 <div class="uk-margin">
                     <label class="uk-form-label" for="edit-message-content">Message text</label>
                     <textarea class="uk-textarea" id="edit-message-content" name="content" rows="5" required></textarea>
                 </div>
-
                 <div>
                     <button class="uk-button uk-button-default uk-button-small" type="button"
                             data-emoji-picker data-target="#edit-message-content">
@@ -202,11 +194,11 @@
 
 {% block js %}
     <script>
-    window.messagesContent = {
-        {% for message in page_obj %}
-        '{{ message.id }}': '{{ message.content|escapejs }}'{% if not forloop.last %},{% endif %}
-        {% endfor %}
-    };
+        window.messagesContent = {
+            {% for message in page_obj %}
+            '{{ message.id }}': '{{ message.content|escapejs }}'{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        };
     </script>
     {% include "chats/_chat_detail_js.html" %}
 {% endblock %}

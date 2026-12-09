@@ -7,7 +7,6 @@ from apps.posts.services import PostService
 from apps.posts.serializers import PostSerializer
 from apps.users.models import User
 
-
 class PostView(APIView):
     def get(self, request, user_id=None):
         try:
@@ -23,5 +22,4 @@ class PostView(APIView):
         except User.DoesNotExist:
             return Response({'error': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
         except Exception as e:
-            print(e)
             return Response({'error': 'Internal server error'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

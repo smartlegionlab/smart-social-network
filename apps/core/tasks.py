@@ -36,7 +36,7 @@ def remove_empty_folders(folder_path=''):
                 return False
             return True
         except Exception as e:
-            print(f"Error processing {path}: {str(e)}")
+
             return True
 
     _remove_empty(base_path)

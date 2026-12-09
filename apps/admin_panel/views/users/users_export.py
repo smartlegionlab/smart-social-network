@@ -7,7 +7,6 @@ from apps.admin_panel.decorators.superuser import superuser_required
 from apps.users.models import User
 from apps.admin_panel.services.users.import_export.users_export import UserExportService
 
-
 @superuser_required
 def users_export_view(request, export_format):
 
@@ -22,7 +21,7 @@ def users_export_view(request, export_format):
         else:
             messages.error(request, "Unsupported export format")
     except Exception as e:
-        print(f"Export error: {str(e)}")
+
         messages.error(request, f"Export error: {str(e)}")
 
     return redirect(reverse('admin_panel:admin_panel'))

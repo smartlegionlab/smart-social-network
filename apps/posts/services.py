@@ -11,7 +11,6 @@ from apps.posts.models import Post, PostComment, PostCommentLike, PostLike
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
-
 class PostService:
 
     @staticmethod
@@ -19,7 +18,7 @@ class PostService:
         try:
             return Post.objects.filter(user_id=user_id).select_related('author')
         except DatabaseError as e:
-            logger.error(f"Database error getting posts for user {user_id}: {e}")
+            logger.error('Database error getting posts for user %s: %s', user_id, e)
             return Post.objects.none()
 
     @staticmethod
@@ -47,10 +46,10 @@ class PostService:
 
             return post, comments
         except Post.DoesNotExist:
-            logger.warning(f"Post {post_id} not found for user {user_id}")
+            logger.warning('Post %s not found for user %s', post_id, user_id)
             raise ValidationError("Post not found")
         except DatabaseError as e:
-            logger.error(f"Database error getting post {post_id}: {e}")
+            logger.error('Database error getting post %s: %s', post_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -75,10 +74,10 @@ class PostService:
             return post
 
         except User.DoesNotExist:
-            logger.warning(f"Target user {target_user_id} not found for post creation")
+            logger.warning('Target user %s not found for post creation', target_user_id)
             raise ValidationError("User not found")
         except DatabaseError as e:
-            logger.error(f"Database error creating post for user {user.id}: {e}")
+            logger.error('Database error creating post for user %s: %s', user.id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -90,10 +89,10 @@ class PostService:
             post.save()
             return post
         except Post.DoesNotExist:
-            logger.warning(f"Post {post_id} not found for update by user {user.id}")
+            logger.warning('Post %s not found for update by user %s', post_id, user.id)
             raise ValidationError("Post not found or you are not the author")
         except DatabaseError as e:
-            logger.error(f"Database error updating post {post_id}: {e}")
+            logger.error('Database error updating post %s: %s', post_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -108,10 +107,10 @@ class PostService:
             post.delete()
             return True
         except Post.DoesNotExist:
-            logger.warning(f"Post {post_id} not found for deletion by user {user.id}")
+            logger.warning('Post %s not found for deletion by user %s', post_id, user.id)
             raise ValidationError("Post not found")
         except DatabaseError as e:
-            logger.error(f"Database error deleting post {post_id}: {e}")
+            logger.error('Database error deleting post %s: %s', post_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -121,7 +120,7 @@ class PostService:
             deleted_count, _ = Post.objects.filter(user=user).delete()
             return deleted_count
         except DatabaseError as e:
-            logger.error(f"Database error deleting all posts for user {user.id}: {e}")
+            logger.error('Database error deleting all posts for user %s: %s', user.id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -139,10 +138,10 @@ class PostService:
                 'likes_count': post.likes.count()
             }
         except Post.DoesNotExist:
-            logger.warning(f"Post {post_id} not found for like by user {user.id}")
+            logger.warning('Post %s not found for like by user %s', post_id, user.id)
             raise ValidationError("Post not found")
         except DatabaseError as e:
-            logger.error(f"Database error toggling like for post {post_id}: {e}")
+            logger.error('Database error toggling like for post %s: %s', post_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -162,10 +161,10 @@ class PostService:
 
             return comment
         except Post.DoesNotExist:
-            logger.warning(f"Post {post_id} not found for comment by user {user.id}")
+            logger.warning('Post %s not found for comment by user %s', post_id, user.id)
             raise ValidationError("Post not found")
         except DatabaseError as e:
-            logger.error(f"Database error creating comment for post {post_id}: {e}")
+            logger.error('Database error creating comment for post %s: %s', post_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -184,10 +183,10 @@ class PostService:
 
             return comment
         except PostComment.DoesNotExist:
-            logger.warning(f"Comment {comment_id} not found for update by user {user.id}")
+            logger.warning('Comment %s not found for update by user %s', comment_id, user.id)
             raise ValidationError("Comment not found or permission denied")
         except DatabaseError as e:
-            logger.error(f"Database error updating comment {comment_id}: {e}")
+            logger.error('Database error updating comment %s: %s', comment_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -202,10 +201,10 @@ class PostService:
             comment.delete()
             return True
         except PostComment.DoesNotExist:
-            logger.warning(f"Comment {comment_id} not found for deletion by user {user.id}")
+            logger.warning('Comment %s not found for deletion by user %s', comment_id, user.id)
             raise ValidationError("Comment not found")
         except DatabaseError as e:
-            logger.error(f"Database error deleting comment {comment_id}: {e}")
+            logger.error('Database error deleting comment %s: %s', comment_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -223,10 +222,10 @@ class PostService:
                 'likes_count': comment.likes.count()
             }
         except PostComment.DoesNotExist:
-            logger.warning(f"Comment {comment_id} not found for like by user {user.id}")
+            logger.warning('Comment %s not found for like by user %s', comment_id, user.id)
             raise ValidationError("Comment not found")
         except DatabaseError as e:
-            logger.error(f"Database error toggling like for comment {comment_id}: {e}")
+            logger.error('Database error toggling like for comment %s: %s', comment_id, e)
             raise ValidationError("Database error occurred")
 
     @staticmethod
@@ -261,5 +260,5 @@ class PostService:
 
             return posts
         except DatabaseError as e:
-            logger.error(f"Database error getting optimized posts for user {user.id}: {e}")
+            logger.error('Database error getting optimized posts for user %s: %s', user.id, e)
             return Post.objects.none()

@@ -8,7 +8,6 @@ from apps.references.models.city import City
 
 logger = logging.getLogger(__name__)
 
-
 class UserImportExportBase:
     GENDER_MAPPING = {
         'male': 'M', 'female': 'F', 'other': 'O',
@@ -52,7 +51,7 @@ class UserImportExportBase:
         try:
             return City.objects.get(name__iexact=str(city_name).strip())
         except City.DoesNotExist:
-            logger.warning(f"City not found: {city_name}")
+            logger.warning('City not found: %s', city_name)
             return None
         except City.MultipleObjectsReturned:
             return City.objects.filter(name__iexact=str(city_name).strip()).first()

@@ -1,0 +1,20 @@
+<ul class="uk-subnav uk-subnav-pill app-subnav">
+    <li class="{% if active_tab == 'active' %}uk-active{% endif %}">
+        <a href="{% url 'chats:active_chat_list' %}">
+            <span class="uk-margin-small-right" uk-icon="icon: comments"></span>Active
+            <span class="uk-badge uk-margin-small-left">{{ active_chats_count }}</span>
+        </a>
+    </li>
+    <li class="{% if active_tab == 'archived' %}uk-active{% endif %}">
+        <a href="{% url 'chats:archived_chat_list' %}">
+            <span class="uk-margin-small-right" uk-icon="icon: folder"></span>Archived
+            <span class="uk-badge uk-badge-warning uk-margin-small-left">{{ archived_chats_count }}</span>
+        </a>
+    </li>
+    <li class="{% if active_tab == 'deleted' %}uk-active{% endif %}">
+        <a href="{% url 'chats:deleted_chat_list' %}">
+            <span class="uk-margin-small-right" uk-icon="icon: trash"></span>Deleted
+            <span class="uk-badge uk-badge-danger uk-margin-small-left">{{ deleted_chats_count }}</span>
+        </a>
+    </li>
+</ul>

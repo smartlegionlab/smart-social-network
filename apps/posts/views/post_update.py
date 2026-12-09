@@ -5,7 +5,6 @@ from django.views.decorators.http import require_POST
 
 from apps.posts.services import PostService
 
-
 @login_required
 @require_POST
 def post_update_view(request):
@@ -18,5 +17,4 @@ def post_update_view(request):
     except ValidationError as e:
         return JsonResponse({'success': False, 'error': e.messages[0]}, status=404)
     except Exception as e:
-        print(e)
         return JsonResponse({'success': False, 'error': 'Internal error'}, status=500)

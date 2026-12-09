@@ -8,7 +8,6 @@ from .models import ProfileVisit
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
-
 class VisitService:
 
     @staticmethod
@@ -26,7 +25,7 @@ class VisitService:
                 is_visible_to_visited_user=True
             ).select_related("visitor").order_by('-timestamp')
         except DatabaseError as e:
-            logger.error(f"Database error getting guest visits for user {visited_user.id}: {e}")
+            logger.error('Database error getting guest visits for user %s: %s', visited_user.id, e)
             return ProfileVisit.objects.none()
 
     @staticmethod
@@ -39,11 +38,11 @@ class VisitService:
             ).update(is_read=True)
 
             if updated_count > 0:
-                logger.info(f"Marked {updated_count} visits as read for user {visited_user.id}")
+                logger.info('Marked %s visits as read for user %s', updated_count, visited_user.id)
 
             return updated_count
         except DatabaseError as e:
-            logger.error(f"Database error marking visits as read for user {visited_user.id}: {e}")
+            logger.error('Database error marking visits as read for user %s: %s', visited_user.id, e)
             return 0
 
     @staticmethod
@@ -54,7 +53,7 @@ class VisitService:
                 is_visible_to_visitor=True
             ).select_related("visited_user").order_by('-timestamp')
         except DatabaseError as e:
-            logger.error(f"Database error getting user visits for user {visitor.id}: {e}")
+            logger.error('Database error getting user visits for user %s: %s', visitor.id, e)
             return ProfileVisit.objects.none()
 
     @staticmethod
@@ -74,7 +73,7 @@ class VisitService:
 
             return hidden_count
         except DatabaseError as e:
-            logger.error(f"Database error removing guest visits for user {visited_user.id}: {e}")
+            logger.error('Database error removing guest visits for user %s: %s', visited_user.id, e)
             return 0
 
     @staticmethod
@@ -94,7 +93,7 @@ class VisitService:
 
             return hidden_count
         except DatabaseError as e:
-            logger.error(f"Database error removing user visits for user {visitor.id}: {e}")
+            logger.error('Database error removing user visits for user %s: %s', visitor.id, e)
             return 0
 
     @staticmethod
@@ -124,7 +123,7 @@ class VisitService:
         except ProfileVisit.DoesNotExist:
             return False, "Visit not found"
         except DatabaseError as e:
-            logger.error(f"Database error deleting visit {visit_id}: {e}")
+            logger.error('Database error deleting visit %s: %s', visit_id, e)
             return False, "Database error occurred"
 
     @staticmethod
@@ -135,7 +134,7 @@ class VisitService:
                 is_visible_to_visited_user=True
             ).count()
         except DatabaseError as e:
-            logger.error(f"Database error counting guest visits for user {visited_user.id}: {e}")
+            logger.error('Database error counting guest visits for user %s: %s', visited_user.id, e)
             return 0
 
     @staticmethod
@@ -146,7 +145,7 @@ class VisitService:
                 is_visible_to_visitor=True
             ).count()
         except DatabaseError as e:
-            logger.error(f"Database error counting user visits for user {visitor.id}: {e}")
+            logger.error('Database error counting user visits for user %s: %s', visitor.id, e)
             return 0
 
     @staticmethod
@@ -158,5 +157,5 @@ class VisitService:
                 is_read=False
             ).count()
         except DatabaseError as e:
-            logger.error(f"Database error counting unread guest visits for user {visited_user.id}: {e}")
+            logger.error('Database error counting unread guest visits for user %s: %s', visited_user.id, e)
             return 0

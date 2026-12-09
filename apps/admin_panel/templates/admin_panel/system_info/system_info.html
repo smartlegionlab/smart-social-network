@@ -26,47 +26,47 @@
         <div class="uk-card-body">
             <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: clock"></span> System boot time</span>
-                <span class="app-info-value uk-text-success" id="boot_time">{{ system_info_master.info.boot_time_str }}</span>
+                <span class="app-info-value uk-text-success" id="boot_time">{{ system_info.boot_time }}</span>
             </div>
             <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: server"></span> CPU number of physical cores</span>
-                <span class="app-info-value uk-text-success" id="cpu_count_real">{{ system_info_master.cpu.count_real }}</span>
+                <span class="app-info-value uk-text-success" id="cpu_count_real">{{ system_info.cpu_count_real }}</span>
             </div>
             <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: server"></span> CPU number of logical cores</span>
-                <span class="app-info-value uk-text-success" id="cpu_count">{{ system_info_master.cpu.count }}</span>
+                <span class="app-info-value uk-text-success" id="cpu_count">{{ system_info.cpu_count }}</span>
             </div>
             <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: bolt"></span> CPU load system wide</span>
-                <span class="app-info-value uk-text-success" id="cpu_percent">{{ system_info_master.cpu.percent_str }}</span>
+                <span class="app-info-value uk-text-success" id="cpu_percent">{{ system_info.cpu_percent }}</span>
             </div>
             <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: database"></span> Memory (total)</span>
-                <span class="app-info-value uk-text-success" id="memory_total">{{ system_info_master.memory.total_str }}</span>
+                <span class="app-info-value uk-text-success" id="memory_total">{{ system_info.memory_total }}</span>
             </div>
             <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: database"></span> Memory (available)</span>
-                <span class="app-info-value uk-text-success" id="memory_available">{{ system_info_master.memory.available_str }}</span>
+                <span class="app-info-value uk-text-success" id="memory_available">{{ system_info.memory_available }}</span>
             </div>
             <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: database"></span> Memory (free)</span>
-                <span class="app-info-value uk-text-success" id="memory_free">{{ system_info_master.memory.free_str }}</span>
+                <span class="app-info-value uk-text-success" id="memory_free">{{ system_info.memory_free }}</span>
             </div>
             <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: database"></span> Memory (in use)</span>
-                <span class="app-info-value uk-text-success" id="memory_used">{{ system_info_master.memory.used_str }}</span>
+                <span class="app-info-value uk-text-success" id="memory_used">{{ system_info.memory_used }}</span>
             </div>
             <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: database"></span> Memory (percentage of load)</span>
-                <span class="app-info-value uk-text-success" id="memory_percent">{{ system_info_master.memory.percent_str }}</span>
+                <span class="app-info-value uk-text-success" id="memory_percent">{{ system_info.memory_percent }}</span>
             </div>
             <div class="app-info-row">
                 <span class="app-info-label"><span uk-icon="icon: database"></span> Disk</span>
                 <span class="app-info-value" id="disk_data">
-                    Total: <span class="uk-text-success" id="disk_data_total">{{ system_info_master.disk.system_usage.total }}</span>
-                    | Busy: <span class="uk-text-success" id="disk_data_used">{{ system_info_master.disk.system_usage.used }}</span>
-                    | Available: <span class="uk-text-success" id="disk_data_free">{{ system_info_master.disk.system_usage.free }}</span>
-                    | Utilization percentage: <span class="uk-text-success" id="disk_data_percent">{{ system_info_master.disk.system_usage.percent }}</span>
+                    Total: <span class="uk-text-success" id="disk_data_total">{{ system_info.disk_data.total }}</span>
+                    | Busy: <span class="uk-text-success" id="disk_data_used">{{ system_info.disk_data.used }}</span>
+                    | Available: <span class="uk-text-success" id="disk_data_free">{{ system_info.disk_data.free }}</span>
+                    | Utilization percentage: <span class="uk-text-success" id="disk_data_percent">{{ system_info.disk_data.percent }}</span>
                 </span>
             </div>
         </div>
@@ -113,11 +113,11 @@
                     });
             }
 
-            updateSystemInfo();
-
             reload.addEventListener('click', function () {
                 updateSystemInfo();
             });
+
+            updateSystemInfo();
         });
     </script>
 {% endblock %}
